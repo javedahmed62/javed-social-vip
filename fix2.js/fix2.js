@@ -243,6 +243,43 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 setInterval(function(){
+ var up=null;document.querySelectorAll('button').forEach(function(b){if(b.textContent.trim()==='Video Upload Karo')up=b});
+ if(up&&!document.getElementById('f2fields')){
+  var d=document.createElement('div');d.id='f2fields';
+  d.innerHTML='<input id="f2desc" placeholder="Description likho" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"><input id="f2loc" placeholder="Location likho, maslan Quetta" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"><input id="f2tags" placeholder="Tags likho, maslan #bike #race" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box">';
+  up.parentNode.insertBefore(d,up);
+  ['f2desc','f2loc','f2tags'].forEach(function(id){var el=document.getElementById(id);el.value=localStorage.getItem(id)||'';el.oninput=function(){localStorage.setItem(id,el.value)}});
+ }
+ var title='';document.querySelectorAll('input').forEach(function(x){if(!title&&x.value&&x.id.indexOf('f2')!==0)title=x.value});
+ if(title)localStorage.setItem('f2title',title);
+ document.querySelectorAll('#f2vids > div').forEach(function(card){
+  var b=card.querySelector('b');if(b&&b.textContent==='Meri Reel'&&localStorage.getItem('f2title'))b.textContent=localStorage.getItem('f2title');
+ });
+ var mind=null;document.querySelectorAll('input,textarea').forEach(function(x){if(x.placeholder&&x.placeholder.indexOf('soch')!==-1)mind=x});
+ if(!mind||document.getElementById('f2home'))return;
+ var home=document.createElement('div');home.id='f2home';
+ var anchor=mind.closest('div');while(anchor.parentNode&&anchor.parentNode.children.length<3)anchor=anchor.parentNode;
+ anchor.parentNode.insertBefore(home,anchor.nextSibling);
+ var r=indexedDB.open('f2vid',1);
+ r.onsuccess=function(){
+  var s=r.result.transaction('v').objectStore('v');
+  s.openCursor().onsuccess=function(ev){
+   var c=ev.target.result;if(!c)return;
+   var card=document.createElement('div');
+   card.style.cssText='background:#fff;border-radius:14px;padding:12px;margin:10px 0';
+   card.innerHTML='<b>Javed Ahmed</b><div class="t" style="font-weight:700;margin:4px 0"></div><div class="m" style="color:#333"></div><video controls playsinline style="width:100%;border-radius:12px;margin-top:8px"></video><div style="display:flex;gap:8px;margin-top:8px"><button style="flex:1;padding:10px;border:0;border-radius:8px;background:#eef3ff;font-weight:700">👍 Like</button><button style="flex:1;padding:10px;border:0;border-radius:8px;background:#eef3ff;font-weight:700">💬 Comment</button><button style="flex:1;padding:10px;border:0;border-radius:8px;background:#eef3ff;font-weight:700">↗ Share</button></div>';
+   card.querySelector('.t').textContent=c.value.title||localStorage.getItem('f2title')||'Meri Reel';
+   var desc=localStorage.getItem('f2desc')||'',loc=localStorage.getItem('f2loc')||'',tags=localStorage.getItem('f2tags')||'';
+   card.querySelector('.m').textContent=[desc,loc?'📍 '+loc:'',tags].filter(Boolean).join('  ');
+   card.querySelector('video').src=URL.createObjectURL(c.value.blob);
+   var like=card.querySelectorAll('button')[0];
+   like.onclick=function(){like.textContent=like.textContent.indexOf('❤️')===-1?'❤️ Liked':'👍 Like'};
+   home.prepend(card);
+   c.continue();
+  };
+ };
+},800);
+setInterval(function(){
  var f=[];document.querySelectorAll('*').forEach(function(x){if(x.children.length===0&&x.textContent.trim()==='Password bhool gaye?')f.push(x)});
  for(var i=0;i<f.length-1;i++)f[i].remove();
  var e=[];document.querySelectorAll('button').forEach(function(b){if(b.textContent.indexOf('👁')!==-1)e.push(b)});
