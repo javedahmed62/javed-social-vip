@@ -242,6 +242,89 @@ var khali='about:blank';
   if(p&&i.src===p.src&&!mera){i.src=khali;i.style.transform='none'}
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
+document.addEventListener('click',function(ev){
+ if(ev.target.textContent.trim()==='Upload Video')ev.target.textContent='Video Upload Karo';
+},true);
+setInterval(function(){
+ var map=[
+  ['Description / Kya soch rahy ho?',"What's on your mind?"],
+  ['Kya soch rahe ho?',"What's on your mind?"],
+  ['Location, jes y Quetta','Location, e.g. Quetta'],
+  ['Location, jesy Quetta','Location, e.g. Quetta'],
+  ['Post Karo','Post'],
+  ['Video Upload Karo','Upload Video'],
+  ['Reel Publish Karo','Publish Reel'],
+  ['Video Kaato','Trim Video'],
+  ['Shuru se kaato','Trim from start'],
+  ['Aakhir yahan tak rakho','Keep until'],
+  ['Title likho','Write a title'],
+  ['Description likho','Write a description'],
+  ['Location, maslan Quetta','Location, e.g. Quetta'],
+  ['Tags, maslan #bike #race','Tags, e.g. #bike #race'],
+  ['Publish ho rahi hai...','Publishing...'],
+  ['Save ho rahi hai...','Publishing...'],
+  ['Video pakar raha hon...','Publishing...'],
+  ['Publish ho gayi','Published'],
+  ['Meri Reel','My Reel'],
+  ['Password bhool gaye?','Forgot password?'],
+  [' second',' seconds']
+ ];
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(function(n){
+  var t=n.nodeValue;
+  map.forEach(function(m){if(t.indexOf(m[0])!==-1)t=t.split(m[0]).join(m[1])});
+  if(t!==n.nodeValue)n.nodeValue=t;
+ });
+ document.querySelectorAll('input,textarea').forEach(function(x){
+  if(!x.placeholder)return;
+  var p=x.placeholder;
+  map.forEach(function(m){if(p.indexOf(m[0])!==-1)p=p.split(m[0]).join(m[1])});
+  x.placeholder=p;
+ });
+ if(!document.getElementById('f2back')){
+  var bk=document.createElement('button');bk.id='f2back';bk.textContent='←';
+  bk.style.cssText='position:fixed;left:10px;top:64px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);font-size:22px;font-weight:700;z-index:9998;display:none';
+  bk.onclick=function(){
+   var ed=document.getElementById('f2editor');
+   if(ed){ed.remove();return}
+   if(window.go)go('homeBox');
+   if(window.loadAll)loadAll();
+   window.scrollTo(0,0);
+  };
+  document.body.appendChild(bk);
+ }
+ var home=document.getElementById('homeBox');
+ var homeOn=home&&home.offsetParent!==null;
+ var ed2=document.getElementById('f2editor');
+ document.getElementById('f2back').style.display=(homeOn&&!ed2)?'none':'block';
+ var heads=document.querySelectorAll('h1,h2,h3,div,b');
+ for(var i=0;i<heads.length;i++){
+  if(heads[i].textContent.trim()!=='Create Post')continue;
+  var card=heads[i].parentNode;
+  for(var j=0;j<6&&card;j++){
+   if((card.textContent.indexOf('Post Karo')!==-1||card.textContent.indexOf('Photo')!==-1)&&card.textContent.indexOf('Create Story')===-1&&card.querySelector('textarea'))break;
+   card=card.parentNode;
+  }
+  if(!card||card.dataset.fbbar)break;
+  card.dataset.fbbar=1;
+  var bar=document.createElement('div');
+  bar.style.cssText='background:#fff;border-radius:14px;padding:12px;margin:10px 0;display:flex;align-items:center;gap:10px';
+  bar.innerHTML='<div style="width:42px;height:42px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">👤</div><div style="flex:1;background:#f0f2f5;border-radius:22px;padding:12px 16px;color:#555">What\'s on your mind, Javed?</div><div style="font-size:24px">🖼️</div>';
+  card.parentNode.insertBefore(bar,card);
+  card.style.display='none';
+  bar.onclick=function(){
+   card.style.cssText='display:block;position:fixed;inset:0;background:#fff;z-index:9997;overflow:auto;padding:60px 14px 90px;box-sizing:border-box;margin:0;border-radius:0';
+   if(!card.querySelector('.f2close')){
+    var cl=document.createElement('button');cl.className='f2close';cl.textContent='← Back';
+    cl.style.cssText='position:absolute;left:12px;top:12px;padding:10px 16px;border:0;border-radius:20px;background:#f0f2f5;font-weight:700;font-size:16px';
+    cl.onclick=function(ev){ev.stopPropagation();card.style.cssText='display:none'};
+    card.appendChild(cl);
+   }
+  };
+  break;
+ }
+},600);
 setInterval(function(){
  var pub=document.getElementById('f2pub');
  if(!pub||pub.dataset.fixed3)return;pub.dataset.fixed3=1;pub.dataset.fixed2=1;pub.dataset.fixed=1;
