@@ -243,6 +243,55 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 setInterval(function(){
+ var oldPlus=document.querySelector('#f2reels #f2plus');
+ if(oldPlus)oldPlus.style.display='none';
+ var reels=document.getElementById('f2reels');
+ if(reels)reels.style.paddingLeft='52px';
+ if(!document.getElementById('f2topplus')){
+  var tp=document.createElement('button');tp.id='f2topplus';tp.textContent='+';
+  tp.style.cssText='position:fixed;top:9px;right:158px;width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#1877f2;font-size:26px;font-weight:700;z-index:10000;line-height:1';
+  tp.onclick=function(){
+   var up=document.getElementById('f2upbtn');
+   if(up){up.textContent='Video Upload Karo';up.click();return}
+   if(window.go)go('videosBox');
+   setTimeout(function(){
+    var up2=document.getElementById('f2upbtn');
+    if(up2){up2.textContent='Video Upload Karo';up2.click()}
+   },500);
+  };
+  document.body.appendChild(tp);
+ }
+ var list=document.getElementById('f2reellist');
+ if(!list||list.children.length||list.dataset.loading)return;
+ if(Date.now()-(+list.dataset.tried||0)<3000)return;
+ list.dataset.tried=Date.now();list.dataset.loading=1;
+ var r=indexedDB.open('f2vid',1);
+ r.onerror=function(){list.dataset.loading=''};
+ r.onsuccess=function(){
+  try{
+   var s=r.result.transaction('v').objectStore('v');
+   s.openCursor().onsuccess=function(ev){
+    var c=ev.target.result;
+    if(!c){list.dataset.loading='';return}
+    var card=document.createElement('div');
+    card.style.cssText='position:relative;background:#000;border-radius:16px;overflow:hidden;margin:0 0 14px;height:calc(100vh - 210px);min-height:420px';
+    card.innerHTML='<video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover"></video><div style="position:absolute;left:12px;right:76px;bottom:14px;color:#fff;text-shadow:0 1px 4px #000"><b>Javed Ahmed</b><div class="t" style="font-weight:700"></div><div class="m"></div></div><div style="position:absolute;right:10px;bottom:14px;display:flex;flex-direction:column;gap:14px"><button class="lk" style="width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.9);font-size:20px">👍</button><button style="width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.9);font-size:20px">💬</button><button style="width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.9);font-size:20px">↗</button></div>';
+    card.querySelector('.t').textContent=c.value.title||localStorage.getItem('f2title')||'My Reel';
+    var desc=localStorage.getItem('f2desc')||'',loc=localStorage.getItem('f2loc')||'',tags=localStorage.getItem('f2tags')||'';
+    card.querySelector('.m').textContent=[desc,loc?'📍 '+loc:'',tags].filter(Boolean).join('  ');
+    var v=card.querySelector('video');
+    v.src=URL.createObjectURL(c.value.blob);
+    v.onclick=function(){if(v.paused){v.muted=false;v.play()}else v.pause()};
+    var lk=card.querySelector('.lk');
+    lk.onclick=function(){lk.textContent=lk.textContent==='👍'?'❤️':'👍'};
+    list.prepend(card);
+    v.play().catch(function(){});
+    c.continue();
+   };
+  }catch(e){list.dataset.loading=''}
+ };
+},600);
+setInterval(function(){
  document.querySelectorAll('button').forEach(function(b){
   var t=b.textContent.trim();
   if(t==='Upload Video'||t==='Video Upload Karo'){b.id='f2upbtn';b.style.display='none'}
