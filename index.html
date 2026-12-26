@@ -1,132 +1,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 body{margin:0;font-family:Arial;background:#f0f2f5;padding-bottom:68px}
-body.dark{background:#18191a;color:#fff}
-body.dark .card{background:#242526;color:#fff}
-body.dark input,body.dark textarea,body.dark select{background:#3a3b3c;color:#fff;border-color:#555}
-header{background:#1877f2;color:#fff;padding:10px 12px;font-size:21px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
-header span{font-size:21px;margin-left:14px}
+body.dark{background:#18191a;color:#fff}body.dark .card{background:#242526;color:#fff}
+body.dark input,body.dark textarea,body.dark select{background:#3a3b3c;color:#fff}
+header{background:#1877f2;color:#fff;padding:11px;font-weight:bold;display:flex;justify-content:space-between}
+header span{margin-left:15px;font-size:20px}
 .card{background:#fff;margin:10px;padding:12px;border-radius:12px}
 input,textarea,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
-button{background:#1877f2;color:#fff;border:0;padding:10px 14px;border-radius:10px;font-weight:bold;margin:3px}
-.grey{background:#e4e6eb;color:#000}
-.red{background:#e41e3f}
-.link{background:none;color:#1877f2;padding:5px}
-.menurow{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid #ddd;font-size:17px}
+button{background:#1877f2;color:#fff;border:0;padding:10px 13px;border-radius:10px;font-weight:bold;margin:3px}
+.grey{background:#e4e6eb;color:#000}.red{background:#e41e3f}.link{background:none;color:#1877f2}
 .stories{display:flex;gap:10px;overflow-x:auto;padding:10px}
 .story{min-width:82px;height:130px;border-radius:14px;background:#ddd;position:relative;overflow:hidden}
 .story img{width:100%;height:100%;object-fit:cover}
-.story b{position:absolute;bottom:5px;left:5px;color:#fff;font-size:12px;text-shadow:0 1px 3px #000}
+.story b{position:absolute;bottom:5px;left:5px;color:#fff;font-size:12px}
 .plus{font-size:40px;color:#1877f2;text-align:center;margin-top:30px}
 .ava{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#ccc;vertical-align:middle}
 .big{width:115px;height:115px;border-radius:50%;object-fit:cover;background:#ccc}
-.main{width:100%;border-radius:10px}
-video.main{background:#000;max-height:520px}
-.small{color:#888;font-size:13px}
-#msg,#smsg{color:red;font-weight:bold}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:9px 2px;border-top:1px solid #ddd;font-size:22px;text-align:center}
-body.dark nav{background:#242526}
-nav div{flex:1}
-nav small{display:block;font-size:10px}
-.hide{display:none}
+.main{width:100%;border-radius:10px}video.main{background:#000;max-height:520px}
+.small{color:#888;font-size:13px}#msg,#smsg{color:red;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:8px 0;border-top:1px solid #ddd;text-align:center;font-size:21px;z-index:5}
+body.dark nav{background:#242526}nav div{flex:1}nav small{display:block;font-size:10px}
+.hide{display:none}.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eee}
+.row div{flex:1}.menu{padding:14px 4px;border-bottom:1px solid #ddd;font-size:17px}
 #viewer{display:none;position:fixed;inset:0;background:#000;color:#fff;text-align:center;z-index:9}
 #viewer img{width:100%;height:90%;object-fit:contain}
-.person{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
-.person div{flex:1}
 </style>
+<header><div>Javed Social VIP 👑</div><div><span onclick="go('friendsBox');loadFriends()">🔍</span><span onclick="go('bellBox');loadNoti()">🔔</span><span onclick="go('settingsBox')">⚙️</span></div></header>
 
-<header>
-<div>Javed Social VIP 👑</div>
-<div><span id="topSearch">🔍</span><span id="topBell">🔔</span><span id="topSettings">⚙️</span></div>
-</header>
-
-<div id="loginBox" class="card">
-<h3 id="loginTitle">Login</h3>
-<input id="nameInput" placeholder="Name">
-<input id="gmailInput" class="hide" placeholder="Gmail likho">
-<input id="passInput" type="password" placeholder="Password">
-<input id="newPassInput" class="hide" type="password" placeholder="Naya Password">
-<p id="msg"></p>
-<button id="startBtn">Login Karo</button><br>
-<button class="link" id="modeBtn">Naya account banao</button>
-<button class="link" id="forgotBtn">Password bhool gaye?</button>
-</div>
+<div id="loginBox" class="card"><h3 id="lt">Login</h3>
+<input id="nameI" placeholder="Name">
+<input id="gmailI" class="hide" placeholder="Gmail">
+<input id="passI" type="password" placeholder="Password">
+<input id="newPassI" class="hide" type="password" placeholder="Naya Password">
+<p id="msg"></p><button id="startBtn" onclick="start()">Login Karo</button><br>
+<button class="link" id="modeBtn" onclick="toggleMode()">Naya account banao</button>
+<button class="link" onclick="setMode('forgot')">Password bhool gaye?</button></div>
 
 <div id="appBox" class="hide">
-
-<div id="homeBox">
-<div class="stories" id="storiesBox"></div>
-<div class="card">
-<h3>Create Post</h3>
-<input id="titleInput" placeholder="Title likho">
-<textarea id="textInput" placeholder="Description / Kya soch rahy ho?"></textarea>
-<input id="locationInput" placeholder="📍 Location, jesy Quetta">
-<select id="feelingInput">
-<option value="">😊 Feeling select karo</option>
-<option>😊 Happy</option><option>😍 Loved</option><option>😎 Cool</option>
-<option>🥳 Celebrating</option><option>😢 Sad</option><option>🙏 Thankful</option>
-</select>
-<input id="tagInput" placeholder="👥 Tag friends">
-<select id="privacyInput">
-<option>🌍 Public</option><option>👥 Friends</option><option>🔒 Only Me</option>
-</select>
-<label>🖼️ Photo lagao</label>
-<input type="file" id="postImgInput" accept="image/*">
-<button id="postBtn">Post Karo</button>
-</div>
-<div id="postsBox"></div>
-</div>
-
-<div id="friendsBox" class="hide">
-<div class="card">
-<h3>👥 Friends</h3>
-<input id="searchInput" placeholder="🔍 Logo ko search karo">
-<h4>Friend Requests</h4>
-<div id="requestsBox"></div>
-<h4>Mere Friends</h4>
-<div id="myFriendsBox"></div>
-<h4>People You May Know</h4>
-<div id="peopleBox"></div>
-</div>
-</div>
-
-<div id="videosBox" class="hide">
-<div class="card">
-<h3>🎬 Video / Reels</h3>
-<input id="videoTitle" placeholder="Video ka title likho">
-<label>Choti video lagao, 10 second wali</label>
-<input type="file" id="videoInput" accept="video/*">
-<button id="videoBtn">Video Upload Karo</button>
-<p class="small" id="videoMsg"></p>
-</div>
-<div id="videoList"></div>
-</div>
-
-<div id="chatBox" class="hide">
-<div class="card"><h3>💬 Messenger / Group Chat</h3><div id="msgsBox"></div>
-<input id="msgInput" placeholder="Message likho">
-<button id="sendBtn">Send</button></div>
-</div>
-
-<div id="bellBox" class="hide">
-<div class="card"><h3>🔔 Notifications</h3><div id="notiBox"></div></div>
-</div>
-
-<div id="profileBox" class="hide">
-<div class="card" style="text-align:center">
-<img id="pava" class="big"><h2 id="pname"></h2>
-<p class="small" id="pgmail"></p>
-<p id="pfriends"></p>
-<label>Profile photo badlo</label>
-<input type="file" id="photoInput" accept="image/*">
-</div>
-<div id="myPosts"></div>
-</div>
-
-<div id="menuBox" class="hide">
-<div class="card">
-<div class="person"><img class="ava" id="mava"><div><b id="mname"></b><div class="small">Apni profile dekho</div></div></div>
-<div class="menurow" id="menuFriends">👥 Friends</div>
-<div class="menurow" id="menuVideos">🎬 Video / Reels</div>
-<div class="menurow" id="menuSaved">🔖 Saved Posts</div>
-<div class
+<div id="homeBox"><div class="stories" id="storiesBox"></div>
+<div class="card"><h3>Create Post</h3
