@@ -230,7 +230,7 @@ F2.adjust=function(src,round,cb){
 setInterval(function(){
  document.querySelectorAll('.f2cam').forEach(function(c){if(!c.closest('.f2cover')){c.style.top='228px';c.style.left='calc(50% + 38px)'}});
  var p=F2.get('f2profile',null);
- if(p)document.querySelectorAll('img').forEach(function(i){if(i.complete&&i.naturalWidth===0&&i.getBoundingClientRect().width<90){i.src=p.src;i.style.setProperty('object-position','center '+p.y+'%','important')}});
+ if(false)document.querySelectorAll('img').forEach(function(i){if(i.complete&&i.naturalWidth===0&&i.getBoundingClientRect().width<90){i.src=p.src;i.style.setProperty('object-position','center '+p.y+'%','important')}});
 },800);
 setInterval(function(){
  var p=F2.get('f2profile',null);
@@ -242,4 +242,24 @@ var khali='about:blank';
   if(p&&i.src===p.src&&!mera){i.src=khali;i.style.transform='none'}
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
-},500);})();
+setInterval(function(){
+ if(document.getElementById('f2tabs'))return;
+ var btn=null;
+ document.querySelectorAll('button').forEach(function(b){if(b.textContent.indexOf('Profile photo')>-1)btn=b});
+ if(!btn)return;
+ var tabs=document.createElement('div');tabs.id='f2tabs';
+ tabs.style.cssText='display:flex;gap:6px;overflow-x:auto;padding:10px 4px;border-top:1px solid #ddd;border-bottom:1px solid #ddd;margin:10px 0';
+ tabs.innerHTML=['Posts','About','Friends','Photos','Reels','Dashboard'].map(function(t){return '<button data-t="'+t+'" style="border:0;background:#eef3ff;color:#1877f2;font-weight:700;padding:9px 14px;border-radius:20px;white-space:nowrap">'+t+'</button>'}).join('');
+ btn.parentNode.insertBefore(tabs,btn.nextSibling);
+ var panel=document.createElement('div');panel.id='f2panel';panel.style.cssText='padding:6px 2px';
+ tabs.parentNode.insertBefore(panel,tabs.nextSibling);
+ tabs.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+  var t=b.getAttribute('data-t');
+  if(t==='Posts'){panel.innerHTML='';window.scrollBy(0,400);return}
+  if(t==='Friends'){document.querySelectorAll('button').forEach(function(x){if(x.textContent.trim()==='Friends')x.click()});return}
+  if(t==='About'){var a=F2.get('f2about','');panel.innerHTML='<h3>About</h3><p>'+(a||'Abhi kuch nahi likha')+'</p><button id="f2editabout" style="background:#1877f2;color:#fff;border:0;padding:9px 16px;border-radius:8px;font-weight:700">About Likho</button>';panel.querySelector('#f2editabout').onclick=function(){var v=prompt('Apne baare mein likho',a||'');if(v!==null){F2.set('f2about',v);b.click()}};return}
+  if(t==='Photos'){var seen={},html='<h3>Photos</h3><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px">';document.querySelectorAll('img').forEach(function(i){if(i.src&&i.src.indexOf('about')!==0&&!seen[i.src]){seen[i.src]=1;html+='<img src="'+i.src+'" style="width:100%;height:110px;object-fit:cover;border-radius:8px">'}});panel.innerHTML=html+'</div>';return}
+  if(t==='Reels'){var html2='<h3>Reels</h3>';var vs=document.querySelectorAll('video');if(!vs.length)html2+='<p>Abhi koi reel nahi hai</p>';vs.forEach(function(v){html2+='<video src="'+v.src+'" controls style="width:100%;border-radius:12px;margin:6px 0"></video>'});panel.innerHTML=html2;return}
+  if(t==='Dashboard'){if(F2.dashboard){F2.dashboard();return}panel.innerHTML='<h3>Professional Dashboard</h3><p>Photos: '+document.querySelectorAll('img').length+'</p><p>Videos: '+document.querySelectorAll('video').length+'</p>'}
+ }});
+},900);},500);})();
