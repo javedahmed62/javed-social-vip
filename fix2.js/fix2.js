@@ -243,6 +243,43 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 setInterval(function(){
+ var f=[];document.querySelectorAll('*').forEach(function(x){if(x.children.length===0&&x.textContent.trim()==='Password bhool gaye?')f.push(x)});
+ for(var i=0;i<f.length-1;i++)f[i].remove();
+ var e=[];document.querySelectorAll('button').forEach(function(b){if(b.textContent.indexOf('👁')!==-1)e.push(b)});
+ for(var j=1;j<e.length;j++)e[j].remove();
+ document.querySelectorAll('*').forEach(function(x){if(x.children.length===0&&x.textContent.indexOf('10 second')!==-1)x.textContent='Jitni bhi lambi ho, upload ho jayegi'});
+ var up=null;document.querySelectorAll('button').forEach(function(b){if(b.textContent.trim()==='Video Upload Karo')up=b});
+ if(!up||up.dataset.ok)return;up.dataset.ok=1;
+ var box=document.createElement('div');box.id='f2vids';
+ up.closest('div').parentNode.insertBefore(box,up.closest('div').nextSibling);
+ function show(title,blob){
+  var d=document.createElement('div');d.style.cssText='background:#fff;border-radius:14px;padding:12px;margin:10px 0';
+  d.innerHTML='<b></b><video controls playsinline style="width:100%;border-radius:12px;margin-top:8px"></video>';
+  d.querySelector('b').textContent=title||'Meri Reel';
+  d.querySelector('video').src=URL.createObjectURL(blob);
+  box.prepend(d);
+  document.querySelectorAll('*').forEach(function(x){if(x.children.length===0&&x.textContent.trim()==='Abhi video nahi hai')x.remove()});
+ }
+ function db(cb){var r=indexedDB.open('f2vid',1);r.onupgradeneeded=function(){r.result.createObjectStore('v',{autoIncrement:true})};r.onsuccess=function(){cb(r.result)}}
+ db(function(d){var s=d.transaction('v').objectStore('v');s.openCursor().onsuccess=function(ev){var c=ev.target.result;if(c){show(c.value.title,c.value.blob);c.continue()}}});
+ up.onclick=function(ev){
+  ev.preventDefault();ev.stopPropagation();
+  var inp=document.createElement('input');inp.type='file';inp.accept='video/*';
+  inp.onchange=function(){
+   var file=inp.files[0];if(!file)return;
+   var t='';document.querySelectorAll('input').forEach(function(x){if(x.placeholder&&x.placeholder.indexOf('Video ka title')!==-1)t=x.value});
+   show(t,file);
+   db(function(d){d.transaction('v','readwrite').objectStore('v').add({title:t,blob:file})});
+  };
+  inp.click();
+ };
+},800);setInterval(function(){
+ var fb=document.querySelector('#f2tabs button:nth-child(3)');
+ if(fb&&!fb.dataset.ok2){fb.dataset.ok2=1;fb.onclick=function(){
+  var el=document.elementFromPoint(window.innerWidth*0.25,window.innerHeight-35);
+  if(el)el.click();
+ }}
+},800);setInterval(function(){
  var cover=F2.get('f2cover',null);
  document.querySelectorAll('img').forEach(function(i){
   var box=i.closest('div');var txt=box?box.textContent.trim():'';
