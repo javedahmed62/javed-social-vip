@@ -234,7 +234,7 @@ setInterval(function(){
 },800);
 setInterval(function(){
  var p=F2.get('f2profile',null);
- var khali='data:image/svg+xml;utf8,[STRIPPED]+encodeURIComponent([STRIPPED 187 bytes]);
+var khali='about:blank';
  document.querySelectorAll('img').forEach(function(i){
   if(i.getBoundingClientRect().width>=90)return;
   var box=i.closest('div');var txt=box?box.textContent:'';
