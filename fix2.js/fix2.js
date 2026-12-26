@@ -242,6 +242,51 @@ var khali='about:blank';
   if(p&&i.src===p.src&&!mera){i.src=khali;i.style.transform='none'}
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
+setInterval(function(){
+ var pub=document.getElementById('f2pub');
+ if(!pub||pub.dataset.fixed3)return;pub.dataset.fixed3=1;pub.dataset.fixed2=1;pub.dataset.fixed=1;
+ pub.onclick=function(){
+  var ed=document.getElementById('f2editor');
+  var prev=document.getElementById('f2prev');
+  pub.textContent='Video pakar raha hon...';
+  var title=document.getElementById('f2t').value||'Meri Reel';
+  localStorage.setItem('f2title',title);
+  localStorage.setItem('f2desc',document.getElementById('f2d').value);
+  localStorage.setItem('f2loc',document.getElementById('f2l').value);
+  localStorage.setItem('f2tags',document.getElementById('f2g').value);
+  localStorage.setItem('f2start',document.getElementById('f2start').value);
+  localStorage.setItem('f2end',document.getElementById('f2end').value);
+  function save(blob){
+   pub.textContent='Save ho rahi hai...';
+   var r=indexedDB.open('f2vid',1);
+   r.onerror=function(){pub.textContent='Error: '+r.error.name};
+   r.onsuccess=function(){
+    try{
+     var tx=r.result.transaction('v','readwrite');
+     var store=tx.objectStore('v');
+     tx.oncomplete=function(){
+      ed.innerHTML='<h3 style="text-align:center;margin-top:40vh">✅ Publish ho gayi</h3>';
+      setTimeout(function(){location.reload()},1200);
+     };
+     tx.onerror=function(){pub.textContent='Error: '+tx.error.name};
+     tx.onabort=function(){pub.textContent='Error: '+(tx.error?tx.error.name:'abort')};
+     try{store.add({title:title,blob:blob})}
+     catch(e1){
+      try{store.put({title:title,blob:blob},Date.now())}
+      catch(e2){store.put({id:Date.now(),title:title,blob:blob})}
+     }
+    }catch(e){pub.textContent='Error: '+e.name}
+   };
+  }
+  if(window.f2file){save(window.f2file);return}
+  var xhr=new XMLHttpRequest();
+  xhr.open('GET',prev.src,true);
+  xhr.responseType='blob';
+  xhr.onload=function(){save(xhr.response)};
+  xhr.onerror=function(){pub.textContent='Video nahi mili, Cancel karke dobara select karo'};
+  xhr.send();
+ };
+},400);
 document.addEventListener('change',function(ev){
  if(ev.target.type==='file'&&ev.target.files&&ev.target.files[0])window.f2file=ev.target.files[0];
 },true);
