@@ -38,4 +38,74 @@ body.dark nav{background:#242526}nav div{flex:1}nav small{display:block;font-siz
 
 <div id="appBox" class="hide">
 <div id="homeBox"><div class="stories" id="storiesBox"></div>
-<div class="card"><h3>Create Post</h3
+<div class="card"><h3>Create Post</h3>
+<input id="titleI" placeholder="Title">
+<textarea id="textI" placeholder="Description / Kya soch rahy ho?"></textarea>
+<input id="locI" placeholder="📍 Location, jesy Quetta">
+<select id="feelI"><option value="">😊 Feeling</option><option>😊 Happy</option><option>😍 Loved</option><option>😎 Cool</option><option>🥳 Celebrating</option><option>😢 Sad</option></select>
+<input id="tagI" placeholder="👥 Tag friends">
+<select id="privI"><option>🌍 Public</option><option>👥 Friends</option><option>🔒 Only Me</option></select>
+<label>🖼️ Photo</label><input type="file" id="postImgI" accept="image/*">
+<button onclick="makePost()">Post Karo</button></div><div id="postsBox"></div></div>
+
+<div id="friendsBox" class="hide"><div class="card"><h3>👥 Friends</h3>
+<input id="searchI" placeholder="🔍 Logo ko search karo" oninput="loadFriends()">
+<h4>Friend Requests</h4><div id="reqBox"></div>
+<h4>Mere Friends</h4><div id="myFBox"></div>
+<h4>People You May Know</h4><div id="peopleBox"></div></div></div>
+
+<div id="videosBox" class="hide"><div class="card"><h3>🎬 Video / Reels</h3>
+<input id="vidTitle" placeholder="Video ka title">
+<label>Choti video, 10 second wali</label>
+<input type="file" id="vidI" accept="video/*">
+<button onclick="uploadVideo()">Video Upload Karo</button><p class="small" id="vidMsg"></p></div>
+<div id="videoList"></div></div>
+
+<div id="chatBox" class="hide"><div class="card"><h3>💬 Messenger</h3><div id="msgsBox"></div>
+<input id="msgI" placeholder="Message likho"><button onclick="sendMsg()">Send</button></div></div>
+
+<div id="bellBox" class="hide"><div class="card"><h3>🔔 Notifications</h3><div id="notiBox"></div></div></div>
+
+<div id="profileBox" class="hide"><div class="card" style="text-align:center">
+<img id="pava" class="big"><h2 id="pname"></h2><p class="small" id="pgmail"></p><p id="pfriends"></p>
+<label>Profile photo badlo</label><input type="file" id="photoI" accept="image/*" onchange="changePhoto(this)">
+</div><div id="myPosts"></div></div>
+
+<div id="menuBox" class="hide"><div class="card">
+<div class="row"><img class="ava" id="mava"><div><b id="mname"></b></div></div>
+<div class="menu" onclick="go('friendsBox');loadFriends()">👥 Friends</div>
+<div class="menu" onclick="go('videosBox');loadVideos()">🎬 Video / Reels</div>
+<div class="menu" onclick="loadSaved()">🔖 Saved Posts</div>
+<div class="menu" onclick="toggleDark()">🌙 Dark Mode</div>
+<div class="menu" onclick="go('settingsBox')">⚙️ Settings aur Privacy</div>
+<div class="menu" onclick="doLogout()">🚪 Logout</div></div><div id="savedBox"></div></div>
+
+<div id="settingsBox" class="hide"><div class="card"><h3>⚙️ Settings</h3><p id="smsg"></p>
+<h4>Name Change</h4><input id="newNameI" placeholder="Naya name"><button onclick="changeName()">Name Badlo</button>
+<h4>Password Change</h4><input id="oldPassI" type="password" placeholder="Purana password">
+<input id="chgPassI" type="password" placeholder="Naya password"><button onclick="changePass()">Password Badlo</button>
+<h4>🔒 Privacy</h4><label>Profile kon dekhe</label>
+<select id="profPriv"><option>🌍 Public</option><option>👥 Friends</option><option>🔒 Only Me</option></select>
+<label>Post privacy</label>
+<select id="postPriv"><option>🌍 Public</option><option>👥 Friends</option><option>🔒 Only Me</option></select>
+<label>Friend request kon bheje</label>
+<select id="reqPriv"><option>🌍 Everyone</option><option>🔒 No One</option></select>
+<button onclick="savePrivacy()">Privacy Save Karo</button>
+<h4>🌙 Dark Mode</h4><button class="grey" onclick="toggleDark()">Dark Mode On/Off</button>
+<h4>Account</h4><button class="grey" onclick="doLogout()">Logout</button>
+<h4 style="color:red">Account Delete</h4>
+<input id="delPassI" type="password" placeholder="Password likho">
+<button class="red" onclick="deleteAcc()">Account Delete Karo</button></div></div>
+</div>
+
+<div id="viewer" onclick="this.style.display='none'"><h3 id="vname"></h3><img id="vimg"></div>
+<input type="file" id="storyI" accept="image/*" class="hide" onchange="makeStory(this)">
+<nav>
+<div onclick="go('homeBox');loadAll()">🏠<small>Home</small></div>
+<div onclick="go('friendsBox');loadFriends()">👥<small>Friends</small></div>
+<div onclick="go('videosBox');loadVideos()">🎬<small>Video</small></div>
+<div onclick="go('chatBox');loadChat()">💬<small>Chat</small></div>
+<div onclick="go('profileBox');loadProfile()">👤<small>Profile</small></div>
+<div onclick="go('menuBox');loadMenu()">☰<small>Menu</small></div>
+</nav>
+<script src="app.js?v=1"></script>
