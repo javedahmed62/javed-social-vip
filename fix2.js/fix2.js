@@ -242,6 +242,43 @@ var khali='about:blank';
   if(p&&i.src===p.src&&!mera){i.src=khali;i.style.transform='none'}
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
+setInterval(function(){
+ var pub=document.getElementById('f2pub');
+ if(!pub||pub.dataset.fixed)return;pub.dataset.fixed=1;
+ pub.onclick=function(){
+  var ed=document.getElementById('f2editor');
+  var prev=document.getElementById('f2prev');
+  pub.textContent='Publish ho rahi hai...';
+  var title=document.getElementById('f2t').value||'Meri Reel';
+  localStorage.setItem('f2title',title);
+  localStorage.setItem('f2desc',document.getElementById('f2d').value);
+  localStorage.setItem('f2loc',document.getElementById('f2l').value);
+  localStorage.setItem('f2tags',document.getElementById('f2g').value);
+  localStorage.setItem('f2start',document.getElementById('f2start').value);
+  localStorage.setItem('f2end',document.getElementById('f2end').value);
+  fetch(prev.src).then(function(res){return res.blob()}).then(function(blob){
+   var r=indexedDB.open('f2vid',1);
+   r.onerror=function(){pub.textContent='Phir Publish dabao'};
+   r.onsuccess=function(){
+    var db=r.result;
+    var tx=db.transaction('v','readwrite');
+    var store=tx.objectStore('v');
+    var done=false;
+    tx.oncomplete=function(){
+     if(done)return;done=true;
+     ed.innerHTML='<h3 style="text-align:center;margin-top:40vh">✅ Publish ho gayi</h3>';
+     setTimeout(function(){location.reload()},1200);
+    };
+    tx.onerror=function(){pub.textContent='Phir Publish dabao'};
+    try{store.add({title:title,blob:blob})}
+    catch(e1){
+     try{store.put({title:title,blob:blob},Date.now())}
+     catch(e2){store.put({id:Date.now(),title:title,blob:blob})}
+    }
+   };
+  }).catch(function(){pub.textContent='Phir Publish dabao'});
+ };
+},500);
 if(!window.f2ed){window.f2ed=1;
 document.addEventListener('click',function(ev){
  if(ev.target.textContent.trim()!=='Video Upload Karo')return;
