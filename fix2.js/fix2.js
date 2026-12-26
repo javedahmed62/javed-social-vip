@@ -244,6 +244,26 @@ var khali='about:blank';
  });
 setInterval(function(){
  var tp=document.getElementById('f2topplus');
+ if(tp&&!tp.dataset.fixedpos){
+  tp.dataset.fixedpos=1;
+  tp.style.bottom='auto';
+  tp.style.top=(window.innerHeight-62)+'px';
+ }
+ document.querySelectorAll('#f2reellist video').forEach(function(v,i){
+  if(v.dataset.clean)return;
+  var nv=document.createElement('video');
+  nv.src=v.src;
+  nv.muted=true;nv.loop=true;nv.playsInline=true;
+  nv.setAttribute('playsinline','');
+  nv.style.cssText='width:100%;height:100%;object-fit:cover';
+  nv.dataset.clean=1;
+  nv.onclick=function(){if(nv.paused){nv.muted=false;nv.play()}else nv.pause()};
+  v.parentNode.replaceChild(nv,v);
+  if(i===0)nv.play().catch(function(){});
+ });
+},700);
+setInterval(function(){
+ var tp=document.getElementById('f2topplus');
  if(tp&&!tp.dataset.stable){
   tp.dataset.stable=1;
   tp.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:5px;width:50px;height:50px;border:0;border-radius:50%;background:#1877f2;color:#fff;font-size:32px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35);z-index:10000;line-height:1';
