@@ -232,4 +232,14 @@ setInterval(function(){
  var p=F2.get('f2profile',null);
  if(p)document.querySelectorAll('img').forEach(function(i){if(i.complete&&i.naturalWidth===0&&i.getBoundingClientRect().width<90){i.src=p.src;i.style.setProperty('object-position','center '+p.y+'%','important')}});
 },800);
-})();
+setInterval(function(){
+ var p=F2.get('f2profile',null);
+ var khali='data:image/svg+xml;utf8,[STRIPPED]+encodeURIComponent([STRIPPED 187 bytes]);
+ document.querySelectorAll('img').forEach(function(i){
+  if(i.getBoundingClientRect().width>=90)return;
+  var box=i.closest('div');var txt=box?box.textContent:'';
+  var mera=/javed|abbasi/i.test(txt);
+  if(p&&i.src===p.src&&!mera){i.src=khali;i.style.transform='none'}
+  else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
+ });
+},500);})();
