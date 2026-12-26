@@ -242,6 +242,51 @@ var khali='about:blank';
   if(p&&i.src===p.src&&!mera){i.src=khali;i.style.transform='none'}
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
+if(!window.f2ed){window.f2ed=1;
+document.addEventListener('click',function(ev){
+ if(ev.target.textContent.trim()!=='Video Upload Karo')return;
+ ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+ var inp=document.createElement('input');inp.type='file';inp.accept='video/*';
+ inp.onchange=function(){
+  var file=inp.files[0];if(!file)return;
+  var old=document.getElementById('f2editor');if(old)old.remove();
+  var ed=document.createElement('div');ed.id='f2editor';
+  ed.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;overflow:auto;padding:14px;box-sizing:border-box';
+  ed.innerHTML='<h3 style="margin:4px 0 10px">Reel Publish Karo</h3><video id="f2prev" controls playsinline style="width:100%;max-height:45vh;background:#000;border-radius:12px"></video><div style="margin-top:10px;font-weight:700">✂️ Video Kaato</div><label>Shuru se kaato: <b id="f2sl">0</b> second</label><input id="f2start" type="range" min="0" value="0" step="0.5" style="width:100%"><label>Aakhir yahan tak rakho: <b id="f2el">0</b> second</label><input id="f2end" type="range" min="0" value="0" step="0.5" style="width:100%"><input id="f2t" placeholder="Title likho" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"><input id="f2d" placeholder="Description likho" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"><input id="f2l" placeholder="Location, maslan Quetta" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"><input id="f2g" placeholder="Tags, maslan #bike #race" style="width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box"><button id="f2pub" style="width:100%;padding:14px;border:0;border-radius:10px;background:#1877f2;color:#fff;font-size:17px;font-weight:700;margin-top:8px">Publish</button><button id="f2cancel" style="width:100%;padding:12px;border:0;border-radius:10px;background:#eee;font-weight:700;margin-top:8px">Cancel</button>';
+  document.body.appendChild(ed);
+  var prev=document.getElementById('f2prev');prev.src=URL.createObjectURL(file);
+  var st=document.getElementById('f2start'),en=document.getElementById('f2end');
+  prev.onloadedmetadata=function(){st.max=prev.duration;en.max=prev.duration;en.value=prev.duration;document.getElementById('f2el').textContent=Math.round(prev.duration)};
+  st.oninput=function(){document.getElementById('f2sl').textContent=st.value;prev.currentTime=+st.value};
+  en.oninput=function(){document.getElementById('f2el').textContent=en.value;prev.currentTime=+en.value};
+  document.getElementById('f2cancel').onclick=function(){ed.remove()};
+  document.getElementById('f2pub').onclick=function(){
+   var title=document.getElementById('f2t').value||'Meri Reel';
+   localStorage.setItem('f2title',title);
+   localStorage.setItem('f2desc',document.getElementById('f2d').value);
+   localStorage.setItem('f2loc',document.getElementById('f2l').value);
+   localStorage.setItem('f2tags',document.getElementById('f2g').value);
+   localStorage.setItem('f2start',st.value);
+   localStorage.setItem('f2end',en.value);
+   var r=indexedDB.open('f2vid',1);
+   r.onsuccess=function(){
+    r.result.transaction('v','readwrite').objectStore('v').add({title:title,blob:file});
+    ed.innerHTML='<h3 style="text-align:center;margin-top:40vh">✅ Publish ho gayi</h3>';
+    setTimeout(function(){location.reload()},1200);
+   };
+  };
+ };
+ inp.click();
+},true);
+}
+setInterval(function(){
+ document.querySelectorAll('video').forEach(function(v){
+  if(v.id==='f2prev'||v.dataset.trim)return;v.dataset.trim=1;
+  var s=+localStorage.getItem('f2start')||0,e=+localStorage.getItem('f2end')||0;
+  v.addEventListener('loadedmetadata',function(){if(s)v.currentTime=s});
+  v.addEventListener('timeupdate',function(){if(e&&v.currentTime>=e){v.pause();v.currentTime=s}});
+ });
+},1000);
 setInterval(function(){
  var up=null;document.querySelectorAll('button').forEach(function(b){if(b.textContent.trim()==='Video Upload Karo')up=b});
  if(up&&!document.getElementById('f2fields')){
