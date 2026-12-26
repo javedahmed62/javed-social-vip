@@ -215,4 +215,21 @@ document.addEventListener('click',function(e){
 },true);
 setInterval(function(){F2.scanPlus();F2.scanProfile();F2.scanStory();F2.scanAuth()},1000);
 window.addEventListener('popstate',function(){var b=document.getElementById('f2storybar');if(b)b.remove();var x=document.getElementById('f2storyx');if(x)x.remove()});
+
+F2.applyPhoto=function(el,v){if(!el||!v)return;el.src=v.src;el.style.setProperty('object-position','center '+v.y+'%','important');el.style.transform='scale('+(v.z/100)+')'};
+F2.adjust=function(src,round,cb){
+ var m=document.createElement('div');m.className='f2modal';
+ m.innerHTML='<h3>Photo Adjust Karo</h3><div style="overflow:hidden;'+(round?'width:260px;height:260px;border-radius:50%':'width:92vw;height:220px;border-radius:12px')+'"><img src="'+src+'" style="width:100%;height:100%"></div><p>Upar Neeche</p><input type="range" id="f2y" min="0" max="100" value="20"><p>Bara Chota</p><input type="range" id="f2z" min="100" max="220" value="100"><div><button class="f2btn" id="f2save">Save</button><button class="f2btn" id="f2cancel" style="background:#555">Cancel</button></div>';
+ document.body.appendChild(m);
+ var img=m.querySelector('img'),y=m.querySelector('#f2y'),z=m.querySelector('#f2z');
+ function up(){img.style.setProperty('object-position','center '+y.value+'%','important');img.style.transform='scale('+(z.value/100)+')'}
+ y.oninput=up;z.oninput=up;up();
+ m.querySelector('#f2cancel').onclick=function(){m.remove()};
+ m.querySelector('#f2save').onclick=function(){var v={src:src,y:y.value,z:z.value};m.remove();cb(v)};
+};
+setInterval(function(){
+ document.querySelectorAll('.f2cam').forEach(function(c){if(!c.closest('.f2cover')){c.style.top='228px';c.style.left='calc(50% + 38px)'}});
+ var p=F2.get('f2profile',null);
+ if(p)document.querySelectorAll('img').forEach(function(i){if(i.complete&&i.naturalWidth===0&&i.getBoundingClientRect().width<90){i.src=p.src;i.style.setProperty('object-position','center '+p.y+'%','important')}});
+},800);
 })();
