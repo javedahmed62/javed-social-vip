@@ -46,3 +46,15 @@ function storyBar(){
   bar.innerHTML='<input placeholder="Reply likho..."><button id="jsvLike">'+(localStorage.getItem(key)?'❤️':'🤍')+'</button><button id="jsvSend">Bhejo</button>';
   el.appendChild(bar);
   bar.querySelector('#jsvLike').onclick=e=>{e.stopPropagation();const on=localStorage.getItem(key);if(on){localStorage.removeItem(key);e.target.textContent='🤍';}else{localStorage.setItem(key,'1');e.target.textContent='❤️';toast('Story
+let storyOpen=false;
+setInterval(()=>{
+let v=document.getElementById('viewer');
+if(!v)return;
+let open=v.style.display&&v.style.display!=='none';
+if(open&&!storyOpen){storyOpen=true;history.pushState({story:1},'');}
+if(!open)storyOpen=false;
+},300);
+window.addEventListener('popstate',()=>{
+let v=document.getElementById('viewer');
+if(v&&v.style.display!=='none'){v.style.display='none';storyOpen=false;}
+});
