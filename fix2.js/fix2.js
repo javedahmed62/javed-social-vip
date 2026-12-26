@@ -244,6 +244,19 @@ var khali='about:blank';
  });
 setInterval(function(){
  var tp=document.getElementById('f2topplus');
+ if(tp&&!tp.dataset.stable){
+  tp.dataset.stable=1;
+  tp.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:5px;width:50px;height:50px;border:0;border-radius:50%;background:#1877f2;color:#fff;font-size:32px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35);z-index:10000;line-height:1';
+ }
+ var viewer=document.getElementById('viewer');
+ if(viewer){
+  var img=viewer.querySelector('img,video');
+  var hasMedia=img&&(img.src&&img.src!==location.href);
+  if(!hasMedia&&viewer.style.display!=='none')viewer.style.display='none';
+ }
+},800);
+setInterval(function(){
+ var tp=document.getElementById('f2topplus');
  if(tp)tp.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:5px;width:50px;height:50px;border:0;border-radius:50%;background:#1877f2;color:#fff;font-size:32px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.35);z-index:10000;line-height:1';
  document.querySelectorAll('input').forEach(function(x){
   if(x.placeholder&&x.placeholder.indexOf('Reply likho')!==-1){
