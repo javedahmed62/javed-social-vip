@@ -1,0 +1,218 @@
+(function(){
+var css=document.createElement('style');
+css.textContent=`
+img{object-fit:cover!important;object-position:center top!important}
+input[type=file]{display:none!important}
+.f2plus{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#1877f2;color:#fff;font-size:28px;font-weight:bold;cursor:pointer;border:none}
+.f2cover{position:relative;width:100%;height:190px;background:linear-gradient(135deg,#1877f2,#7b2ff7);overflow:hidden}
+.f2cover img{width:100%;height:100%}
+.f2cam{position:absolute;width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid #ccc;font-size:18px;cursor:pointer;z-index:5}
+.f2cover .f2cam{right:12px;bottom:12px}
+.f2profwrap{position:relative;width:150px;height:150px;margin:-70px auto 0;z-index:6}
+.f2profwrap img{width:150px;height:150px;border-radius:50%;border:5px solid #fff}
+.f2profwrap .f2cam{right:4px;bottom:8px}
+.f2modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:16px}
+.f2modal img{max-width:92vw;max-height:55vh;border-radius:12px}
+.f2modal input[type=range]{width:85vw}
+.f2btn{background:#1877f2;color:#fff;border:none;padding:12px 22px;border-radius:8px;font-size:16px;margin:6px;cursor:pointer}
+.f2card{background:#fff;color:#111;border-radius:14px;padding:16px;margin:10px;width:92vw;max-width:520px;box-sizing:border-box}
+.f2card input,.f2card select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:16px}
+.f2grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f2stat{background:#eef4ff;border-radius:12px;padding:14px;text-align:center}
+.f2stat b{font-size:24px;display:block;color:#1877f2}
+#f2storybar{position:fixed;left:0;right:0;bottom:0;z-index:99998;background:rgba(0,0,0,.65);display:flex;gap:10px;align-items:center;padding:10px}
+#f2storybar input{flex:1;padding:12px;border-radius:24px;border:none;font-size:16px}
+#f2storyx{position:fixed;top:14px;right:14px;z-index:99999;width:42px;height:42px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:20px}
+`;
+document.head.appendChild(css);
+window.F2={};
+F2.get=function(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+F2.set=function(k,v){localStorage.setItem(k,JSON.stringify(v))};
+F2.toast=function(m){var t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:24px;z-index:100000';document.body.appendChild(t);setTimeout(function(){t.remove()},2500)};
+F2.pick=function(cb){var i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=function(){var f=i.files[0];if(!f)return;var r=new FileReader();r.onload=function(){cb(r.result)};r.readAsDataURL(f)};i.click()};
+F2.adjust=function(src,round,cb){
+ var m=document.createElement('div');m.className='f2modal';
+ m.innerHTML='<h3>Photo Adjust Karo</h3><img src="'+src+'" style="'+(round?'border-radius:50%;width:260px;height:260px':'width:92vw;height:220px')+'"><p>Upar Neeche</p><input type="range" id="f2y" min="0" max="100" value="20"><p>Bara Chota</p><input type="range" id="f2z" min="100" max="220" value="100"><div><button class="f2btn" id="f2save">Save</button><button class="f2btn" id="f2cancel" style="background:#555">Cancel</button></div>';
+ document.body.appendChild(m);
+ var img=m.querySelector('img'),y=m.querySelector('#f2y'),z=m.querySelector('#f2z');
+ function up(){img.style.objectPosition='center '+y.value+'%';img.style.transform='scale('+(z.value/100)+')'}
+ y.oninput=up;z.oninput=up;up();
+ m.querySelector('#f2cancel').onclick=function(){m.remove()};
+ m.querySelector('#f2save').onclick=function(){var v={src:src,y:y.value,z:z.value};m.remove();cb(v)};
+};
+F2.applyPhoto=function(el,v){if(!el||!v)return;el.src=v.src;el.style.objectPosition='center '+v.y+'%';el.style.transform='scale('+(v.z/100)+')'};
+  F2.scanPlus=function(){
+ document.querySelectorAll('label,button,span,div').forEach(function(el){
+  var t=(el.textContent||'').trim().toLowerCase();
+  if(el.dataset.f2done)return;
+  if(t==='upload file'||t==='choose file'||t==='upload'||t==='📷 upload'||t.indexOf('upload file')===0){
+   el.dataset.f2done=1;el.textContent='+';el.className+=' f2plus';el.title='Photo lagao';
+  }
+ });
+ document.querySelectorAll('input[type=file]').forEach(function(inp){
+  if(inp.dataset.f2done)return;inp.dataset.f2done=1;
+  var lab=inp.closest('label');
+  if(lab){lab.dataset.f2done=1;lab.childNodes.forEach(function(n){if(n.nodeType===3)n.textContent=''});if(!lab.querySelector('.f2plus')){var s=document.createElement('span');s.textContent='+';s.className='f2plus';lab.appendChild(s)}}
+ });
+};
+F2.scanProfile=function(){
+ var txt=document.body.innerText||'';
+ if(!/profile|followers|following|edit profile|logout/i.test(txt))return;
+ var imgs=[].slice.call(document.querySelectorAll('img')).filter(function(i){var r=i.getBoundingClientRect();return r.width>=60&&r.width<=220&&r.height>=60&&r.height<=220});
+ if(!imgs.length)return;
+ imgs.sort(function(a,b){return b.getBoundingClientRect().width-a.getBoundingClientRect().width});
+ var img=imgs[0];
+ if(img.dataset.f2prof)return;img.dataset.f2prof=1;
+ var parent=img.parentElement;parent.style.position='relative';parent.style.textAlign='center';
+ img.style.width='150px';img.style.height='150px';img.style.borderRadius='50%';img.style.border='5px solid #fff';img.style.marginTop='-70px';img.style.position='relative';img.style.zIndex='6';img.style.background='#ddd';
+ var saved=F2.get('f2profile',null);if(saved)F2.applyPhoto(img,saved);
+ var cover=document.createElement('div');cover.className='f2cover';cover.id='f2coverbox';
+ var cv=F2.get('f2cover',null);
+ cover.innerHTML=(cv?'<img id="f2coverimg">':'')+'<button class="f2cam" id="f2covercam">📷</button>';
+ parent.insertBefore(cover,parent.firstChild);
+ if(cv)F2.applyPhoto(cover.querySelector('img'),cv);
+ cover.querySelector('#f2covercam').onclick=function(e){e.stopPropagation();F2.pick(function(src){F2.adjust(src,false,function(v){F2.set('f2cover',v);location.reload()})})};
+ var cam=document.createElement('button');cam.className='f2cam';cam.textContent='📷';cam.style.cssText='position:absolute;left:calc(50% + 38px);top:38px;z-index:7';
+ parent.appendChild(cam);
+ cam.onclick=function(e){e.stopPropagation();F2.pick(function(src){F2.adjust(src,true,function(v){F2.set('f2profile',v);F2.applyPhoto(img,v);F2.toast('Profile photo lag gayi')})})};
+ if(!document.getElementById('f2dashbtn')){
+  var b=document.createElement('button');b.id='f2dashbtn';b.className='f2btn';b.textContent='📊 Professional Dashboard';
+  b.onclick=function(){F2.dashboard()};
+  parent.appendChild(document.createElement('br'));parent.appendChild(b);
+ }
+};
+F2.scanStory=function(){
+ var big=[].slice.call(document.querySelectorAll('img,video')).find(function(i){var r=i.getBoundingClientRect();return r.height>innerHeight*0.75&&r.width>innerWidth*0.7});
+ var bar=document.getElementById('f2storybar'),x=document.getElementById('f2storyx');
+ if(!big){if(bar)bar.remove();if(x)x.remove();return}
+ if(bar)return;
+ x=document.createElement('button');x.id='f2storyx';x.textContent='✕';
+ x.onclick=function(){var p=big;for(var i=0;i<6&&p;i++){p=p.parentElement;if(p&&/fixed|absolute/.test(getComputedStyle(p).position)){p.style.display='none';break}}if(bar)bar.remove();x.remove();history.back()};
+ document.body.appendChild(x);
+ bar=document.createElement('div');bar.id='f2storybar';
+ bar.innerHTML='<button class="f2btn" id="f2like" style="border-radius:50%;width:48px;height:48px;padding:0">❤️</button><input id="f2reply" placeholder="Reply likho..."><button class="f2btn" id="f2send">Send</button>';
+ document.body.appendChild(bar);
+ bar.querySelector('#f2like').onclick=function(){var n=F2.get('f2storylikes',0)+1;F2.set('f2storylikes',n);this.textContent='💖';F2.toast('Story Like ho gayi ❤️')};
+ bar.querySelector('#f2send').onclick=function(){var v=bar.querySelector('#f2reply').value.trim();if(!v)return;var a=F2.get('f2storyreplies',[]);a.push(v);F2.set('f2storyreplies',a);bar.querySelector('#f2reply').value='';F2.toast('Reply bhej diya')};
+};
+  F2.stats=function(){
+ var s={posts:0,likes:0,comments:0,followers:0};
+ function walk(v){
+  if(!v||typeof v!=='object')return;
+  if(Array.isArray(v)){v.forEach(walk);return}
+  if(v.text||v.caption||v.image||v.photo){if(v.likes!==undefined||v.comments!==undefined||v.author||v.user)s.posts++}
+  if(Array.isArray(v.likes))s.likes+=v.likes.length;else if(typeof v.likes==='number')s.likes+=v.likes;
+  if(Array.isArray(v.comments))s.comments+=v.comments.length;else if(typeof v.comments==='number')s.comments+=v.comments;
+  if(Array.isArray(v.followers))s.followers=Math.max(s.followers,v.followers.length);
+  Object.keys(v).forEach(function(k){walk(v[k])});
+ }
+ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('f2')===0)continue;try{walk(JSON.parse(localStorage.getItem(k)))}catch(e){}}
+ s.likes+=F2.get('f2storylikes',0);
+ s.comments+=F2.get('f2storyreplies',[]).length;
+ return s;
+};
+F2.dashboard=function(){
+ var today=new Date().toDateString();
+ if(F2.get('f2viewday','')!==today){F2.set('f2viewday',today);F2.set('f2views',F2.get('f2views',0)+1)}
+ var s=F2.stats(),pages=F2.get('f2pages',[]);
+ var m=document.createElement('div');m.className='f2modal';m.style.justifyContent='flex-start';m.style.overflowY='auto';
+ var pageHtml=pages.map(function(p,i){return '<div style="border-top:1px solid #eee;padding:10px 0"><b>'+p.name+'</b> · '+p.category+'<br><small>'+(p.followers||0)+' followers · '+(p.posts?p.posts.length:0)+' posts</small><br><button class="f2btn" data-page="'+i+'">Page Kholo</button></div>'}).join('')||'<p>Abhi koi Page nahi hai</p>';
+ m.innerHTML='<div class="f2card"><h2>📊 Professional Dashboard</h2><div class="f2grid">'
+ +'<div class="f2stat"><b>'+s.posts+'</b>Posts</div><div class="f2stat"><b>'+s.likes+'</b>Likes</div>'
+ +'<div class="f2stat"><b>'+s.comments+'</b>Comments</div><div class="f2stat"><b>'+s.followers+'</b>Followers</div>'
+ +'<div class="f2stat"><b>'+F2.get('f2views',0)+'</b>Profile Views</div><div class="f2stat"><b>'+pages.length+'</b>Pages</div></div>'
+ +'<h3>Analytics</h3><p>Har post par average likes: <b>'+(s.posts?(s.likes/s.posts).toFixed(1):0)+'</b></p><p>Har post par average comments: <b>'+(s.posts?(s.comments/s.posts).toFixed(1):0)+'</b></p>'
+ +'<h3>Mere Pages</h3>'+pageHtml
+ +'<h3>Naya Page Banao</h3><input id="f2pname" placeholder="Page ka naam"><select id="f2pcat"><option>Business</option><option>Creator</option><option>Shop</option><option>News</option><option>Entertainment</option><option>Education</option></select><button class="f2btn" id="f2pcreate">Page Banao</button>'
+ +'<br><button class="f2btn" id="f2close" style="background:#555">Band Karo</button></div>';
+ document.body.appendChild(m);
+ m.querySelector('#f2close').onclick=function(){m.remove()};
+ m.querySelector('#f2pcreate').onclick=function(){
+  var name=m.querySelector('#f2pname').value.trim();if(!name){F2.toast('Page ka naam likho');return}
+  pages.push({name:name,category:m.querySelector('#f2pcat').value,followers:0,posts:[]});
+  F2.set('f2pages',pages);m.remove();F2.toast('Page ban gaya 🎉');F2.dashboard();
+ };
+ m.querySelectorAll('[data-page]').forEach(function(b){b.onclick=function(){m.remove();F2.openPage(+b.dataset.page)}});
+};
+F2.openPage=function(idx){
+ var pages=F2.get('f2pages',[]),p=pages[idx];if(!p)return;
+ var m=document.createElement('div');m.className='f2modal';m.style.justifyContent='flex-start';m.style.overflowY='auto';
+ var posts=(p.posts||[]).map(function(x){return '<div style="border-top:1px solid #eee;padding:10px 0"><b>'+p.name+'</b><p>'+x.text+'</p><small>❤️ '+(x.likes||0)+' · '+x.date+'</small></div>'}).join('')||'<p>Abhi page par koi post nahi</p>';
+ m.innerHTML='<div class="f2card"><h2>'+p.name+'</h2><p>'+p.category+' · '+(p.followers||0)+' followers</p>'
+ +'<input id="f2posttext" placeholder="Page ke naam se post likho..."><button class="f2btn" id="f2postbtn">Post Karo</button>'
+ +'<button class="f2btn" id="f2follow" style="background:#42b883">Follow +1</button>'+posts
+ +'<br><button class="f2btn" id="f2close" style="background:#555">Band Karo</button></div>';
+ document.body.appendChild(m);
+ m.querySelector('#f2close').onclick=function(){m.remove()};
+ m.querySelector('#f2follow').onclick=function(){p.followers=(p.followers||0)+1;pages[idx]=p;F2.set('f2pages',pages);m.remove();F2.openPage(idx)};
+ m.querySelector('#f2postbtn').onclick=function(){var t=m.querySelector('#f2posttext').value.trim();if(!t)return;p.posts=p.posts||[];p.posts.unshift({text:t,likes:0,date:new Date().toLocaleDateString()});pages[idx]=p;F2.set('f2pages',pages);m.remove();F2.toast('Page post ho gayi');F2.openPage(idx)};
+};
+  F2.findAccount=function(id,newPass){
+ id=(id||'').trim().toLowerCase();var found=false;
+ var acc=F2.get('f2accounts',[]);
+ acc.forEach(function(a){if([a.name,a.email,a.phone,a.username].some(function(x){return x&&x.toLowerCase()===id})){found=true;if(newPass)a.password=newPass}});
+ if(found&&newPass)F2.set('f2accounts',acc);
+ for(var i=0;i<localStorage.length;i++){
+  var k=localStorage.key(i);if(k.indexOf('f2')===0)continue;
+  try{var data=JSON.parse(localStorage.getItem(k)),changed=false;
+   (function walk(v){
+    if(!v||typeof v!=='object')return;
+    if(Array.isArray(v)){v.forEach(walk);return}
+    var vals=[v.name,v.email,v.phone,v.mobile,v.username,v.id].map(function(x){return x?String(x).toLowerCase():''});
+    if(vals.indexOf(id)>=0&&(v.password!==undefined||v.pass!==undefined)){found=true;if(newPass){if(v.password!==undefined)v.password=newPass;if(v.pass!==undefined)v.pass=newPass;changed=true}}
+    Object.keys(v).forEach(function(key){walk(v[key])});
+   })(data);
+   if(changed)localStorage.setItem(k,JSON.stringify(data));
+  }catch(e){}
+ }
+ return found;
+};
+F2.forgot=function(){
+ var m=document.createElement('div');m.className='f2modal';
+ m.innerHTML='<div class="f2card"><h2>Password Bhool Gaye?</h2><p>Apna mobile number, email ya naam likho</p><input id="f2fid" placeholder="Mobile / Email / Naam"><input id="f2fpass" type="password" placeholder="Naya password"><button class="f2btn" id="f2fgo">Naya Password Banao</button><br><button class="f2btn" id="f2fclose" style="background:#555">Band Karo</button></div>';
+ document.body.appendChild(m);
+ m.querySelector('#f2fclose').onclick=function(){m.remove()};
+ m.querySelector('#f2fgo').onclick=function(){
+  var id=m.querySelector('#f2fid').value.trim(),p=m.querySelector('#f2fpass').value;
+  if(!id||p.length<4){F2.toast('Number/email aur kam se kam 4 harf ka password likho');return}
+  if(F2.findAccount(id,p)){m.remove();F2.toast('Password change ho gaya, ab login karo ✅')}
+  else F2.toast('Ye account is mobile mein nahi mila');
+ };
+};
+F2.scanAuth=function(){
+ document.querySelectorAll('input[type=password]').forEach(function(p){
+  if(p.dataset.f2done)return;p.dataset.f2done=1;
+  var box=p.parentElement;
+  var inputs=box?box.querySelectorAll('input'):[];
+  inputs.forEach(function(inp){if(inp.type==='text'||inp.type==='email'||inp.type==='tel')inp.placeholder='Mobile number, email ya naam'});
+  var eye=document.createElement('button');eye.type='button';eye.textContent='👁';eye.className='f2btn';eye.style.padding='6px 10px';
+  eye.onclick=function(){p.type=p.type==='password'?'text':'password'};
+  p.insertAdjacentElement('afterend',eye);
+  var f=document.createElement('div');f.innerHTML='<a href="#" style="color:#1877f2">Password bhool gaye?</a>';f.style.margin='10px 0';
+  f.querySelector('a').onclick=function(e){e.preventDefault();F2.forgot()};
+  eye.insertAdjacentElement('afterend',f);
+ });
+};
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button,a');if(!b)return;
+ var t=(b.textContent||'').toLowerCase();
+ if(!/login|sign in|signup|sign up|register|create account|account banao/.test(t))return;
+ var box=b.closest('form')||document.body;
+ var inputs=[].slice.call(box.querySelectorAll('input')).filter(function(i){return i.type!=='file'&&i.offsetParent!==null});
+ var pass=inputs.find(function(i){return i.type==='password'||i.dataset.f2done});
+ var texts=inputs.filter(function(i){return i!==pass&&i.value.trim()});
+ if(/signup|sign up|register|create|banao/.test(t)&&pass&&texts.length){
+  var acc=F2.get('f2accounts',[]);
+  var id=texts[texts.length-1].value.trim();
+  acc.push({name:texts[0].value.trim(),username:texts[0].value.trim(),email:id.indexOf('@')>=0?id:'',phone:id.indexOf('@')<0?id:'',password:pass.value});
+  F2.set('f2accounts',acc);
+ }
+ if(/login|sign in/.test(t)&&texts.length){
+  var val=texts[0].value.trim().toLowerCase();
+  var found=F2.get('f2accounts',[]).find(function(a){return [a.name,a.email,a.phone].some(function(x){return x&&x.toLowerCase()===val})});
+  if(found&&found.username&&texts[0].value!==found.username)texts[0].value=found.username;
+ }
+},true);
+setInterval(function(){F2.scanPlus();F2.scanProfile();F2.scanStory();F2.scanAuth()},1000);
+window.addEventListener('popstate',function(){var b=document.getElementById('f2storybar');if(b)b.remove();var x=document.getElementById('f2storyx');if(x)x.remove()});
+})();
