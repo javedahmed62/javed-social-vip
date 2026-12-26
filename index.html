@@ -1,12 +1,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-body{margin:0;font-family:Arial;background:#f0f2f5;padding-bottom:60px}
+body{margin:0;font-family:Arial;background:#f0f2f5;padding-bottom:65px}
 header{background:#1877f2;color:#fff;padding:12px;font-size:22px;font-weight:bold}
 .card{background:#fff;margin:10px;padding:12px;border-radius:12px}
 input,textarea,select{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
 button{background:#1877f2;color:#fff;border:0;padding:10px 15px;border-radius:10px;font-weight:bold;margin:3px}
 .grey{background:#e4e6eb;color:#000}
+.red{background:#e41e3f}
 .link{background:none;color:#1877f2;padding:5px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee}
 .stories{display:flex;gap:10px;overflow-x:auto;padding:10px}
 .story{min-width:82px;height:130px;border-radius:14px;background:#ddd;position:relative;overflow:hidden}
 .story img{width:100%;height:100%;object-fit:cover}
@@ -16,8 +18,8 @@ button{background:#1877f2;color:#fff;border:0;padding:10px 15px;border-radius:10
 .big{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#ccc}
 .main{width:100%;border-radius:10px}
 .small{color:#65676b;font-size:13px}
-#msg{color:red;font-weight:bold}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #ddd;font-size:24px}
+#msg,#smsg{color:red;font-weight:bold}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #ddd;font-size:23px}
 .hide{display:none}
 #viewer{display:none;position:fixed;inset:0;background:#000;color:#fff;text-align:center;z-index:9}
 #viewer img{width:100%;height:90%;object-fit:contain}
@@ -31,13 +33,13 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-
 <input id="passInput" type="password" placeholder="Password">
 <input id="newPassInput" class="hide" type="password" placeholder="Naya Password">
 <p id="msg"></p>
-<button id="startBtn">Login Karo</button>
-<br>
+<button id="startBtn">Login Karo</button><br>
 <button class="link" id="modeBtn">Naya account banao</button>
 <button class="link" id="forgotBtn">Password bhool gaye?</button>
 </div>
 
 <div id="appBox" class="hide">
+
 <div id="homeBox">
 <div class="stories" id="storiesBox"></div>
 <div class="card">
@@ -64,9 +66,9 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-
 <div id="profileBox" class="hide">
 <div class="card" style="text-align:center">
 <img id="pava" class="big"><h2 id="pname"></h2>
+<p class="small" id="pgmail"></p>
 <label>Profile photo badlo</label>
 <input type="file" id="photoInput" accept="image/*">
-<button id="logoutBtn" style="background:red">Logout</button>
 </div>
 <div id="myPosts"></div>
 </div>
@@ -76,13 +78,48 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-
 <input id="msgInput" placeholder="Message likho">
 <button id="sendBtn">Send</button></div>
 </div>
+
+<div id="settingsBox" class="hide">
+<div class="card">
+<h3>⚙️ Settings</h3>
+<p id="smsg"></p>
+
+<h4>Name Change</h4>
+<input id="newNameInput" placeholder="Naya name likho">
+<button id="nameBtn">Name Badlo</button>
+
+<h4>Password Change</h4>
+<input id="oldPassInput" type="password" placeholder="Purana password">
+<input id="changePassInput" type="password" placeholder="Naya password">
+<button id="passBtn">Password Badlo</button>
+
+<h4>🔒 Privacy</h4>
+<label>Profile kon dekh sakta hai</label>
+<select id="profilePrivacy">
+<option>🌍 Public</option><option>👥 Friends</option><option>🔒 Only Me</option>
+</select>
+<label>Post ki privacy pehle se</label>
+<select id="postPrivacy">
+<option>🌍 Public</option><option>👥 Friends</option><option>🔒 Only Me</option>
+</select>
+<button id="privacyBtn">Privacy Save Karo</button>
+
+<h4>Account</h4>
+<button id="logoutBtn" class="grey">Logout</button>
+
+<h4 style="color:red">Account Delete</h4>
+<input id="deletePassInput" type="password" placeholder="Delete ke liye password likho">
+<button id="deleteBtn" class="red">Account Delete Karo</button>
+</div>
+</div>
+
 </div>
 
 <div id="viewer"><h3 id="vname"></h3><img id="vimg"></div>
 <input type="file" id="storyInput" accept="image/*" class="hide">
 <nav>
 <span id="navHome">🏠</span><span id="navStory">➕</span>
-<span id="navChat">💬</span><span id="navProfile">👤</span>
+<span id="navChat">💬</span><span id="navProfile">👤</span><span id="navSettings">⚙️</span>
 </nav>
 
 <script>
@@ -90,7 +127,23 @@ var DB="https://abbasi-social-default-rtdb.firebaseio.com";
 var me=null,allPosts=[],allStories=[],allComments=[],mode="login";
 function el(id){return document.getElementById(id)}
 function showMsg(t){el("msg").innerText=t}
-try{me=JSON.parse(localStorage.getItem("me5"))}catch(e){}
+function sMsg(t){el("smsg").innerText=t}
+try{me=JSON.parse(localStorage.getItem("me6"))}catch(e){}
+function keyOf(n){return n.toLowerCase().replace(/[^a-z0-9]/g,"_")}
+function saveMe(){try{localStorage.setItem("me6",JSON.stringify(me))}catch(e){}}
+function doLogout(){
+ try{
+  localStorage.removeItem("me4");
+  localStorage.removeItem("me5");
+  localStorage.removeItem("me6");
+ }catch(e){}
+ me=null;
+ el("appBox").className="hide";
+ el("loginBox").className="card";
+ setMode("login");
+ showMsg("Logout ho gaya hai");
+}
+el("logoutBtn").onclick=doLogout;
 
 function setMode(m){
  mode=m;showMsg("");
@@ -104,17 +157,13 @@ function setMode(m){
 el("modeBtn").onclick=function(){setMode(mode=="signup"?"login":"signup")};
 el("forgotBtn").onclick=function(){setMode("forgot")};
 
-function keyOf(n){return n.toLowerCase().replace(/[^a-z0-9]/g,"_")}
-function saveMe(){try{localStorage.setItem("me5",JSON.stringify(me))}catch(e){}}
-
 el("startBtn").onclick=function(){
  var n=el("nameInput").value.trim();
  var g=el("gmailInput").value.trim().toLowerCase();
  var p=el("passInput").value.trim();
  var np=el("newPassInput").value.trim();
  if(!n){showMsg("Name likho");return}
- if(mode=="signup"&&g.indexOf("@")<1){showMsg("Sahi Gmail likho");return}
- if(mode=="forgot"&&g.indexOf("@")<1){showMsg("Apna Gmail likho");return}
+ if(mode!="login"&&g.indexOf("@")<1){showMsg("Sahi Gmail likho");return}
  if(mode!="forgot"&&p.length<4){showMsg("Password kam se kam 4 harf ka likho");return}
  if(mode=="forgot"&&np.length<4){showMsg("Naya password kam se kam 4 harf ka likho");return}
  el("startBtn").innerText="Ruko...";
@@ -123,28 +172,67 @@ el("startBtn").onclick=function(){
  .then(function(user){
   if(mode=="signup"){
    if(user&&user.pass){showMsg("Ye naam pehle se hai, Login karo");setMode("login");return}
-   var nu={name:n,gmail:g,pass:p,avatar:""};
+   var nu={name:n,gmail:g,pass:p,avatar:"",profilePrivacy:"🌍 Public",postPrivacy:"🌍 Public"};
    fetch(DB+"/users/"+keyOf(n)+".json",{method:"PUT",body:JSON.stringify(nu)})
-   .then(function(){me={name:n,avatar:""};saveMe();startApp()});
+   .then(function(){me=nu;saveMe();startApp()});
    return;
   }
-  if(!user||!user.pass){showMsg("Ye account nahi hai, pehle Naya account banao");el("startBtn").innerText="Login Karo";return}
+  if(!user||!user.pass){
+   showMsg("Ye account nahi hai, pehle Naya account banao");
+   el("startBtn").innerText="Login Karo";return;
+  }
   if(mode=="forgot"){
-   if(!user.gmail){showMsg("Is account mein Gmail nahi laga tha, reset nahi hoga");el("startBtn").innerText="Naya Password Lagao";return}
+   if(!user.gmail){showMsg("Is account mein Gmail nahi laga tha");el("startBtn").innerText="Naya Password Lagao";return}
    if(user.gmail!=g){showMsg("Gmail ghalat hai");el("startBtn").innerText="Naya Password Lagao";return}
    fetch(DB+"/users/"+keyOf(n)+"/pass.json",{method:"PUT",body:JSON.stringify(np)})
-   .then(function(){showMsg("Password badal gaya, ab Login karo");setMode("login")});
+   .then(function(){setMode("login");showMsg("Password badal gaya, ab Login karo")});
    return;
   }
   if(user.pass!=p){showMsg("Password ghalat hai");el("startBtn").innerText="Login Karo";return}
-  me={name:user.name,avatar:user.avatar||""};saveMe();startApp();
+  me=user;saveMe();startApp();
  })
  .catch(function(){showMsg("Net ka masla hai, phir dabao");el("startBtn").innerText="Login Karo"});
 };
 
-el("logoutBtn").onclick=function(){
- try{localStorage.removeItem("me5")}catch(e){}
- location.reload();
+function updateUserField(field,value,cb){
+ fetch(DB+"/users/"+keyOf(me.name)+"/"+field+".json",{method:"PUT",body:JSON.stringify(value)})
+ .then(function(){if(cb)cb()});
+}
+el("privacyBtn").onclick=function(){
+ me.profilePrivacy=el("profilePrivacy").value;
+ me.postPrivacy=el("postPrivacy").value;
+ el("privacyInput").value=me.postPrivacy;
+ saveMe();
+ updateUserField("profilePrivacy",me.profilePrivacy);
+ updateUserField("postPrivacy",me.postPrivacy,function(){sMsg("Privacy save ho gayi")});
+};
+el("passBtn").onclick=function(){
+ if(el("oldPassInput").value.trim()!=me.pass){sMsg("Purana password ghalat hai");return}
+ var np=el("changePassInput").value.trim();
+ if(np.length<4){sMsg("Naya password kam se kam 4 harf ka likho");return}
+ me.pass=np;saveMe();
+ updateUserField("pass",np,function(){sMsg("Password badal gaya")});
+};
+el("nameBtn").onclick=function(){
+ var nn=el("newNameInput").value.trim();
+ if(!nn){sMsg("Naya name likho");return}
+ fetch(DB+"/users/"+keyOf(nn)+".json").then(function(r){return r.json()})
+ .then(function(exist){
+  if(exist&&exist.pass){sMsg("Ye name pehle se hai");return}
+  var oldName=me.name;
+  me.name=nn;
+  fetch(DB+"/users/"+keyOf(nn)+".json",{method:"PUT",body:JSON.stringify(me)})
+  .then(function(){
+   fetch(DB+"/users/"+keyOf(oldName)+".json",{method:"DELETE"});
+   saveMe();el("pname").innerText=nn;sMsg("Name badal gaya");
+  });
+ });
+};
+el("deleteBtn").onclick=function(){
+ if(el("deletePassInput").value.trim()!=me.pass){sMsg("Password ghalat hai, account delete nahi hua");return}
+ if(!confirm("Pakka account delete karna hai?"))return;
+ fetch(DB+"/users/"+keyOf(me.name)+".json",{method:"DELETE"})
+ .then(function(){doLogout();showMsg("Account delete ho gaya")});
 };
 
 function makeImg(file,cb){
@@ -166,7 +254,7 @@ el("photoInput").onchange=function(){
  makeImg(this.files[0],function(a){
   if(!a)return;
   me.avatar=a;saveMe();el("pava").src=a;
-  fetch(DB+"/users/"+keyOf(me.name)+"/avatar.json",{method:"PUT",body:JSON.stringify(a)});
+  updateUserField("avatar",a);
  });
 };
 
@@ -174,19 +262,23 @@ function startApp(){
  if(!me)return;
  el("loginBox").className="hide";
  el("appBox").className="";
+ if(me.postPrivacy)el("privacyInput").value=me.postPrivacy;
+ if(me.profilePrivacy)el("profilePrivacy").value=me.profilePrivacy;
+ if(me.postPrivacy)el("postPrivacy").value=me.postPrivacy;
  loadAll();
 }
 if(me)startApp();
 
 function showBox(id){
- el("homeBox").className=id=="homeBox"?"":"hide";
- el("profileBox").className=id=="profileBox"?"":"hide";
- el("chatBox").className=id=="chatBox"?"":"hide";
+ ["homeBox","profileBox","chatBox","settingsBox"].forEach(function(x){
+  el(x).className=x==id?"":"hide";
+ });
 }
 el("navHome").onclick=function(){showBox("homeBox")};
 el("navStory").onclick=function(){el("storyInput").click()};
 el("navChat").onclick=function(){showBox("chatBox");loadChat()};
 el("navProfile").onclick=function(){showBox("profileBox");loadProfile()};
+el("navSettings").onclick=function(){showBox("settingsBox")};
 el("viewer").onclick=function(){this.style.display="none"};
 
 function sendData(path,data){
@@ -198,7 +290,7 @@ el("postBtn").onclick=function(){
   var text=el("textInput").value.trim();
   if(!title&&!text&&!im)return;
   sendData("/posts.json",{
-   name:me.name,avatar:me.avatar,title:title,text:text,img:im,
+   name:me.name,avatar:me.avatar||"",title:title,text:text,img:im,
    location:el("locationInput").value.trim(),
    feeling:el("feelingInput").value,
    tag:el("tagInput").value.trim(),
@@ -266,7 +358,9 @@ function loadPosts(){
   getData("/posts.json",function(d){
    allPosts=Object.entries(d).map(function(e){
     var p=e[1];p.id=e[0];return p;
-   }).reverse();
+   }).reverse().filter(function(p){
+    return p.privacy!="🔒 Only Me"||p.name==me.name;
+   });
    el("postsBox").innerHTML=allPosts.map(postHTML).join("")||'<div class="card">Abhi post nahi hai</div>';
   });
  });
@@ -274,6 +368,7 @@ function loadPosts(){
 function loadProfile(){
  el("pava").src=me.avatar||"";
  el("pname").innerText=me.name;
+ el("pgmail").innerText=me.gmail||"";
  var mine=allPosts.filter(function(p){return p.name==me.name});
  el("myPosts").innerHTML=mine.map(postHTML).join("")||'<div class="card">Tumhari post nahi hai</div>';
 }
