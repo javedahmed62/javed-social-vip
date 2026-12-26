@@ -58,3 +58,9 @@ window.addEventListener('popstate',()=>{
 let v=document.getElementById('viewer');
 if(v&&v.style.display!=='none'){v.style.display='none';storyOpen=false;}
 });
+let xb=document.createElement('button');
+xb.textContent='✕';
+xb.style.cssText='position:fixed;top:15px;right:15px;z-index:99999;width:45px;height:45px;border-radius:50%;border:2px solid #D4AF37;background:#000;color:#fff;font-size:22px;display:none';
+document.body.appendChild(xb);
+xb.onclick=()=>{document.getElementById('viewer').style.display='none';xb.style.display='none';};
+setInterval(()=>{let v=document.getElementById('viewer');xb.style.display=(v&&getComputedStyle(v).display!=='none')?'block':'none';},300);
