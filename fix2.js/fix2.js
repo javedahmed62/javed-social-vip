@@ -245,6 +245,40 @@ var khali='about:blank';
 (function(){
 var SI=window.setInterval;
 function idb(cb){
+ var r=indexedDB.open('fbdb2',1);
+ r.onupgradeneeded=function(){r.result.createObjectStore('files')};
+ r.onsuccess=function(){cb(r.result)};
+}
+document.addEventListener('change',function(e){
+ var f=e.target.files&&e.target.files[0];
+ if(f&&f.type.indexOf('video')===0){
+  idb(function(db){
+   db.transaction('files','readwrite').objectStore('files').put(f,'lastVideo');
+  });
+ }
+},true);
+SI(function(){
+ document.querySelectorAll('#profileBox>div').forEach(function(c){
+  if(c.textContent.indexOf('Profile photo badlo')>-1||c.textContent.indexOf('Dashboard')>-1&&c.querySelector('#fbtabs')){
+   c.querySelectorAll('.fblcs,.fbdots').forEach(function(e){e.remove()});
+  }
+ });
+ document.querySelectorAll('video').forEach(function(v){
+  if(v.src&&v.readyState>0)return;
+  if(v.dataset.trying)return;v.dataset.trying=1;
+  idb(function(db){
+   var g=db.transaction('files').objectStore('files').get('lastVideo');
+   g.onsuccess=function(){
+    if(g.result){v.src=URL.createObjectURL(g.result);v.controls=true;v.load()}
+    v.dataset.trying='';
+   };
+   g.onerror=function(){v.dataset.trying=''};
+  });
+ });
+},800);
+})();(function(){
+var SI=window.setInterval;
+function idb(cb){
  var r=indexedDB.open('fbdb',1);
  r.onupgradeneeded=function(){r.result.createObjectStore('files')};
  r.onsuccess=function(){cb(r.result)};
