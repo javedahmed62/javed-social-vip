@@ -1,4 +1,72 @@
 (function(){
+if(window.__createForgot)return;window.__createForgot=1;
+var inputStyle='width:100%;box-sizing:border-box;padding:16px;font-size:17px;'
+ +'border:1px solid #ccd0d5;border-radius:8px;margin-bottom:12px;outline:0';
+var btnStyle='background:#1877f2;color:#fff;text-align:center;padding:15px;'
+ +'border-radius:8px;font-size:19px;font-weight:bold;cursor:pointer';
+function page(title,inner){
+ var old=document.querySelector('.createPage');
+ if(old)old.remove();
+ var p=document.createElement('div');
+ p.className='createPage';
+ p.style.cssText='position:fixed;inset:0;background:#fff;z-index:1000001;'
+  +'padding:24px 22px;color:#050505;overflow-y:auto';
+ p.innerHTML='<div style="display:flex;align-items:center;margin-bottom:26px">'
+  +'<span class="backBtn" style="font-size:26px;cursor:pointer;margin-right:18px">←</span>'
+  +'<span style="font-size:24px;font-weight:bold">'+title+'</span></div>'+inner;
+ document.body.appendChild(p);
+ p.querySelector('.backBtn').addEventListener('pointerdown',function(){
+  p.remove();
+ });
+ return p;
+}
+function showCreate(){
+ var p=page('Create account',
+  '<input class="cName" placeholder="Full name" style="'+inputStyle+'">'
+  +'<input class="cUser" placeholder="Mobile number or email" style="'+inputStyle+'">'
+  +'<div style="position:relative;margin-bottom:14px">'
+  +'<input class="cPass" type="password" placeholder="New password" '
+  +'style="'+inputStyle+';padding-right:64px;margin-bottom:0">'
+  +'<span class="cEye" style="position:absolute;right:16px;top:16px;'
+  +'color:#1877f2;font-weight:bold;cursor:pointer">Show</span></div>'
+  +'<div class="cBtn" style="'+btnStyle+'">Sign up</div>');
+ p.querySelector('.cEye').addEventListener('pointerdown',function(){
+  var pass=p.querySelector('.cPass');
+  var show=pass.type==='password';
+  pass.type=show?'text':'password';
+  this.textContent=show?'Hide':'Show';
+ });
+ p.querySelector('.cBtn').addEventListener('pointerdown',function(){
+  localStorage.setItem('jv_name',p.querySelector('.cName').value);
+  localStorage.setItem('jv_user',p.querySelector('.cUser').value);
+  localStorage.removeItem('jv_logged_out');
+  p.remove();
+  location.reload();
+ });
+}
+function showForgot(){
+ var p=page('Forgot password?',
+  '<div style="font-size:16px;margin-bottom:16px">Enter your mobile number or email to reset your password.</div>'
+  +'<input class="fUser" placeholder="Mobile number or email" style="'+inputStyle+'">'
+  +'<input class="fPass" type="password" placeholder="New password" style="'+inputStyle+'">'
+  +'<div class="fBtn" style="'+btnStyle+'">Reset password</div>');
+ p.querySelector('.fBtn').addEventListener('pointerdown',function(){
+  p.remove();
+ });
+}
+window.addEventListener('pointerdown',function(e){
+ var t=(e.target.textContent||'').trim();
+ if(!e.target.closest||!e.target.closest('.loginPage'))return;
+ if(t==='Create new account'){
+  e.stopPropagation();e.stopImmediatePropagation();e.preventDefault();
+  showCreate();
+ }
+ if(t==='Forgot password?'){
+  e.stopPropagation();e.stopImmediatePropagation();e.preventDefault();
+  showForgot();
+ }
+},true);
+})();(function(){
 if(window.__loginPage)return;window.__loginPage=1;
 function showLogin(){
  if(document.querySelector('.loginPage'))return;
