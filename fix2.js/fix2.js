@@ -786,3 +786,102 @@ setInterval(function(){
  });
 },400);
 })();
+(function(){
+if(window.__bakiTeeno)return;window.__bakiTeeno=1;
+function fmt(ts){
+ var d=new Date(+ts);
+ return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+  +' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+function homeParLagao(html){
+ var anchor=[].find.call(document.querySelectorAll('*'),function(el){
+  return (el.textContent||'').indexOf("What's on your mind")>-1&&el.children.length<3;});
+ var card=document.createElement('div');
+ card.style.cssText='background:#fff;margin:10px 0;padding:12px;border-top:8px solid #f0f2f5;border-bottom:8px solid #f0f2f5';
+ card.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'
+  +'<span style="width:44px;height:44px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold">J</span>'
+  +'<span style="flex:1;line-height:1.25"><b>Javed Abbasi</b><br><small style="color:#65676b">'+fmt(Date.now())+' · 🌐</small></span>'
+  +'<span style="font-size:22px;color:#65676b">•••</span></div>'+html
+  +'<div style="display:flex;justify-content:space-around;padding-top:12px;font-weight:bold;color:#65676b">'
+  +'<span class="lk" style="cursor:pointer">👍 Like</span><span class="cm" style="cursor:pointer">💬 Comment</span><span class="sh" style="cursor:pointer">↗ Share</span></div>'
+  +'<div class="cmlist"></div>';
+ card.querySelector('.lk').onclick=function(){
+  this.textContent=this.textContent.indexOf('Liked')>-1?'👍 Like':'👍 Liked';
+  this.style.color=this.textContent.indexOf('Liked')>-1?'#1877f2':'#65676b';};
+ card.querySelector('.cm').onclick=function(){
+  var v=prompt('Comment likho');
+  if(v)card.querySelector('.cmlist').innerHTML+='<div style="margin-top:10px"><b>Javed Abbasi</b> '+v+'</div>';};
+ card.querySelector('.sh').onclick=function(){alert('Share ho gaya ✓')};
+ if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(card,anchor.nextSibling);
+ else document.body.insertBefore(card,document.body.firstChild);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function editScene(url,kind){
+ var p=document.createElement('div');
+ p.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;overflow-y:auto;padding:16px;color:#000';
+ p.innerHTML='<div style="display:flex;align-items:center;font-size:20px;font-weight:bold"><span class="b2" style="font-size:28px;cursor:pointer;margin-right:16px">←</span><span style="flex:1;text-align:center">New '+kind+'</span><span style="width:28px"></span></div>'
+  +(url?'<img src="'+url+'" style="width:100%;border-radius:12px;margin:16px 0">':'')
+  +'<textarea class="cap" placeholder="What\'s on your mind?" style="width:100%;height:90px;border:0;border-bottom:1px solid #ddd;font-size:18px;outline:0;resize:none"></textarea>'
+  +'<div style="display:flex;gap:10px;margin:16px 0"><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px;cursor:pointer">📍 Location</span><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px;cursor:pointer">👥 Tag/collaborate</span></div>'
+  +'<input placeholder="Location, e.g. Quetta" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px">'
+  +'<input placeholder="Tags" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px">'
+  +['🌐 Who can see this?<br><small>Public</small>','🕐 Scheduling options','➕ Share to story','👥 Share to groups','🎵 Add audio'].map(function(x){
+    return '<div style="padding:16px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">'+x+'<span style="float:right">›</span></div>'}).join('')
+  +'<div style="display:flex;align-items:center;padding:16px 4px;border-bottom:1px solid #eee"><span style="flex:1;font-size:17px">✨ Add AI label</span><input type="checkbox" style="width:26px;height:26px"></div>'
+  +'<button class="share2" style="width:100%;padding:16px;background:#1877f2;color:#fff;border:0;border-radius:10px;font-size:18px;font-weight:bold;margin:18px 0 30px">'+(kind==='post'?'Post':'Share now')+'</button>';
+ document.body.appendChild(p);
+ p.querySelector('.b2').onclick=function(){p.remove()};
+ p.querySelector('.share2').onclick=function(){
+  var cap=p.querySelector('.cap').value.trim();
+  p.remove();
+  homeParLagao((cap?'<div style="font-size:17px;margin-bottom:10px">'+cap+'</div>':'')
+   +(url?'<img src="'+url+'" style="width:100%;border-radius:8px">':''));
+ };
+}
+function storyScene(url,isVideo){
+ var p=document.createElement('div');
+ p.style.cssText='position:fixed;inset:0;background:#000;z-index:99999;color:#fff;display:flex;flex-direction:column';
+ p.innerHTML='<div style="padding:14px;font-size:22px"><span class="b1" style="cursor:pointer">←</span></div>'
+  +(isVideo?'<video src="'+url+'" controls autoplay playsinline loop style="flex:1;width:100%;min-height:0"></video>'
+           :'<img src="'+url+'" style="flex:1;width:100%;min-height:0;object-fit:contain">')
+  +'<div style="display:flex;justify-content:space-around;text-align:center;padding:14px 4px;font-size:14px">'
+  +'<span style="cursor:pointer">🎵<br>Audio</span><span style="cursor:pointer">✨<br>Effects</span><span style="cursor:pointer">Aa<br>Text</span><span style="cursor:pointer">😀<br>Stickers</span></div>'
+  +'<button class="shstory" style="margin:0 16px 22px;padding:15px;background:#1877f2;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold">Share to story</button>';
+ document.body.appendChild(p);
+ p.querySelector('.b1').onclick=function(){p.remove()};
+ p.querySelector('.shstory').onclick=function(){
+  p.remove();alert('Story lag gayi ✓');};
+}
+setInterval(function(){
+ document.querySelectorAll('div,button,span,li').forEach(function(el){
+  var t=(el.textContent||'').trim();
+  if(!el.offsetParent||el.dataset.uper2)return;
+  if(t==='🖼️ Photo'||t==='🖼 Photo'||t==='📷 Photo'){
+   el.dataset.uper2=1;el.style.position='relative';
+   var inp=document.createElement('input');
+   inp.type='file';inp.accept='image/*';
+   inp.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:5';
+   inp.onchange=function(){
+    if(inp.files&&inp.files[0])editScene(URL.createObjectURL(inp.files[0]),'photo');};
+   el.appendChild(inp);
+  }
+  if(t==='⭕ Story'||t==='🔴 Story'||t==='⭕️ Story'){
+   el.dataset.uper2=1;el.style.position='relative';
+   var inp2=document.createElement('input');
+   inp2.type='file';inp2.accept='image/*,video/*';
+   inp2.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:5';
+   inp2.onchange=function(){
+    if(inp2.files&&inp2.files[0])
+     storyScene(URL.createObjectURL(inp2.files[0]),inp2.files[0].type.indexOf('video')===0);};
+   el.appendChild(inp2);
+  }
+  if(t==='✏️ Post'||t==='✏ Post'){
+   el.dataset.uper2=1;el.style.position='relative';
+   var btn=document.createElement('button');
+   btn.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:5';
+   btn.onclick=function(e){e.stopPropagation();editScene('','post')};
+   el.appendChild(btn);
+  }
+ });
+},400);
+})();
