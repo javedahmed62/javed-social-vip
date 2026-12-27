@@ -1,4 +1,22 @@
 (function(){
+if(window.__vidFixPos)return;window.__vidFixPos=1;
+setInterval(function(){
+ var bar=document.querySelector('.mindbar');
+ if(!bar)return;
+ var barTop=bar.getBoundingClientRect().top;
+ document.querySelectorAll('.myVidsPage,.myVidsHome').forEach(function(box){
+  var t=box.textContent||'';
+  if(t.indexOf('No videos yet')>-1){
+   box.style.display='none';
+   return;
+  }
+  box.style.display='';
+  if(box.getBoundingClientRect().top<barTop){
+   bar.parentNode.insertBefore(box,bar.nextSibling);
+  }
+ });
+},500);
+})();(function(){
 if(window.__vidAll)return;window.__vidAll=1;
 var DB=null,items=[];
 function fmt(ts){
