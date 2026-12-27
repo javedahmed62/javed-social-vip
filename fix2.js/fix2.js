@@ -243,6 +243,55 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+var SI=window.setInterval;
+SI(function(){
+ var rows=[].filter.call(document.querySelectorAll('div'),function(d){
+  var t=d.textContent;
+  return d.children.length>=3&&t.indexOf('Like')>-1&&t.indexOf('Comment')>-1&&t.indexOf('Share')>-1&&t.length<60&&d.offsetParent;
+ });
+ var seen=[];
+ rows.forEach(function(r){
+  var card=r;while(card&&!card.querySelector('video'))card=card.parentNode;
+  if(!card){r.style.setProperty('display','none','important');return}
+  if(seen.indexOf(card)>-1)r.style.setProperty('display','none','important');
+  else seen.push(card);
+ });
+ var prof=[].find.call(document.querySelectorAll('*'),function(el){
+  return !el.children.length&&el.textContent.trim()==='Profile photo badlo'&&el.offsetParent;
+ });
+ if(prof){
+  var head=prof;while(head&&head.textContent.indexOf('4 Friends')<0)head=head.parentNode;
+  if(head)head.querySelectorAll('div').forEach(function(d){
+   var t=d.textContent.trim();
+   if(/^\d{1,2} \w{3} \d{4},/.test(t)&&t.indexOf('Public')>-1)d.style.setProperty('display','none','important');
+  });
+ }
+ var bar=document.getElementById('fbprofiletabs');
+ if(bar){
+  bar.style.cssText='display:flex;gap:8px;overflow-x:auto;padding:10px 8px;background:#fff;height:auto';
+  bar.querySelectorAll('button').forEach(function(b,i){
+   b.style.cssText='height:38px;padding:8px 16px;border:0;border-radius:20px;font-weight:bold;font-size:15px;white-space:nowrap;'
+    +(i===0?'background:#1877f2;color:#fff':'background:#e7f3ff;color:#1877f2');
+  });
+ }
+ document.querySelectorAll('video').forEach(function(v){
+  if(!v.offsetParent)return;
+  var card=v;while(card&&card.textContent.indexOf('Javed Ahmed')<0)card=card.parentNode;
+  if(!card||card===document.body||card.querySelector('.fbdate1'))return;
+  var visibleDate=[].find.call(card.querySelectorAll('div'),function(d){
+   return /^\d{1,2} \w{3} \d{4},/.test(d.textContent.trim())&&d.offsetParent;
+  });
+  if(visibleDate)return;
+  var name=[].find.call(card.querySelectorAll('*'),function(e){return !e.children.length&&e.textContent.trim()==='Javed Ahmed'});
+  if(!name)return;
+  var ts=localStorage.getItem('fbpubtime')||Date.now();
+  var d=document.createElement('div');d.className='fbdate1';
+  d.textContent=new Date(+ts).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+' · 🌐 Public';
+  d.style.cssText='color:#65676b;font-size:13px';
+  name.parentNode.insertBefore(d,name.nextSibling);
+ });
+},800);
+})();(function(){
 if(!document.getElementById('fbkilldebug')){
  var st=document.createElement('style');st.id='fbkilldebug';
  st.textContent='#fbdebug{display:none!important}';
