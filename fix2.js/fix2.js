@@ -732,3 +732,57 @@ window.addEventListener('click',function(e){
  }
 },true);
 })();
+(function(){
+if(window.__reelUper)return;window.__reelUper=1;
+function scene1(url){
+ var p=document.createElement('div');
+ p.style.cssText='position:fixed;inset:0;background:#000;z-index:99999;color:#fff;display:flex;flex-direction:column';
+ p.innerHTML='<div style="padding:14px;font-size:22px"><span class="b1" style="cursor:pointer">←</span></div>'
+  +'<video src="'+url+'" controls autoplay playsinline loop style="flex:1;width:100%;min-height:0;background:#000"></video>'
+  +'<div style="display:flex;justify-content:space-around;text-align:center;padding:16px 4px;font-size:14px">'
+  +'<span>🎵<br>Audio</span><span>✂️<br>Edit</span><span>✨<br>Effects</span><span>Aa<br>Text</span><span>😀<br>Stickers</span>'
+  +'<span class="n1" style="cursor:pointer"><span style="display:inline-block;background:#1877f2;border-radius:50%;width:52px;height:52px;line-height:52px;font-size:26px">→</span><br>Next</span></div>';
+ document.body.appendChild(p);
+ p.querySelector('.b1').onclick=function(){p.remove()};
+ p.querySelector('.n1').onclick=function(){
+  p.remove();
+  var q=document.createElement('div');
+  q.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;overflow-y:auto;padding:16px;color:#000';
+  q.innerHTML='<div style="display:flex;align-items:center;font-size:20px;font-weight:bold"><span class="b2" style="font-size:28px;cursor:pointer;margin-right:16px">←</span><span style="flex:1;text-align:center">New reel</span><span style="width:28px"></span></div>'
+   +'<video src="'+url+'" controls playsinline style="width:55%;display:block;margin:18px auto;border-radius:12px;background:#000"></video>'
+   +'<input class="t2" placeholder="Add a title..." style="width:100%;padding:14px 0;border:0;border-bottom:1px solid #ddd;font-size:17px;outline:0">'
+   +'<textarea placeholder="Add a caption / description..." style="width:100%;height:70px;padding:14px 0;border:0;border-bottom:1px solid #ddd;font-size:17px;outline:0;resize:none"></textarea>'
+   +'<div style="display:flex;gap:10px;margin:16px 0"><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px;cursor:pointer">📍 Location</span><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px;cursor:pointer">👥 Tag/collaborate</span></div>'
+   +'<input placeholder="Location, e.g. Quetta" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px">'
+   +'<input placeholder="Tags" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px">'
+   +['🌐 Who can see this reel?<br><small>Public</small>','🕐 Scheduling options','➕ Share to story','👥 Share to groups','↗ Sharing to Instagram','💰 Monetization','🎵 Add audio'].map(function(x){
+     return '<div style="padding:16px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">'+x+'<span style="float:right">›</span></div>'}).join('')
+   +'<div style="display:flex;align-items:center;padding:16px 4px;border-bottom:1px solid #eee"><span style="flex:1;font-size:17px">✨ Add AI label</span><input type="checkbox" style="width:26px;height:26px"></div>'
+   +'<button class="share2" style="width:100%;padding:16px;background:#1877f2;color:#fff;border:0;border-radius:10px;font-size:18px;font-weight:bold;margin:18px 0 30px">Share now</button>';
+  document.body.appendChild(q);
+  q.querySelector('.b2').onclick=function(){q.remove();scene1(url)};
+  q.querySelector('.share2').onclick=function(){
+   localStorage.setItem('f2title',q.querySelector('.t2').value.trim()||'Meri Reel');
+   localStorage.setItem('fbpubtime',String(Date.now()));
+   q.remove();
+   alert('Reel publish ho gayi ✓');
+  };
+ };
+}
+setInterval(function(){
+ document.querySelectorAll('div,button,span,li').forEach(function(el){
+  var t=(el.textContent||'').trim();
+  if((t==='🎬 Reel'||t==='🎥 Video')&&el.offsetParent&&!el.dataset.uper){
+   el.dataset.uper=1;
+   el.style.position='relative';
+   var inp=document.createElement('input');
+   inp.type='file';inp.accept='video/*';
+   inp.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:5';
+   inp.onchange=function(){
+    if(inp.files&&inp.files[0])scene1(URL.createObjectURL(inp.files[0]));
+   };
+   el.appendChild(inp);
+  }
+ });
+},400);
+})();
