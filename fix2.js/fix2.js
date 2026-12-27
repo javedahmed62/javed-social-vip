@@ -1,4 +1,115 @@
 (function(){
+if(window.__smoothFix)return;window.__smoothFix=1;
+
+/* video smooth: ek time par ek hi chale */
+document.addEventListener('play',function(e){
+ if(e.target.tagName!=='VIDEO')return;
+ document.querySelectorAll('video').forEach(function(v){
+  if(v!==e.target&&!v.paused)v.pause();
+ });
+ e.target.style.transform='translateZ(0)';
+},true);
+var io=new IntersectionObserver(function(es){
+ es.forEach(function(en){
+  if(!en.isIntersecting&&!en.target.paused)en.target.pause();
+ });
+},{threshold:0.25});
+setInterval(function(){
+ document.querySelectorAll('video').forEach(function(v){
+  if(v.dataset.smoothDone)return;
+  v.dataset.smoothDone=1;
+  v.playsInline=true;
+  v.preload='auto';
+  io.observe(v);
+ });
+ /* neeche wali doosri profile khatam */
+ document.querySelectorAll('video').forEach(function(v){
+  var card=v;
+  for(var i=0;i<5&&card;i++){
+   if(card.querySelectorAll&&card.querySelectorAll('video').length===1
+      &&(card.textContent||'').indexOf('Javed Abbasi')>-1)break;
+   card=card.parentNode;
+  }
+  if(!card||card.dataset.dupDone)return;
+  var heads=[];
+  card.querySelectorAll('*').forEach(function(el){
+   if(el.children.length===0&&(el.textContent||'').trim()==='Javed Abbasi')
+    heads.push(el);
+  });
+  if(heads.length>1){
+   card.dataset.dupDone=1;
+   var row=heads[1];
+   for(var j=0;j<4&&row;j++){
+    if((row.textContent||'').indexOf('2026')>-1&&row.getBoundingClientRect().height<90)break;
+    row=row.parentNode;
+   }
+   if(row)row.style.display='none';
+  }
+ });
+},1500);
+
+/* dot har jagah: sirf Delete menu, Profile nahi */
+function deleteVideo(card){
+ var v=card?card.querySelector('video'):null;
+ var src=v?(v.currentSrc||v.src):'';
+ if(card)card.remove();
+ if(src&&src.indexOf('blob:')===0){
+  fetch(src).then(function(r){return r.blob()}).then(function(b){
+   var req=indexedDB.open('javedVideos',1);
+   req.onsuccess=function(){
+    var cur=req.result.transaction('v','readwrite').objectStore('v').openCursor();
+    cur.onsuccess=function(){
+     var c=cur.result;
+     if(c){
+      if(c.value.blob&&c.value.blob.size===b.size)c.delete();
+      c.continue();
+     }
+    };
+   };
+  });
+ }
+}
+window.addEventListener('pointerdown',function(e){
+ if(!e.target.closest)return;
+ var t=(e.target.textContent||'').trim();
+ if(t==='•••'||t==='...'||t==='···'){
+  var card=e.target;
+  for(var i=0;i<6&&card;i++){
+   if(card.querySelector&&card.querySelector('video'))break;
+   card=card.parentNode;
+  }
+  if(!card||!card.querySelector('video'))return;
+  e.stopPropagation();e.stopImmediatePropagation();e.preventDefault();
+  if(document.querySelector('.dotSheet'))return;
+  var p=document.createElement('div');p.className='dotSheet';
+  p.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100003;color:#000';
+  p.innerHTML='<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:10px 18px 26px;font-size:17px">'
+   +'<div class="opt" data-a="public" style="padding:15px 0;border-bottom:1px solid #eee">🌐&nbsp; Public</div>'
+   +'<div class="opt" data-a="private" style="padding:15px 0;border-bottom:1px solid #eee">🔒&nbsp; Private</div>'
+   +'<div class="opt" data-a="delete" style="padding:15px 0;color:#e41e3f">🗑&nbsp; Delete</div></div>';
+  document.body.appendChild(p);
+  p.addEventListener('pointerdown',function(ev){
+   if(ev.target===p){p.remove();return;}
+   var o=ev.target.closest('.opt');
+   if(!o)return;
+   ev.stopPropagation();ev.preventDefault();
+   var a=o.dataset.a;
+   p.remove();
+   if(a==='delete')deleteVideo(card);
+  });
+ }
+},true);
+
+/* Back sirf back: khula page band, Menu nahi khulega */
+history.pushState({jv:1},'');
+window.addEventListener('popstate',function(){
+ var open=document.querySelector('.dotSheet,.commentSheet,.profileFull2,.dashFull,.createSheet');
+ if(open){
+  open.remove();
+  history.pushState({jv:1},'');
+ }
+});
+})();(function(){
 if(window.__commentPicDel)return;window.__commentPicDel=1;
 setInterval(function(){
  var pic=localStorage.getItem('jv_pic');
