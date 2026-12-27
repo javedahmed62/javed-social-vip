@@ -1,4 +1,4 @@
-(function(){
+window.__fbVideo=1;window.__cleanMarks=1;(function(){
 if(window.__fbVideo)return;window.__fbVideo=1;
 
 /* neeche wali fazool profile line saaf */
