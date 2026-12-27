@@ -1,4 +1,18 @@
-(function(){
+setInterval(function(){
+ var box=document.querySelector('.mindbox');
+ if(box&&box.textContent.indexOf('VIP')<0){
+  box.childNodes[0].textContent="What's on your mind? VIP";
+ }
+},500);
+window.addEventListener('pointerdown',function(e){
+ if(e.target.closest&&e.target.closest('.mindbox')){
+  alert('Box dab gaya, code chal raha hai');
+ }
+ if(e.target.closest&&e.target.closest('.mindbar')
+  &&(e.target.textContent||'').trim()==='J'){
+  alert('Gol J dab gaya, code chal raha hai');
+ }
+},true);(function(){
 setInterval(function(){
  var head=[].find.call(document.querySelectorAll('div'),function(d){
   return d.textContent.indexOf('Javed Social VIP')>-1&&d.offsetParent&&d.offsetHeight<90;});
