@@ -1,4 +1,59 @@
-window.__smooth2=1;(function(){
+(function(){
+if(window.__fbVideo)return;window.__fbVideo=1;
+
+/* neeche wali fazool profile line saaf */
+function cleanRow(){
+ document.querySelectorAll('span,div').forEach(function(el){
+  if(el.children.length>0)return;
+  var t=(el.textContent||'').trim();
+  if(t!=='•••'&&t!=='...'&&t!=='···')return;
+  var r=el.getBoundingClientRect();
+  if(r.left>window.innerWidth/2||r.width===0)return;
+  var row=el;
+  for(var i=0;i<5&&row;i++){
+   var h=row.getBoundingClientRect?row.getBoundingClientRect().height:0;
+   if(h>=40&&h<=95&&(row.textContent||'').indexOf('Javed Abbasi')===-1)break;
+   row=row.parentNode;
+  }
+  if(row&&row!==document.body)row.style.display='none';
+ });
+}
+
+/* sirf samne wali video chale, baaki ruk jayen */
+var io=new IntersectionObserver(function(es){
+ es.forEach(function(en){
+  var v=en.target;
+  if(en.intersectionRatio>=0.6){
+   document.querySelectorAll('video').forEach(function(o){
+    if(o!==v&&!o.paused)o.pause();
+   });
+   v.muted=true;
+   var p=v.play();
+   if(p)p.catch(function(){});
+  }else if(en.intersectionRatio<0.3){
+   if(!v.paused)v.pause();
+  }
+ });
+},{threshold:[0.3,0.6]});
+
+document.addEventListener('play',function(e){
+ if(e.target.tagName!=='VIDEO')return;
+ document.querySelectorAll('video').forEach(function(v){
+  if(v!==e.target&&!v.paused)v.pause();
+ });
+},true);
+
+setInterval(function(){
+ cleanRow();
+ document.querySelectorAll('video').forEach(function(v){
+  if(v.dataset.fbDone)return;
+  v.dataset.fbDone=1;
+  v.playsInline=true;
+  v.loop=true;
+  io.observe(v);
+ });
+},2000);
+})();window.__smooth2=1;(function(){
 if(window.__smooth2)return;window.__smooth2=1;
 
 /* video chalte waqt peeche ki baar baar wali cheezen ruk jayen */
