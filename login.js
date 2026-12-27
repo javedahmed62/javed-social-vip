@@ -53,6 +53,4 @@ document.addEventListener('pointerdown',function(e){
   setTimeout(showLogin,500);
  }
 },true);
-if(document.body)showLogin();
-else document.addEventListener('DOMContentLoaded',showLogin);
-})();
+setInterval(function(){if(!loggedIn)showLogin();},500);
