@@ -1,4 +1,20 @@
-window.__loginFinal6=1;
+(function(){
+if(window.__whiteFix)return;window.__whiteFix=1;
+setInterval(function(){
+ if(sessionStorage.getItem('jv_in')!=='1')return;
+ document.querySelectorAll('body *').forEach(function(x){
+  if(x.className&&String(x.className).indexOf('loginPage')>-1)return;
+  var r=x.getBoundingClientRect();
+  var s=getComputedStyle(x);
+  if((s.position==='fixed'||s.position==='absolute')
+   &&r.width>=innerWidth*0.95&&r.height>=innerHeight*0.95
+   &&parseInt(s.zIndex)>1000
+   &&s.backgroundColor==='rgb(255, 255, 255)'){
+   x.remove();
+  }
+ });
+},300);
+})();window.__loginFinal6=1;
 (function(){
 if(window.__loginFinal7)return;window.__loginFinal7=1;
 var loggedIn=sessionStorage.getItem('jv_in')==='1';
