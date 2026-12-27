@@ -1,4 +1,129 @@
 (function(){
+if(window.__vidAll)return;window.__vidAll=1;
+var DB=null,items=[];
+function fmt(ts){
+ var d=new Date(+ts);
+ return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+  +' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+function openDB(cb){
+ var r=indexedDB.open('javedVideos',1);
+ r.onupgradeneeded=function(){r.result.createObjectStore('v',{keyPath:'id'})};
+ r.onsuccess=function(){DB=r.result;cb()};
+ r.onerror=function(){cb()};
+}
+function load(cb){
+ if(!DB){cb();return}
+ var out=[];
+ var cur=DB.transaction('v').objectStore('v').openCursor();
+ cur.onsuccess=function(){
+  var c=cur.result;
+  if(c){out.push(c.value);c.continue()}
+  else{items=out.sort(function(a,b){return b.time-a.time});cb()}
+ };
+ cur.onerror=function(){cb()};
+}
+function save(file){
+ if(!DB)return;
+ var id='v'+Date.now();
+ DB.transaction('v','readwrite').objectStore('v')
+  .put({id:id,blob:file,time:Date.now()});
+ setTimeout(function(){load(renderAll)},600);
+}
+function del(id){
+ if(DB)DB.transaction('v','readwrite').objectStore('v').delete(id);
+ items=items.filter(function(x){return x.id!==id});
+ renderAll();
+}
+function card(it){
+ var url=URL.createObjectURL(it.blob);
+ var c=document.createElement('div');
+ c.style.cssText='background:#fff;margin:10px 0;padding:12px;border-top:8px solid #f0f2f5;border-bottom:8px solid #f0f2f5;color:#000';
+ c.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'
+  +'<span style="width:44px;height:44px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold">J</span>'
+  +'<span style="flex:1;line-height:1.25"><b>Javed Abbasi</b><br><small style="color:#65676b">'+fmt(it.time)+' · 🌐</small></span>'
+  +'<span class="dots" style="font-size:24px;color:#65676b;cursor:pointer;padding:4px 8px">•••</span></div>'
+  +'<div class="menu" style="display:none;background:#f0f2f5;border-radius:10px;padding:6px;margin-bottom:10px">'
+  +'<div class="del" style="padding:12px;font-size:16px;cursor:pointer">🗑️ Delete video</div></div>'
+  +'<video src="'+url+'" controls playsinline loop style="width:100%;background:#000;border-radius:10px"></video>'
+  +'<div style="display:flex;justify-content:space-around;padding-top:12px;font-weight:bold;color:#65676b">'
+  +'<span class="lk" style="cursor:pointer">👍 Like</span><span class="cm" style="cursor:pointer">💬 Comment</span><span class="sh" style="cursor:pointer">↗ Share</span></div><div class="cmlist"></div>';
+ c.querySelector('.dots').addEventListener('pointerdown',function(e){
+  e.stopPropagation();
+  var m=c.querySelector('.menu');
+  m.style.display=m.style.display==='none'?'block':'none';});
+ c.querySelector('.del').addEventListener('pointerdown',function(){del(it.id)});
+ c.querySelector('.lk').addEventListener('pointerdown',function(){
+  this.textContent=this.textContent.indexOf('Liked')>-1?'👍 Like':'👍 Liked';
+  this.style.color=this.textContent.indexOf('Liked')>-1?'#1877f2':'#65676b';});
+ c.querySelector('.cm').addEventListener('pointerdown',function(){
+  var v=prompt('Write a comment');
+  if(v)c.querySelector('.cmlist').innerHTML+='<div style="margin-top:10px"><b>Javed Abbasi</b> '+v+'</div>';});
+ c.querySelector('.sh').addEventListener('pointerdown',function(){alert('Shared ✓')});
+ return c;
+}
+function fill(box){
+ box.innerHTML='';
+ if(!items.length){
+  box.innerHTML='<div style="color:#65676b;text-align:center;padding:24px">🎬<br>No videos yet</div>';
+  return;
+ }
+ items.forEach(function(it){box.appendChild(card(it))});
+}
+function renderAll(){
+ var bar=document.querySelector('.mindbar');
+ if(bar&&bar.parentNode){
+  var home=document.querySelector('.myVidsHome');
+  if(!home){
+   home=document.createElement('div');home.className='myVidsHome';
+   bar.parentNode.insertBefore(home,bar.nextSibling);
+  }
+  fill(home);
+ }
+ var prof=document.querySelector('.profileFull2 .tb');
+ if(prof&&prof.dataset.showReels)fill(prof);
+ document.querySelectorAll('.myVidsPage').forEach(function(b){fill(b)});
+}
+document.addEventListener('change',function(e){
+ var i=e.target;
+ if(i&&i.type==='file'&&i.files){
+  for(var k=0;k<i.files.length;k++){
+   if(i.files[k].type.indexOf('video')===0)save(i.files[k]);
+  }
+ }
+},true);
+window.addEventListener('pointerdown',function(e){
+ if(!e.target.closest)return;
+ var tab=e.target.closest('.profileFull2 .tab');
+ if(tab&&tab.textContent.trim()==='Reels'){
+  setTimeout(function(){
+   var tb=document.querySelector('.profileFull2 .tb');
+   if(tb){tb.dataset.showReels=1;fill(tb)}
+  },350);
+ }
+ if(tab&&tab.textContent.trim()!=='Reels'){
+  var tb2=document.querySelector('.profileFull2 .tb');
+  if(tb2)delete tb2.dataset.showReels;
+ }
+},true);
+setInterval(function(){
+ var heads=document.querySelectorAll('h1,h2,h3,div,span');
+ heads.forEach(function(h){
+  if(h.children.length)return;
+  var t=(h.textContent||'').trim();
+  if((t==='Video'||t==='Videos'||t==='Reels')
+   &&!h.closest('.profileFull2')&&!h.closest('.dashPage')){
+   var parent=h.parentNode;
+   if(parent&&!parent.querySelector('.myVidsPage')){
+    var box=document.createElement('div');box.className='myVidsPage';
+    parent.appendChild(box);fill(box);
+   }
+  }
+ });
+ if(document.querySelector('.mindbar')&&!document.querySelector('.myVidsHome'))renderAll();
+},900);
+openDB(function(){load(renderAll)});
+})();(function(){
 if(window.__topBlock)return;window.__topBlock=1;
 function openNew(){
  var bar=document.querySelector('.mindbar');
