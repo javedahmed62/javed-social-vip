@@ -243,6 +243,85 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+var SI=window.setInterval;
+function idb(cb){
+ var r=indexedDB.open('fbdb',1);
+ r.onupgradeneeded=function(){r.result.createObjectStore('files')};
+ r.onsuccess=function(){cb(r.result)};
+}
+function setVideo(v){
+ if(v.src)return;
+ idb(function(db){
+  var g=db.transaction('files').objectStore('files').get('lastVideo');
+  g.onsuccess=function(){if(g.result){v.src=URL.createObjectURL(g.result);v.load()}};
+ });
+}
+function cloneVideo(id,parent){
+ if(!parent||document.getElementById(id))return;
+ var src=document.getElementById('fbsavedvideo');if(!src)return;
+ var c=src.cloneNode(true);c.id=id;
+ c.querySelectorAll('.fbdots,.fblcs').forEach(function(e){e.remove()});
+ var v=c.querySelector('video');v.removeAttribute('src');
+ parent.appendChild(c);setVideo(v);
+}
+window.fbComment=function(btn){
+ var card=btn.closest('div[data-fbcard]')||btn.parentNode.parentNode;
+ var old=document.getElementById('fbcomments');if(old)old.remove();
+ var p=document.createElement('div');p.id='fbcomments';
+ p.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10008;font-family:Arial';
+ p.innerHTML='<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px;max-height:70vh;overflow:auto"><b style="font-size:19px">Comments</b><div id="fbclist" style="margin:12px 0"></div><div style="display:flex;gap:8px"><input id="fbcinput" placeholder="Write a comment..." style="flex:1;border:1px solid #ddd;border-radius:24px;padding:12px 16px"><button id="fbcsend" style="background:#1877f2;color:#fff;border:0;border-radius:24px;padding:0 20px;font-weight:700">Send</button></div></div>';
+ document.body.appendChild(p);
+ p.onclick=function(e){if(e.target===p)p.remove()};
+ var key='fbc_'+card.textContent.trim().slice(0,40);
+ var list=[];try{list=JSON.parse(localStorage[key]||'[]')}catch(e){}
+ function draw(){
+  p.querySelector('#fbclist').innerHTML=list.map(function(c){return '<div style="padding:8px 0;border-bottom:1px solid #eee"><b>Javed Ahmed</b><br>'+c+'</div>'}).join('')||'<span style="color:#777">No comments yet</span>';
+ }
+ draw();
+ p.querySelector('#fbcsend').onclick=function(){
+  var v=p.querySelector('#fbcinput').value.trim();if(!v)return;
+  list.push(v);localStorage[key]=JSON.stringify(list);draw();
+  p.querySelector('#fbcinput').value='';
+ };
+};
+SI(function(){
+ var saved=document.getElementById('fbsavedvideo');
+ if(saved)setVideo(saved.querySelector('video'));
+ cloneVideo('fbreelvideo',document.getElementById('videosBox'));
+ cloneVideo('fbprofilereel',document.getElementById('profileBox'));
+ document.querySelectorAll('#homeBox>div,#profileBox>div,#videosBox>div').forEach(function(c){
+  if(c.id==='fbmind'||c.querySelector('#fbtabs'))return;
+  if(!c.querySelector('img,video')&&c.textContent.trim().length<10)return;
+  if(c.textContent.indexOf('Create Story')>-1)return;
+  c.dataset.fbcard=1;c.style.position='relative';
+  if(!c.querySelector('.fbdots')){
+   var d=document.createElement('span');d.className='fbdots';d.textContent='⋯';
+   d.style.cssText='position:absolute;top:8px;right:14px;font-size:26px;font-weight:700;z-index:5';
+   c.appendChild(d);
+  }
+  if(!c.querySelector('.fblcs')){
+   var bar=document.createElement('div');bar.className='fblcs';
+   bar.style.cssText='display:flex;justify-content:space-around;border-top:1px solid #eee;margin-top:10px;padding-top:10px;font-family:Arial;font-size:16px;color:#555';
+   bar.innerHTML='<span class="fblike">👍 Like</span><span class="fbcomment">💬 Comment</span><span class="fbshare">↗ Share</span>';
+   c.appendChild(bar);
+   bar.querySelector('.fblike').onclick=function(){
+    var on=this.dataset.on==='1';
+    this.dataset.on=on?'0':'1';
+    this.textContent=on?'👍 Like':'👍 Liked 1';
+    this.style.color=on?'#555':'#1877f2';this.style.fontWeight=on?'400':'700';
+   };
+   bar.querySelector('.fbcomment').onclick=function(){fbComment(this)};
+   bar.querySelector('.fbshare').onclick=function(){
+    if(navigator.share)navigator.share({title:'Javed Social VIP',url:location.href});
+    else alert('Link copy ho gaya');
+   };
+  }
+ });
+ document.querySelectorAll('video').forEach(function(v){
+  v.controls=true;v.setAttribute('playsinline','');
+ });
+},800);
+})();(function(){
 var SI=window.setInterval,lastCard=null;
 function sig(c){
  var img=c.querySelector('img:not([src=""])');
