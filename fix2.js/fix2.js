@@ -1,4 +1,4 @@
-(function(){
+document.body.insertAdjacentHTML('afterbegin','<div style="background:red;color:#fff;padding:12px;font-size:20px">TEST 48</div>');(function(){
 var st=document.createElement('style');
 st.textContent='#fbdebug{display:none!important}.fbhide{display:none!important}';
 document.head.appendChild(st);
