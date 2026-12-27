@@ -1,4 +1,49 @@
 (function(){
+if(window.__dashPage)return;window.__dashPage=1;
+setInterval(function(){
+ document.querySelectorAll('.profileFull2 *').forEach(function(el){
+  if(el.children.length)return;
+  var t=el.textContent;
+  if(t.indexOf('Kaam')>-1)el.textContent=t.replace('Kaam','Work');
+  if(t==='All posts, reels aur photos yahan ayengi')
+   el.textContent='All posts, reels and photos will appear here';
+  if(t.indexOf('yahan ayega')>-1)
+   el.textContent=t.replace('yahan ayega','will appear here');
+ });
+},400);
+function dashboard(){
+ if(document.querySelector('.dashPage'))return;
+ var p=document.createElement('div');p.className='dashPage';
+ p.style.cssText='position:fixed;inset:0;background:#f0f2f5;z-index:100000;overflow-y:auto;color:#000;padding:16px';
+ p.innerHTML='<div style="display:flex;align-items:center;font-size:21px;font-weight:bold">'
+  +'<span class="b2" style="font-size:28px;cursor:pointer;margin-right:16px">←</span>'
+  +'<span style="flex:1;text-align:center">Professional dashboard</span><span style="width:28px"></span></div>'
+  +'<div style="display:flex;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:16px;margin:18px 0">'
+  +'<span style="width:56px;height:56px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:27px;font-weight:bold">J</span>'
+  +'<span><b style="font-size:18px">Javed Abbasi</b><br><small style="color:#65676b">Last 28 days</small></span></div>'
+  +'<h3>Performance</h3>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+  +[['👀 Views','1,240'],['❤️ Likes','318'],['💬 Comments','46'],['↗ Shares','29'],
+    ['👥 Followers','152'],['⏱️ Watch time','38 hours']].map(function(x){
+     return '<div style="background:#fff;border-radius:14px;padding:18px;text-align:center"><div style="color:#65676b">'+x[0]+'</div><div style="font-size:26px;font-weight:bold">'+x[1]+'</div></div>'}).join('')
+  +'</div><h3 style="margin-top:24px">Tools</h3>'
+  +['📈 Insights','🎬 Content','💰 Monetisation','⭐ Stars','🛡️ Page quality'].map(function(x){
+    return '<div style="background:#fff;border-radius:14px;padding:17px;margin-bottom:10px;font-size:17px;cursor:pointer">'+x+'<span style="float:right;color:#65676b">›</span></div>'}).join('');
+ document.body.appendChild(p);
+ p.querySelector('.b2').addEventListener('pointerdown',function(e){
+  e.stopPropagation();p.remove()});
+}
+window.addEventListener('pointerdown',function(e){
+ if(!e.target.closest)return;
+ var prof=e.target.closest('.profileFull2');
+ if(!prof)return;
+ var btn=e.target.closest('.dash');
+ var tab=e.target.closest('.tab');
+ if(btn||(tab&&tab.textContent.trim()==='Dashboard')){
+  e.stopPropagation();e.stopImmediatePropagation();dashboard();
+ }
+},true);
+})();(function(){
 if(window.__profileFull2)return;window.__profileFull2=1;
 function get(k,d){return localStorage.getItem('jv_'+k)||d}
 function set(k,v){localStorage.setItem('jv_'+k,v)}
