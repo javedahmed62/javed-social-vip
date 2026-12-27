@@ -245,6 +245,32 @@ var khali='about:blank';
 (function(){
 var SI=window.setInterval;
 SI(function(){
+ var user=document.querySelector('input[placeholder*="Mobile number"]');
+ var pass=document.querySelector('input[placeholder="Password"],input[type=password]');
+ if(!user||!pass)return;
+ if(pass.dataset.fbshown)return;
+ pass.dataset.fbshown=1;
+ pass.type='password';pass.placeholder='Password';
+ pass.style.cssText='width:100%;box-sizing:border-box;padding:14px 48px 14px 14px;border:1px solid #ddd;border-radius:8px;font-size:16px;display:block';
+ var wrap=document.createElement('div');
+ wrap.style.cssText='position:relative;margin-top:12px;display:block';
+ user.parentNode.insertBefore(wrap,user.nextSibling);
+ wrap.appendChild(pass);
+ var eye=document.createElement('span');eye.textContent='👁️';
+ eye.style.cssText='position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px;cursor:pointer;z-index:5';
+ eye.onclick=function(){
+  if(pass.type==='password'){pass.type='text';eye.textContent='🙈'}
+  else{pass.type='password';eye.textContent='👁️'}
+ };
+ wrap.appendChild(eye);
+ document.querySelectorAll('input').forEach(function(i){
+  if(i.placeholder&&i.placeholder.toLowerCase().indexOf('naam')>-1)i.placeholder='Name';
+  if(i.placeholder&&i.placeholder.toLowerCase().indexOf('email')>-1&&i!==user)i.placeholder='Email';
+ });
+},800);
+})();(function(){
+var SI=window.setInterval;
+SI(function(){
  var btn=[].find.call(document.querySelectorAll('button'),function(b){return b.textContent.trim()==='Log in'});
  if(!btn)return;
  var card=btn;while(card&&card.querySelectorAll('input').length<1)card=card.parentNode;
