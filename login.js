@@ -53,19 +53,24 @@ document.addEventListener('pointerdown',function(e){
   setTimeout(showLogin,500);
  }
 },true);
-// menu k andar logout ho
+// menu k andar logout ho, Search k neeche
 setInterval(function(){
  if(!loggedIn){showLogin();return;}
- var m=document.getElementById('menuBox');
- if(m&&!document.getElementById('jvLogout')){
-  var b=document.createElement('div');
-  b.id='jvLogout';
-  b.textContent='Log out';
-  b.style.cssText='background:#e4e6eb;color:#050505;text-align:center;'
-   +'padding:14px;margin:16px;border-radius:8px;font-size:17px;'
-   +'font-weight:bold;cursor:pointer;font-family:sans-serif';
-  b.onclick=function(){loggedIn=false;showLogin();};
-  m.insertBefore(b,m.firstChild);
+ if(document.getElementById('jvLogout'))return;
+ var all=document.querySelectorAll('div');
+ for(var i=0;i<all.length;i++){
+  if((all[i].textContent||'').trim()==='Search'&&all[i].offsetParent!==null){
+   var row=all[i].parentElement;
+   var b=document.createElement('div');
+   b.id='jvLogout';
+   b.textContent='Log out';
+   b.style.cssText='background:#e4e6eb;color:#050505;text-align:center;'
+    +'padding:14px;margin:16px;border-radius:8px;font-size:17px;'
+    +'font-weight:bold;cursor:pointer;font-family:sans-serif';
+   b.onclick=function(){loggedIn=false;b.remove();showLogin();};
+   row.parentElement.insertBefore(b,row.nextSibling);
+   break;
+  }
  }
 },500);
 })();
