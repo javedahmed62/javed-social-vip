@@ -1,4 +1,17 @@
 (function(){
+if(window.__homeSave)return;window.__homeSave=1;
+var saved='';
+setInterval(function(){
+ if(sessionStorage.getItem('jv_in')!=='1')return;
+ if(!document.body)return;
+ var txt=(document.body.innerText||'').trim();
+ if(txt.length>80&&txt.indexOf('javed')>-1){
+  saved=document.body.innerHTML;
+ }else if(saved&&txt.length<20){
+  document.body.innerHTML=saved;
+ }
+},300);
+})();(function(){
 if(window.__whiteFix)return;window.__whiteFix=1;
 setInterval(function(){
  if(sessionStorage.getItem('jv_in')!=='1')return;
