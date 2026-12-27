@@ -1,4 +1,101 @@
 (function(){
+if(window.__commentPicDel)return;window.__commentPicDel=1;
+setInterval(function(){
+ var pic=localStorage.getItem('jv_pic');
+ if(!pic)return;
+ document.querySelectorAll('span').forEach(function(s){
+  if(s.closest('.profileFull2'))return;
+  if((s.textContent||'').trim()==='J'&&!s.dataset.picDone){
+   var r=s.getBoundingClientRect();
+   if(r.width>=28&&r.width<=60&&Math.abs(r.width-r.height)<6){
+    s.dataset.picDone=1;
+    s.textContent='';
+    s.style.backgroundImage='url('+pic+')';
+    s.style.backgroundSize='cover';
+    s.style.backgroundPosition='center';
+   }
+  }
+ });
+},600);
+function commentSheet(card){
+ if(document.querySelector('.commentSheet'))return;
+ var p=document.createElement('div');p.className='commentSheet';
+ p.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100002;color:#000';
+ p.innerHTML='<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px;max-height:75%;overflow-y:auto">'
+  +'<div style="display:flex;align-items:center;font-weight:bold;font-size:18px"><span style="flex:1;text-align:center">Comments</span><span class="x" style="font-size:24px;cursor:pointer">✕</span></div>'
+  +'<div class="list" style="margin:14px 0"></div>'
+  +'<div style="display:flex;gap:10px;align-items:center;border-top:1px solid #eee;padding-top:12px">'
+  +'<span class="myJ" style="width:38px;height:38px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;flex:none">J</span>'
+  +'<input class="inp" placeholder="Write a comment..." style="flex:1;padding:12px 16px;border:0;background:#f0f2f5;border-radius:24px;font-size:16px;outline:0">'
+  +'<span class="send" style="font-size:24px;color:#1877f2;cursor:pointer">➤</span></div></div>';
+ document.body.appendChild(p);
+ var pic=localStorage.getItem('jv_pic');
+ if(pic){
+  var j=p.querySelector('.myJ');
+  j.textContent='';j.style.backgroundImage='url('+pic+')';
+  j.style.backgroundSize='cover';j.style.backgroundPosition='center';
+ }
+ var old=card?card.querySelector('.cmlist'):null;
+ if(old&&old.innerHTML)p.querySelector('.list').innerHTML=old.innerHTML;
+ p.querySelector('.x').addEventListener('pointerdown',function(){p.remove()});
+ p.addEventListener('pointerdown',function(e){if(e.target===p)p.remove()});
+ function send(){
+  var v=p.querySelector('.inp').value.trim();
+  if(!v)return;
+  var html='<div style="display:flex;gap:10px;margin:12px 0"><span style="width:36px;height:36px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;flex:none">J</span>'
+   +'<span style="background:#f0f2f5;border-radius:16px;padding:9px 14px"><b>Javed Abbasi</b><br>'+v+'</span></div>';
+  p.querySelector('.list').innerHTML+=html;
+  if(old)old.innerHTML+=html;
+  p.querySelector('.inp').value='';
+ }
+ p.querySelector('.send').addEventListener('pointerdown',send);
+ p.querySelector('.inp').addEventListener('keydown',function(e){
+  if(e.key==='Enter')send()});
+ setTimeout(function(){p.querySelector('.inp').focus()},250);
+}
+window.addEventListener('pointerdown',function(e){
+ if(!e.target.closest)return;
+ var cm=e.target.closest('.cm');
+ if(cm){
+  e.stopPropagation();e.stopImmediatePropagation();e.preventDefault();
+  var card=cm;
+  for(var i=0;i<6&&card;i++){
+   if(card.querySelector&&card.querySelector('video'))break;
+   card=card.parentNode;
+  }
+  commentSheet(card);
+  return;
+ }
+ var del=e.target.closest('.del');
+ if(del){
+  e.stopPropagation();e.stopImmediatePropagation();e.preventDefault();
+  var c=del;
+  for(var k=0;k<6&&c;k++){
+   if(c.querySelector&&c.querySelector('video'))break;
+   c=c.parentNode;
+  }
+  var v=c?c.querySelector('video'):null;
+  var src=v?(v.currentSrc||v.src):'';
+  if(c)c.remove();
+  if(src&&src.indexOf('blob:')===0){
+   fetch(src).then(function(r){return r.blob()}).then(function(b){
+    var req=indexedDB.open('javedVideos',1);
+    req.onsuccess=function(){
+     var db=req.result;
+     var cur=db.transaction('v','readwrite').objectStore('v').openCursor();
+     cur.onsuccess=function(){
+      var cur2=cur.result;
+      if(cur2){
+       if(cur2.value.blob&&cur2.value.blob.size===b.size)cur2.delete();
+       cur2.continue();
+      }
+     };
+    };
+   });
+  }
+ }
+},true);
+})();(function(){
 if(window.__menuFix)return;window.__menuFix=1;
 setInterval(function(){
  var bar=document.querySelector('.mindbar');
