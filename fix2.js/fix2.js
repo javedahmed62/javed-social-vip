@@ -243,6 +243,27 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+var SI=window.setInterval;
+SI(function(){
+ var btn=[].find.call(document.querySelectorAll('button'),function(b){
+  return b.textContent.trim()==='Ruko...'&&b.offsetParent;
+ });
+ if(!btn)return;
+ var box=btn;
+ while(box.parentNode&&!box.parentNode.querySelector('img'))box=box.parentNode;
+ if(box&&box!==document.body){
+  box.style.setProperty('display','none','important');
+ }
+ var heads=[].filter.call(document.querySelectorAll('*'),function(el){
+  return !el.children.length&&el.textContent.trim()==='Log in'&&el.offsetParent&&el.tagName!=='BUTTON';
+ });
+ heads.forEach(function(h){
+  var p=h;
+  while(p.parentNode&&!p.parentNode.querySelector('img'))p=p.parentNode;
+  if(p&&p!==document.body)p.style.setProperty('display','none','important');
+ });
+},500);
+})();(function(){
 if(!document.getElementById('fbfreeze')){
  var st=document.createElement('style');st.id='fbfreeze';
  st.textContent='.fbhide{display:none!important}.fbshowforce{display:block!important}';
