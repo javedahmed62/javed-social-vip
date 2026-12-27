@@ -624,3 +624,36 @@ window.addEventListener('click',function(e){
  }
 },true);
 })();
+(function(){
+if(window.__noJhatka)return;window.__noJhatka=1;
+var blockUntil=0;
+window.addEventListener('pointerdown',function(e){
+ var t=(e.target.textContent||'').trim();
+ if(document.body.textContent.indexOf('Create')>-1
+  &&document.body.textContent.indexOf('Back')>-1){
+  blockUntil=Date.now()+3000;
+ }
+ if(t.indexOf('Reel')>-1||t.indexOf('Video')>-1){
+  blockUntil=Date.now()+3000;
+ }
+},true);
+function rokMenu(node){
+ if(Date.now()>blockUntil)return;
+ if(node&&node.classList&&node.classList.contains('fbpage2')
+  &&node.textContent.indexOf('Menu')>-1){
+  node.remove();
+ }
+}
+new MutationObserver(function(muts){
+ muts.forEach(function(m){
+  m.addedNodes.forEach(function(n){rokMenu(n)});
+ });
+}).observe(document.body,{childList:true});
+setInterval(function(){
+ if(Date.now()<blockUntil){
+  document.querySelectorAll('.fbpage2').forEach(function(p){
+   if(p.textContent.indexOf('Menu')>-1)p.remove();
+  });
+ }
+},30);
+})();
