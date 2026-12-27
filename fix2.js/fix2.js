@@ -49,3 +49,74 @@ setInterval(function(){
   var t=el.textContent.trim();
   if(t==='Profile photo badlo')el.textContent='Change profile photo';
   if(t==='Login'||t==='Login Kar
+(function(){
+function txt(oldT,newT){
+ var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(w.nextNode()){if(w.currentNode.nodeValue.trim()===oldT)w.currentNode.nodeValue=newT}
+}
+setInterval(function(){
+ txt('Profile photo badlo','Change profile photo');
+ txt('Post Karo','Post');
+ txt('Javed Social VIP 👑','javed');
+ document.querySelectorAll('input,textarea').forEach(function(i){
+  if(i.placeholder==='Description / Kya soch rahy ho?')i.placeholder="What's on your mind, Javed?";
+  if(i.placeholder==='Location, jesy Quetta')i.placeholder='Add location';
+ });
+ var blue=[].find.call(document.querySelectorAll('div'),function(d){
+  return d.textContent.indexOf('javed')===0&&d.querySelectorAll('span,button').length>=2&&d.offsetParent&&d.offsetHeight<80;});
+ if(blue&&!blue.dataset.fbh){
+  blue.dataset.fbh=1;
+  blue.style.cssText='background:#fff;color:#1877f2;display:flex;align-items:center;gap:14px;padding:10px 14px;font-size:30px;font-weight:bold;position:sticky;top:0;z-index:99';
+  var icons=document.createElement('div');
+  icons.style.cssText='display:flex;justify-content:space-around;background:#fff;padding:8px 0;border-bottom:1px solid #ddd;font-size:26px;position:sticky;top:54px;z-index:99';
+  icons.innerHTML='<span>🏠</span><span>🎬</span><span>👥</span><span>🔔</span><span>👤</span>';
+  blue.parentNode.insertBefore(icons,blue.nextSibling);
+  var plus=document.createElement('span');plus.textContent='+';
+  plus.style.cssText='margin-left:auto;border:2px solid #111;border-radius:8px;padding:0 10px;color:#111;font-size:24px;cursor:pointer';
+  blue.appendChild(plus);
+ }
+ var create=[].find.call(document.querySelectorAll('*'),function(el){
+  return !el.children.length&&el.textContent.trim()==='Create Post'&&el.offsetParent;});
+ if(create){
+  var card=create;while(card&&!card.querySelector('textarea'))card=card.parentNode;
+  if(card&&card!==document.body){
+   card.style.display='none';
+   if(!document.getElementById('fbmindbar')){
+    var bar=document.createElement('div');bar.id='fbmindbar';
+    bar.style.cssText='background:#fff;border-radius:12px;margin:12px 8px;padding:14px 16px;font-size:17px;color:#65676b;cursor:pointer';
+    bar.textContent="What's on your mind, Javed?";
+    card.parentNode.insertBefore(bar,card);
+   }
+  }
+ }
+ var prof=[].find.call(document.querySelectorAll('*'),function(el){
+  return el.textContent.trim()==='Change profile photo'&&el.offsetParent;});
+ if(prof){
+  var pcard=prof;while(pcard&&pcard.textContent.indexOf('4 Friends')<0)pcard=pcard.parentNode;
+  if(pcard&&pcard!==document.body){
+   pcard.querySelectorAll('input[type=file]').forEach(function(i){i.style.display='none'});
+   if(!pcard.querySelector('.fbdash')){
+    var dash=document.createElement('button');dash.className='fbdash';
+    dash.textContent='📊 Professional Dashboard';
+    dash.style.cssText='display:block;margin:12px auto;padding:13px 22px;background:#1877f2;color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:bold';
+    prof.parentNode.insertBefore(dash,prof.nextSibling);
+   }
+  }
+ }
+ document.querySelectorAll('img').forEach(function(img){
+  if(!img.offsetParent||img.offsetWidth<200)return;
+  var card=img;while(card&&card.textContent.indexOf('Public')<0)card=card.parentNode;
+  if(!card||card===document.body||card.querySelector('.fbpostrow'))return;
+  card.style.position='relative';
+  var dots=document.createElement('div');dots.textContent='...';
+  dots.style.cssText='position:absolute;right:16px;top:10px;font-size:26px;font-weight:bold;cursor:pointer;z-index:5';
+  dots.onclick=function(){
+   if(confirm('Delete this post?'))card.remove();};
+  card.appendChild(dots);
+  var row=document.createElement('div');row.className='fbpostrow';
+  row.style.cssText='display:flex;justify-content:space-around;padding:12px 0 4px;font-size:16px';
+  row.innerHTML='<span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span>';
+  card.appendChild(row);
+ });
+},700);
+})();
