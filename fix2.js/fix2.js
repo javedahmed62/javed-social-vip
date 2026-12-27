@@ -1,4 +1,41 @@
 (function(){
+if(window.__cleanMarks)return;window.__cleanMarks=1;
+setInterval(function(){
+ document.querySelectorAll('video').forEach(function(v){
+  var el=v;
+  for(var i=0;i<5&&el;i++){
+   var prev=el.previousElementSibling;
+   while(prev){
+    var txt=(prev.textContent||'').trim();
+    var broken=prev.querySelector&&prev.querySelector('img');
+    var isBroken=broken&&broken.complete&&broken.naturalWidth===0;
+    if(txt.indexOf('Javed Abbasi')===-1
+       &&(isBroken||txt==='•••'||txt==='...'||txt==='···'||txt==='')){
+     if(prev.getBoundingClientRect().height<100)
+      prev.style.display='none';
+    }
+    prev=prev.previousElementSibling;
+   }
+   el=el.parentNode;
+  }
+ });
+ document.querySelectorAll('img').forEach(function(im){
+  if(im.complete&&im.naturalWidth===0){
+   var r=im.getBoundingClientRect();
+   if(r.width>0&&r.width<70&&r.height<70){
+    var pic=localStorage.getItem('jv_pic');
+    if(pic&&r.top<170){
+     im.src=pic;
+     im.style.borderRadius='50%';
+     im.style.objectFit='cover';
+    }else{
+     im.style.display='none';
+    }
+   }
+  }
+ });
+},1200);
+})();(function(){
 if(window.__smoothFix)return;window.__smoothFix=1;
 
 /* video smooth: ek time par ek hi chale */
