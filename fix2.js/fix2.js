@@ -245,6 +245,55 @@ var khali='about:blank';
 (function(){
 var SI=window.setInterval;
 SI(function(){
+ var dbg=document.getElementById('fbdebug');if(dbg)dbg.remove();
+ document.querySelectorAll('.fbpp2,.fbpp').forEach(function(im){
+  var c=im;while(c&&c.textContent.indexOf('Profile photo')<0)c=c.parentNode;
+  if(c)im.style.setProperty('display','none','important');
+ });
+ var mind=[].find.call(document.querySelectorAll('*'),function(el){return !el.children.length&&el.textContent.indexOf("What's on your mind")>-1&&el.offsetParent});
+ var reels=[].find.call(document.querySelectorAll('*'),function(el){return !el.children.length&&el.textContent.trim()==='Reels'&&el.offsetParent});
+ var anchor=mind||reels;
+ if(!anchor)return;
+ if(document.getElementById('fbshownvideos'))return;
+ var srcs=[];
+ document.querySelectorAll('video').forEach(function(v){
+  var s=v.currentSrc||v.src;
+  if(s&&srcs.indexOf(s)<0)srcs.push(s);
+ });
+ if(!srcs.length)return;
+ var holder=document.createElement('div');holder.id='fbshownvideos';
+ var title=localStorage.getItem('f2title')||'';
+ var pic=localStorage.getItem('f2profile')||'';
+ srcs.forEach(function(u){
+  var card=document.createElement('div');
+  card.style.cssText='background:#fff;border-radius:12px;margin:12px 8px;padding:12px;position:relative;display:block';
+  card.innerHTML=(pic?'<img src="'+pic+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover;float:left;margin-right:10px">':'')
+   +'<div style="font-weight:bold;font-size:17px">Javed Ahmed</div>'
+   +'<div style="color:#65676b;font-size:13px">'+new Date().toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+' · 🌐 Public</div>'
+   +'<div style="clear:both;height:10px"></div>'
+   +(title?'<div style="font-weight:bold;font-size:17px;margin-bottom:10px">'+title+'</div>':'')
+   +'<video src="'+u+'" controls playsinline style="width:100%;border-radius:10px;display:block;background:#000"></video>'
+   +'<div style="display:flex;justify-content:space-around;padding:12px 0 4px;font-size:16px"><span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span></div>';
+  var dots=document.createElement('div');dots.textContent='...';
+  dots.style.cssText='position:absolute;right:14px;top:8px;font-size:26px;font-weight:bold;cursor:pointer';
+  dots.onclick=function(){
+   var m=document.createElement('div');
+   m.style.cssText='position:fixed;right:16px;top:180px;background:#fff;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,.25);z-index:9999;padding:8px;width:210px';
+   m.innerHTML='<div style="padding:12px;font-size:16px;cursor:pointer">🗑️ Delete</div><div style="padding:12px;font-size:16px;cursor:pointer">🔒 Private / Public</div>';
+   document.body.appendChild(m);
+   m.children[0].onclick=function(){card.remove();m.remove()};
+   m.children[1].onclick=function(){m.remove()};
+  };
+  card.appendChild(dots);
+  holder.appendChild(card);
+ });
+ var box=anchor;
+ while(box.parentNode&&box.parentNode!==document.body&&box.offsetWidth<document.body.offsetWidth*0.9)box=box.parentNode;
+ box.parentNode.insertBefore(holder,box.nextSibling);
+},1000);
+})();(function(){
+var SI=window.setInterval;
+SI(function(){
  var vids=[].slice.call(document.querySelectorAll('video'));
  var info='Videos: '+vids.length;
  vids.forEach(function(v,i){
