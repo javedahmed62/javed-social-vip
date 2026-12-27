@@ -54,3 +54,4 @@ document.addEventListener('pointerdown',function(e){
  }
 },true);
 setInterval(function(){if(!loggedIn)showLogin();},500);
+})();
