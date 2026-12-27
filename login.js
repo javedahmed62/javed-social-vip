@@ -53,5 +53,18 @@ document.addEventListener('pointerdown',function(e){
   setTimeout(showLogin,500);
  }
 },true);
-setInterval(function(){if(!loggedIn)showLogin();},500);
+setInterval(function(){
+ if(!loggedIn){showLogin();return;}
+ var m=document.getElementById('menuBox');
+ if(m&&m.offsetParent!==null&&!document.getElementById('jvLogout')){
+  var b=document.createElement('div');
+  b.id='jvLogout';
+  b.textContent='Log out';
+  b.style.cssText='background:#e4e6eb;color:#050505;text-align:center;'
+   +'padding:14px;margin:16px;border-radius:8px;font-size:17px;'
+   +'font-weight:bold;cursor:pointer;font-family:sans-serif';
+  b.onclick=function(){loggedIn=false;showLogin();};
+  m.appendChild(b);
+ }
+},500);
 })();
