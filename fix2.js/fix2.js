@@ -242,7 +242,37 @@ var khali='about:blank';
   if(p&&i.src===p.src&&!mera){i.src=khali;i.style.transform='none'}
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
-setInterval(function(){
+(function(){
+window.setInterval=function(){return 0};
+var old=document.getElementById('f2topplus');if(old)old.remove();
+var nav=document.querySelector('nav');if(nav)nav.style.display='none';
+var bar=document.createElement('div');
+bar.id='fbtop';
+bar.style.cssText='position:fixed;top:0;left:0;right:0;background:#fff;z-index:9999;border-bottom:1px solid #ddd;font-family:Arial';
+bar.innerHTML='<div style="display:flex;align-items:center;padding:8px 12px"><span style="font-size:26px;margin-right:8px" onclick="go(\'menuBox\');loadMenu()">☰</span><span style="color:#1877f2;font-size:28px;font-weight:800;flex:1">javed</span><span style="font-size:24px;border:2px solid #000;border-radius:8px;width:34px;height:34px;text-align:center;line-height:32px;margin-right:14px" onclick="document.getElementById(\'f2file\')?document.getElementById(\'f2file\').click():alert(\'Upload\')">+</span><span style="font-size:26px;margin-right:14px">⌕</span><span style="font-size:24px" onclick="go(\'chatBox\');loadChat()">💬</span></div>'
++'<div style="display:flex;justify-content:space-around;padding:6px 0;font-size:26px">'
++'<span onclick="go(\'homeBox\');loadAll()">🏠</span>'
++'<span onclick="go(\'videosBox\');loadVideos();setTimeout(fbFixVideo,600)">🎬</span>'
++'<span onclick="go(\'friendsBox\');loadFriends()">👥</span>'
++'<span>🔔</span>'
++'<span onclick="go(\'profileBox\');loadProfile()">👤</span></div>';
+document.body.appendChild(bar);
+document.body.style.paddingTop='105px';
+window.fbFixVideo=function(){
+ document.querySelectorAll('#videosBox video,#f2reellist video').forEach(function(v){
+  if(v.dataset.fb)return;
+  var n=document.createElement('video');
+  n.src=v.src;n.muted=true;n.loop=true;n.playsInline=true;n.setAttribute('playsinline','');
+  n.style.cssText='width:100%;height:78vh;object-fit:cover;background:#000;display:block';
+  n.dataset.fb=1;
+  n.onclick=function(){if(n.paused){n.muted=false;n.play()}else n.pause()};
+  v.parentNode.replaceChild(n,v);
+  n.play().catch(function(){});
+ });
+ var viewer=document.getElementById('viewer');
+ if(viewer)viewer.style.display='none';
+};
+})();setInterval(function(){
  var tp=document.getElementById('f2topplus');
  if(tp&&!tp.dataset.fixedpos){
   tp.dataset.fixedpos=1;
