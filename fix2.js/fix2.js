@@ -1,4 +1,29 @@
 (function(){
+if(window.__onlyNishan)return;window.__onlyNishan=1;
+var times=0;
+function run(){
+ times++;
+ document.querySelectorAll('*').forEach(function(el){
+  if(el.children.length>0)return;
+  var t=(el.textContent||'').trim();
+  if(t!=='•••'&&t!=='...'&&t!=='···')return;
+  var r=el.getBoundingClientRect();
+  if(r.left>window.innerWidth/2||r.width===0)return;
+  var row=el.parentNode;
+  for(var i=0;i<4&&row&&row!==document.body;i++){
+   var h=row.getBoundingClientRect().height;
+   var txt=(row.textContent||'').trim();
+   if(h>=35&&h<=100&&(txt==='•••'||txt==='...'||txt==='···'||txt==='')){
+    row.style.display='none';
+    break;
+   }
+   row=row.parentNode;
+  }
+ });
+ if(times<8)setTimeout(run,1500);
+}
+setTimeout(run,1500);
+})();(function(){
 if(window.__onlyMarks)return;window.__onlyMarks=1;
 var times=0;
 function run(){
