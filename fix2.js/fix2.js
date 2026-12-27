@@ -243,6 +243,41 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+function fixVideoPage(){
+ setTimeout(function(){
+  var box=document.getElementById('videosBox');if(!box)return;
+  box.querySelectorAll('div').forEach(function(d){
+   if(d.textContent.indexOf('Video Upload Karo')>-1&&d.querySelector('input'))d.style.display='none';
+  });
+  if(document.getElementById('fbreels'))return;
+  var srcs=[];
+  document.querySelectorAll('#homeBox video,#profileBox video').forEach(function(v){if(v.src&&srcs.indexOf(v.src)<0)srcs.push(v.src)});
+  var list=document.createElement('div');list.id='fbreels';
+  if(!srcs.length){
+   list.innerHTML='<div style="background:#fff;margin:10px;border-radius:12px;padding:18px;font-family:Arial">No reels yet. Upar + dabaa kar pehli reel lagao.</div>';
+  }else{
+   srcs.forEach(function(s){
+    var v=document.createElement('video');
+    v.src=s;v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');
+    v.style.cssText='width:100%;height:78vh;object-fit:cover;background:#000;display:block;margin-bottom:8px';
+    v.onclick=function(){if(v.paused){v.muted=false;v.play()}else v.pause()};
+    list.appendChild(v);
+   });
+  }
+  box.appendChild(list);
+  var first=list.querySelector('video');if(first)first.play().catch(function(){});
+ },700);
+}
+document.addEventListener('click',function(e){
+ var s=e.target.closest?e.target.closest('span'):null;
+ if(!s)return;
+ var t=s.textContent.trim();
+ if(t==='+'){e.preventDefault();e.stopPropagation();if(window.fbUpload)fbUpload();return}
+ if(t.indexOf('🔔')>-1){e.preventDefault();e.stopPropagation();if(window.fbNotif)fbNotif();return}
+ if(t.indexOf('🎬')>-1){fixVideoPage()}
+},true);
+window.fbFixVideoPage=fixVideoPage;
+})();(function(){
 var SI=window.setInterval,file=null,url='';
 function row(icon,text,id){
  return '<div style="display:flex;align-items:center;padding:15px 4px;border-bottom:1px solid #eee;font-size:17px"><span style="width:38px;font-size:22px">'+icon+'</span><span style="flex:1">'+text+'</span><span id="'+id+'" style="color:#777"></span><span style="color:#999;margin-left:8px">›</span></div>';
