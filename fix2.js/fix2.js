@@ -1,4 +1,36 @@
 (function(){
+if(window.__loginOpt2)return;window.__loginOpt2=1;
+setInterval(function(){
+ var menuOpen=false;
+ document.querySelectorAll('*').forEach(function(el){
+  if((el.textContent||'').trim()==='Menu'){
+   var r=el.getBoundingClientRect();
+   if(r.width>0&&r.top<250)menuOpen=true;
+  }
+ });
+ var b=document.querySelector('.logoutBtn2');
+ if(menuOpen&&!b){
+  b=document.createElement('div');
+  b.className='logoutBtn2';
+  b.textContent='Log out';
+  b.style.cssText='position:fixed;left:16px;right:16px;bottom:24px;'
+   +'padding:15px;background:#e4e6eb;border-radius:10px;'
+   +'text-align:center;font-weight:bold;font-size:17px;'
+   +'color:#050505;z-index:99999;cursor:pointer';
+  b.addEventListener('pointerdown',function(e){
+   e.stopPropagation();e.preventDefault();
+   Object.keys(localStorage).forEach(function(k){
+    if(k==='jv_pic')return;
+    if(/login|logged|session|auth/i.test(k))localStorage.removeItem(k);
+   });
+   sessionStorage.clear();
+   location.reload();
+  });
+  document.body.appendChild(b);
+ }
+ if(!menuOpen&&b)b.remove();
+},800);
+})();(function(){
 if(window.__loginOpt)return;window.__loginOpt=1;
 setInterval(function(){
  if(document.querySelector('.logoutBtn'))return;
