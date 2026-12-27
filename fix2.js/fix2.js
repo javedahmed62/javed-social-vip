@@ -1,4 +1,33 @@
 (function(){
+if(window.__loginOpt3)return;window.__loginOpt3=1;
+var b=document.createElement('div');
+b.textContent='Log out';
+b.style.cssText='position:fixed;left:16px;right:16px;bottom:24px;'
+ +'padding:15px;background:#e4e6eb;border-radius:10px;display:none;'
+ +'text-align:center;font-weight:bold;font-size:17px;'
+ +'color:#050505;z-index:999999;cursor:pointer';
+b.addEventListener('pointerdown',function(e){
+ e.stopPropagation();e.preventDefault();
+ Object.keys(localStorage).forEach(function(k){
+  if(k==='jv_pic')return;
+  if(/login|logged|session|auth/i.test(k))localStorage.removeItem(k);
+ });
+ sessionStorage.clear();
+ location.reload();
+});
+function start(){
+ document.body.appendChild(b);
+ setInterval(function(){
+  var txt=document.body.innerText||'';
+  var open=txt.indexOf('Menu')>-1&&txt.indexOf('Messenger')>-1
+           &&txt.indexOf('Notifications')>-1
+           &&txt.indexOf("What's on your mind")===-1;
+  b.style.display=open?'block':'none';
+ },700);
+}
+if(document.body)start();
+else document.addEventListener('DOMContentLoaded',start);
+})();(function(){
 if(window.__loginOpt2)return;window.__loginOpt2=1;
 setInterval(function(){
  var menuOpen=false;
