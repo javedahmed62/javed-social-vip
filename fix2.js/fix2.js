@@ -35,3 +35,19 @@ setInterval(function(){
  }
 },700);
 })();
+(function(){
+setInterval(function(){
+ var head=document.querySelector('[data-fbhome]');
+ if(!head)return;
+ head.style.cssText='background:#fff;display:flex;align-items:center;gap:16px;padding:10px 14px;width:100%;box-sizing:border-box';
+ if(head.parentNode){head.parentNode.style.background='#fff';head.parentNode.style.padding='0'}
+ head.querySelectorAll('span').forEach(function(s){
+  if(s.textContent.trim()==='+'||s.textContent.trim()==='')
+   s.style.cssText='margin-left:auto;border:2px solid #111;border-radius:8px;padding:0 10px;font-size:24px;color:#111;line-height:1.2';
+ });
+ var icons=head.nextElementSibling;
+ if(icons&&icons.textContent.indexOf('🏠')>-1){
+  icons.style.cssText='display:flex;justify-content:space-around;background:#fff;padding:10px 0;border-bottom:1px solid #ddd;font-size:27px;width:100%;box-sizing:border-box;clear:both';
+ }
+},500);
+})();
