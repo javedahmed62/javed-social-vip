@@ -555,3 +555,72 @@ window.addEventListener('click',function(e){
  }
 },true);
 })();
+(function(){
+if(window.__fixReel2)return;window.__fixReel2=1;
+function findFile(){
+ return [].find.call(document.querySelectorAll('input[type=file]'),function(i){
+  var c=i;while(c&&c.textContent.indexOf('Video / Reels')<0)c=c.parentNode;
+  return c&&c!==document.body;});
+}
+function scene1(url,file){
+ var p=document.createElement('div');
+ p.style.cssText='position:fixed;inset:0;background:#000;z-index:99999;color:#fff;display:flex;flex-direction:column';
+ p.innerHTML='<div style="padding:14px;font-size:22px"><span class="b1" style="cursor:pointer">←</span></div>'
+  +'<video src="'+url+'" controls autoplay playsinline loop style="flex:1;width:100%;min-height:0;background:#000"></video>'
+  +'<div style="display:flex;justify-content:space-around;text-align:center;padding:16px 4px;font-size:14px">'
+  +'<span>🎵<br>Audio</span><span>✂️<br>Edit</span><span>✨<br>Effects</span><span>Aa<br>Text</span><span>😀<br>Stickers</span>'
+  +'<span class="n1" style="cursor:pointer"><span style="display:inline-block;background:#1877f2;border-radius:50%;width:52px;height:52px;line-height:52px;font-size:26px">→</span><br>Next</span></div>';
+ document.body.appendChild(p);
+ p.querySelector('.b1').onclick=function(){p.remove()};
+ p.querySelector('.n1').onclick=function(){p.remove();scene2(url,file)};
+}
+function scene2(url,file){
+ var p=document.createElement('div');
+ p.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;overflow-y:auto;padding:16px;color:#000';
+ p.innerHTML='<div style="display:flex;align-items:center;font-size:20px;font-weight:bold"><span class="b2" style="font-size:28px;cursor:pointer;margin-right:16px">←</span><span style="flex:1;text-align:center">New reel</span><span style="width:28px"></span></div>'
+  +'<video src="'+url+'" controls playsinline style="width:55%;display:block;margin:18px auto;border-radius:12px;background:#000"></video>'
+  +'<input class="t2" placeholder="Add a title..." style="width:100%;padding:14px 0;border:0;border-bottom:1px solid #ddd;font-size:17px;outline:0">'
+  +'<textarea placeholder="Add a caption / description..." style="width:100%;height:70px;padding:14px 0;border:0;border-bottom:1px solid #ddd;font-size:17px;outline:0;resize:none"></textarea>'
+  +'<div style="display:flex;gap:10px;margin:16px 0"><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px;cursor:pointer">📍 Location</span><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px;cursor:pointer">👥 Tag/collaborate</span></div>'
+  +'<input placeholder="Location, e.g. Quetta" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px">'
+  +'<input placeholder="Tags" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px">'
+  +['🌐 Who can see this reel?<br><small>Public</small>','🕐 Scheduling options','➕ Share to story','👥 Share to groups','↗ Sharing to Instagram','💰 Monetization','🎵 Add audio'].map(function(x){
+    return '<div style="padding:16px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">'+x+'<span style="float:right">›</span></div>'}).join('')
+  +'<div style="display:flex;align-items:center;padding:16px 4px;border-bottom:1px solid #eee"><span style="flex:1;font-size:17px">✨ Add AI label</span><input type="checkbox" style="width:26px;height:26px"></div>'
+  +'<button class="share2" style="width:100%;padding:16px;background:#1877f2;color:#fff;border:0;border-radius:10px;font-size:18px;font-weight:bold;margin:18px 0 30px">Share now</button>';
+ document.body.appendChild(p);
+ p.querySelector('.b2').onclick=function(){p.remove();scene1(url,file)};
+ p.querySelector('.share2').onclick=function(){
+  var t=p.querySelector('.t2').value.trim()||'Meri Reel';
+  localStorage.setItem('f2title',t);
+  localStorage.setItem('fbpubtime',String(Date.now()));
+  var card=file;while(card&&card.textContent.indexOf('Video / Reels')<0)card=card.parentNode;
+  if(card){
+   var ti=card.querySelector('input:not([type=file])');
+   if(ti)ti.value=t;
+   var up=[].find.call(card.querySelectorAll('button'),function(b){
+    return b.textContent.indexOf('Upload')>-1});
+   p.remove();
+   if(up)up.click();
+  }else p.remove();
+ };
+}
+window.addEventListener('click',function(e){
+ var t=(e.target.textContent||'').trim();
+ var page=e.target.closest?e.target.closest('.fbpage2,.vidpage'):null;
+ if(page&&(t==='←'||e.target.className==='bk')){
+  e.preventDefault();e.stopPropagation();page.remove();return;
+ }
+ var createKhula=document.body.textContent.indexOf('Create')>-1
+  &&document.body.textContent.indexOf('Back')>-1;
+ if(createKhula&&(t.indexOf('Reel')>-1||t.indexOf('Video')>-1)&&t.length<14){
+  e.preventDefault();e.stopPropagation();
+  var file=findFile();
+  if(!file)return;
+  file.onchange=function(){
+   if(file.files&&file.files[0])scene1(URL.createObjectURL(file.files[0]),file);
+  };
+  file.click();
+ }
+},true);
+})();
