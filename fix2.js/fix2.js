@@ -1,4 +1,4 @@
-(function(){
+window.__smooth2=1;(function(){
 if(window.__smooth2)return;window.__smooth2=1;
 
 /* video chalte waqt peeche ki baar baar wali cheezen ruk jayen */
