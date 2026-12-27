@@ -1,120 +1,108 @@
-<!DOCTYPE html>
-<html><head><meta charset="UTF-8">
+<!DOCTYPE html><html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Javed Social VIP</title>
-<style>
+<title>Javed Social VIP</title><style>
 *{box-sizing:border-box;font-family:Helvetica,Arial}body{margin:0;background:#f0f2f5;padding-bottom:64px}
-header{background:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:9;box-shadow:0 1px 4px #ddd}
-.logo{color:#1877f2;font-size:24px;font-weight:800;white-space:nowrap}
-.search{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:10px 14px;font-size:15px;min-width:0}
-.icon{width:38px;height:38px;border-radius:50%;background:#e4e6eb;text-align:center;line-height:38px;font-size:19px;cursor:pointer;flex:none}
-.card{background:#fff;margin:8px 0;padding:12px;box-shadow:0 1px 2px #ddd}
-input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:16px;background:#fff}
-button{background:#1877f2;color:#fff;border:0;padding:11px;border-radius:8px;width:100%;font-size:15px;font-weight:bold;margin:4px 0;cursor:pointer}
+header{background:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:9;box-shadow:0 1px 4px #ddd}
+.logo{color:#1877f2;font-size:23px;font-weight:800;white-space:nowrap}
+.search{flex:1;min-width:0;background:#f0f2f5;border:0;border-radius:20px;padding:10px 14px}
+.icon{width:38px;height:38px;flex:none;border-radius:50%;background:#e4e6eb;text-align:center;line-height:38px;cursor:pointer}
+.card{background:#fff;margin:8px 0;padding:12px;box-shadow:0 1px 2px #ddd;border-radius:4px}
+input,textarea,select{width:100%;padding:13px;margin:6px 0;border:1px solid #ccd0d5;border-radius:8px;font-size:16px;background:#fff}
+button{background:#1877f2;color:#fff;border:0;padding:12px;border-radius:8px;width:100%;font-size:16px;font-weight:bold;margin:5px 0;cursor:pointer}
 .grey{background:#e4e6eb;color:#050505}.red{background:#e41e3f}.green{background:#42b72a}
-.hide{display:none!important}.media{width:calc(100% + 24px);max-height:520px;object-fit:cover;margin:8px -12px}
-.row{display:flex;gap:6px}.row button{flex:1;background:#fff;color:#65676b;border-top:1px solid #eee;border-radius:0}
-.name{font-weight:bold}.small{color:#65676b;font-size:13px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:9}
-nav div{flex:1;text-align:center;padding:6px 0 5px;font-size:21px;color:#65676b;cursor:pointer}
-nav div span{display:block;font-size:10px;font-weight:bold}
-nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
-#loginBox{position:fixed;inset:0;background:#f0f2f5;z-index:99;padding:18px;overflow:auto}
-.biglogo{color:#1877f2;font-size:36px;font-weight:800;text-align:center;margin:36px 0 14px}
+.hide{display:none!important}.small{color:#65676b;font-size:13px}.name{font-weight:bold}
 .dp{width:42px;height:42px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:9px;background:#ddd}
+.media{width:calc(100% + 24px);max-height:520px;object-fit:cover;margin:8px -12px}
+.row{display:flex}.row button{flex:1;background:#fff;color:#65676b;border-top:1px solid #eee;border-radius:0;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:9}
+nav div{flex:1;text-align:center;padding:6px 0;font-size:21px;color:#65676b;cursor:pointer}
+nav span{display:block;font-size:10px;font-weight:bold}
+nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
+#loginBox{position:fixed;inset:0;background:#f0f2f5;z-index:99;padding:16px;overflow:auto}
+.biglogo{color:#1877f2;font-size:38px;font-weight:800;text-align:center;margin:34px 0 4px}
+.tag{text-align:center;color:#65676b;margin-bottom:16px}
+.loginCard{background:#fff;border-radius:12px;padding:18px;box-shadow:0 4px 18px #0002;max-width:420px;margin:auto}
+.passWrap{position:relative}.passWrap input{padding-right:64px}
+.showBtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#1877f2;font-weight:bold;font-size:14px;cursor:pointer;background:#fff;padding:4px}
+.link{text-align:center;color:#1877f2;font-weight:bold;padding:10px;cursor:pointer}
+.line{display:flex;align-items:center;gap:10px;color:#65676b;margin:12px 0}.line:before,.line:after{content:"";flex:1;border-top:1px solid #ddd}
 .mind{flex:1;background:#fff;border:1px solid #ddd;border-radius:20px;padding:11px 14px;color:#65676b;cursor:pointer}
 .stories{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff;margin:8px 0}
 .story{min-width:96px;height:160px;border-radius:12px;background:#ddd;position:relative;overflow:hidden;cursor:pointer}
 .story img{width:100%;height:100%;object-fit:cover}
 .story span{position:absolute;bottom:6px;left:6px;color:#fff;font-weight:bold;font-size:13px;text-shadow:0 1px 3px #000}
-.bigdp{width:140px;height:140px;border-radius:50%;object-fit:cover;display:block;margin:-60px auto 0;border:4px solid #fff;background:#ddd}
-.cover{width:100%;height:190px;object-fit:cover;background:#ccd0d5;display:block}
-.tabs{display:flex;border-top:1px solid #eee;margin-top:10px}
-.tabs div{flex:1;text-align:center;padding:11px 4px;font-weight:bold;color:#65676b;cursor:pointer}
-.tabs div.on{color:#1877f2;border-bottom:3px solid #1877f2}
 .fbrow{display:flex;border-top:1px solid #eee;margin-top:8px}
-.fbrow div{flex:1;text-align:center;padding:10px 0;font-weight:bold;color:#65676b;cursor:pointer;font-size:14px}
-#preview{width:100%;border-radius:10px;margin-top:8px}
-.cam{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:#e4e6eb;text-align:center;line-height:36px;cursor:pointer;font-size:17px}
-.dpcam{position:relative;width:140px;margin:0 auto}.dpcam .cam{right:2px;bottom:6px}
-.dots{float:right;font-size:22px;font-weight:bold;color:#65676b;cursor:pointer;padding:0 6px}
-.menuPop{background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 16px #0003;padding:6px;margin:6px 0}
-.menuPop div{padding:11px;font-weight:bold;cursor:pointer;border-radius:8px}
-.ff{display:flex;justify-content:center;gap:34px;margin:6px 0}
-.ff div{text-align:center;cursor:pointer}.ff b{font-size:17px}
-.info{padding:6px 2px;font-size:15px}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}
+.fbrow div{flex:1;text-align:center;padding:10px 0;font-weight:bold;color:#65676b;cursor:pointer}
+.cover{width:100%;height:190px;object-fit:cover;background:#ccd0d5;display:block}
+.bigdp{width:140px;height:140px;border-radius:50%;object-fit:cover;display:block;margin:-60px auto 0;border:4px solid #fff;background:#ddd}
+.cam{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:#e4e6eb;text-align:center;line-height:36px;cursor:pointer}
+.dpcam{position:relative;width:140px;margin:auto}.dpcam .cam{right:2px;bottom:6px}
+.ff{display:flex;justify-content:center;gap:34px;margin:6px 0}.ff div{text-align:center;cursor:pointer}.ff b{font-size:17px}
+.tabs{display:flex;border-top:1px solid #eee;margin-top:10px}
+.tabs div{flex:1;text-align:center;padding:11px;font-weight:bold;color:#65676b;cursor:pointer}
+.tabs div.on{color:#1877f2;border-bottom:3px solid #1877f2}
+.info{padding:6px 2px}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px}
 .grid img{width:100%;height:120px;object-fit:cover;background:#ddd}
 .stat{display:flex;gap:8px}.stat div{flex:1;background:#f0f2f5;border-radius:12px;text-align:center;padding:14px 4px}
 .stat b{font-size:20px;color:#1877f2;display:block}
-.pageHead{background:#fff;padding:12px;font-size:19px;font-weight:bold;box-shadow:0 1px 3px #ddd;position:sticky;top:54px;z-index:8}
+.pageHead{background:#fff;padding:12px;font-size:19px;font-weight:bold;box-shadow:0 1px 3px #ddd}
 .back{color:#1877f2;cursor:pointer;margin-right:10px}
+.dots{float:right;font-size:22px;font-weight:bold;color:#65676b;cursor:pointer;padding:0 6px}
+.menuPop{border:1px solid #ddd;border-radius:10px;padding:6px;margin:6px 0;box-shadow:0 4px 16px #0003}
+.menuPop div{padding:11px;font-weight:bold;cursor:pointer}
 #cropBox{position:fixed;inset:0;background:#fff;z-index:100;padding:16px;overflow:auto}
 #cropWrap{width:300px;height:300px;margin:20px auto;overflow:hidden;border-radius:50%;background:#222;position:relative}
 #cropWrap.rect{border-radius:12px;width:100%;height:200px}
-#cropImg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none}
+#cropImg{position:absolute;left:50%;top:50%;max-width:none}
 #modal{position:fixed;inset:0;background:#0008;z-index:120;display:flex;align-items:center;justify-content:center;padding:22px}
 #modalCard{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px}
-#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#242526;color:#fff;padding:11px 18px;border-radius:24px;z-index:130;font-size:14px;white-space:nowrap}
-.cmtRow{display:flex;gap:6px;align-items:center}.cmtRow input{flex:1;border-radius:20px;background:#f0f2f5;border:0}
+#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#242526;color:#fff;padding:11px 18px;border-radius:24px;z-index:130;white-space:nowrap}
+.cmtRow{display:flex;gap:6px}.cmtRow input{flex:1;border-radius:20px;background:#f0f2f5;border:0}
 .cmtRow button{width:auto;border-radius:20px;padding:10px 16px}
+#preview{width:100%;border-radius:10px;margin-top:8px}
 </style></head><body>
 
 <div id="loginBox"><div class="biglogo">Javed Social VIP</div>
-<div class="card" style="border-radius:10px">
-<input id="lName" placeholder="Name" autocomplete="username">
-<input id="lPass" type="password" placeholder="Password" autocomplete="current-password">
-<button type="button" id="btnLogin">Log In</button>
-<button type="button" class="green" id="btnSignup">Create new account</button>
-<button type="button" class="grey" id="btnForgot">Forgot password?</button>
-<p id="lMsg" style="color:red;font-weight:bold"></p></div></div>
+<div class="tag">Doston ke sath connect karo</div>
+<div class="loginCard">
+<div id="formLogin">
+<input id="liId" placeholder="Email ya Mobile number">
+<div class="passWrap"><input id="liPass" type="password" placeholder="Password">
+<span class="showBtn" onclick="togglePass('liPass',this)">Show</span></div>
+<button type="button" onclick="doLogin()">Log In</button>
+<div class="link" onclick="showForm('Forgot')">Forgot password?</div>
+<div class="line">ya</div>
+<button type="button" class="green" onclick="showForm('Signup')">Create new account</button></div>
 
-<script>
-(function(){
-function getUsers(){try{return JSON.parse(localStorage.getItem('jv_users')||'{}')}catch(e){return{}}}
-function setUsers(u){localStorage.setItem('jv_users',JSON.stringify(u))}
-function showMsg(t){document.getElementById('lMsg').innerText=t}
-function enter(name){localStorage.setItem('jv_session',name);
-document.getElementById('loginBox').style.display='none';
-if(window.startApp)window.startApp(name)}
-document.getElementById('btnLogin').addEventListener('click',function(){
-var n=document.getElementById('lName').value.trim();
-var p=document.getElementById('lPass').value;
-var users=getUsers();
-if(!n||!p)return showMsg('Name aur Password dono likho');
-if(!users[n])return showMsg('Ye account nahi hai. Pehle Create new account dabao');
-if(users[n].pass!==p)return showMsg('Password ghalat hai');
-showMsg('');enter(n)});
-document.getElementById('btnSignup').addEventListener('click',function(){
-var n=document.getElementById('lName').value.trim();
-var p=document.getElementById('lPass').value;
-var users=getUsers();
-if(!n||!p)return showMsg('Name aur Password dono likho');
-if(users[n])return showMsg('Ye name pehle se hai, Log In dabao');
-users[n]={pass:p,dp:'',cover:''};setUsers(users);showMsg('');enter(n)});
-document.getElementById('btnForgot').addEventListener('click',function(){
-var n=document.getElementById('lName').value.trim();
-var p=document.getElementById('lPass').value;
-var users=getUsers();
-if(!n)return showMsg('Pehle Name likho');
-if(!users[n])return showMsg('Ye account nahi hai');
-if(!p)return showMsg('Password wali jagah naya password likh kar phir Forgot dabao');
-users[n].pass=p;setUsers(users);showMsg('Password badal gaya, ab Log In dabao')});
-})();
-</script>
+<div id="formSignup" class="hide"><h3 style="margin:0">Create account</h3>
+<p class="small">Jaldi aur asaan hai</p>
+<input id="suName" placeholder="Full name">
+<input id="suMobile" placeholder="Mobile number" inputmode="tel">
+<input id="suEmail" placeholder="Email address" inputmode="email">
+<div class="passWrap"><input id="suPass" type="password" placeholder="New password">
+<span class="showBtn" onclick="togglePass('suPass',this)">Show</span></div>
+<button type="button" class="green" onclick="doSignup()">Sign Up</button>
+<div class="link" onclick="showForm('Login')">Pehle se account hai? Log In</div></div>
 
-<div id="modal" class="hide"><div id="modalCard">
-<h3 id="modalTitle" style="margin:4px 0"></h3><p id="modalText" class="small"></p>
-<button type="button" id="modalYes">Yes</button>
-<button type="button" class="grey" onclick="closeModal()">Cancel</button>
+<div id="formForgot" class="hide"><h3 style="margin:0">Forgot password</h3>
+<p class="small">Email ya Mobile likho, phir naya password lagao</p>
+<input id="foId" placeholder="Email ya Mobile number">
+<div class="passWrap"><input id="foPass" type="password" placeholder="Naya password">
+<span class="showBtn" onclick="togglePass('foPass',this)">Show</span></div>
+<button type="button" onclick="doForgot()">Password badlo</button>
+<div class="link" onclick="showForm('Login')">Wapas Log In</div></div>
+<p id="lMsg" style="color:red;font-weight:bold;text-align:center"></p>
 </div></div>
+
+<div id="modal" class="hide"><div id="modalCard"><h3 id="modalTitle"></h3>
+<p id="modalText" class="small"></p><button type="button" id="modalYes">Yes</button>
+<button type="button" class="grey" onclick="modal.classList.add('hide')">Cancel</button></div></div>
 <div id="toast" class="hide"></div>
 
 <div id="cropBox" class="hide"><h3 style="text-align:center">Photo sahi set karo</h3>
-<div id="cropWrap"><img id="cropImg"></div>
-<p style="text-align:center" class="small">Zoom</p>
+<div id="cropWrap"><img id="cropImg"></div><p class="small" style="text-align:center">Zoom</p>
 <input type="range" id="zoom" min="100" max="300" value="100" oninput="zoomImg()">
-<p style="text-align:center" class="small">Upar / Neeche</p>
+<p class="small" style="text-align:center">Upar / Neeche</p>
 <input type="range" id="moveY" min="-40" max="40" value="0" oninput="zoomImg()">
 <button type="button" onclick="saveCrop()">Save</button>
 <button type="button" class="grey" onclick="cropBox.classList.add('hide')">Cancel</button></div>
@@ -124,43 +112,40 @@ users[n].pass=p;setUsers(users);showMsg('Password badal gaya, ab Log In dabao')}
 <div class="icon" onclick="go('homeBox');openComposer()">＋</div>
 <div class="icon" onclick="go('notifBox')">🔔</div></header>
 
-<div id="homeBox">
-<div class="stories" id="stories"></div>
+<div id="homeBox"><div class="stories" id="stories"></div>
 <input type="file" id="storyFile" accept="image/*" class="hide" onchange="addStory(this)">
-<div class="card"><div style="display:flex;align-items:center">
-<img class="dp" id="myDp"><div class="mind" onclick="openComposer()">What's on your mind?</div></div>
+<div class="card"><div style="display:flex;align-items:center"><img class="dp" id="myDp">
+<div class="mind" onclick="openComposer()">What's on your mind?</div></div>
 <textarea id="postText" class="hide" placeholder="Kuch likho..."></textarea>
-<img id="preview" class="hide"><video id="previewV" class="hide" controls style="width:100%;border-radius:10px;margin-top:8px"></video>
+<img id="preview" class="hide">
+<video id="previewV" class="hide" controls style="width:100%;border-radius:10px;margin-top:8px"></video>
 <input type="file" id="photoFile" accept="image/*" class="hide" onchange="pick(this)">
 <input type="file" id="videoFile" accept="video/*" class="hide" onchange="pick(this)">
 <div class="fbrow"><div onclick="toast('Live jald aayega')">🔴 Live</div>
-<div onclick="photoFile.click()">🖼 Photo</div>
-<div onclick="videoFile.click()">🎬 Video</div></div>
+<div onclick="photoFile.click()">🖼 Photo</div><div onclick="videoFile.click()">🎬 Video</div></div>
 <button type="button" id="postBtn" class="hide" onclick="addPost()">Post</button></div>
 <div id="feed"></div></div>
 
 <div id="videosBox" class="hide"><div class="pageHead">🎬 Reels</div><div id="videoFeed"></div></div>
-<div id="friendsBox" class="hide"><div class="pageHead">👥 Friends</div><div class="card"><div id="friendList"></div></div></div>
+<div id="friendsBox" class="hide"><div class="pageHead">👥 Friends</div><div class="card" id="friendList"></div></div>
 <div id="notifBox" class="hide"><div class="pageHead"><span class="back" onclick="go('homeBox')">←</span>Notifications</div>
-<div class="card" style="text-align:center;padding:34px 12px"><div style="font-size:44px">🔔</div><b>Koi new notification nahi</b><div class="small">Jab koi like ya comment karega, yahan aayega</div></div></div>
+<div class="card" style="text-align:center;padding:34px"><div style="font-size:44px">🔔</div><b>Koi new notification nahi</b></div></div>
 
 <div id="dashboardBox" class="hide">
 <div class="pageHead"><span class="back" onclick="go('profileBox')">←</span>📊 Professional Dashboard</div>
-<div class="card"><div style="display:flex;align-items:center"><img class="dp" id="dashDp"><div><b id="dashName"></b><div class="small">Professional mode on hai</div></div></div></div>
+<div class="card"><img class="dp" id="dashDp"><b id="dashName"></b><div class="small">Professional mode on hai</div></div>
 <div class="card"><h3 style="margin-top:0">Tumhari performance</h3>
 <div class="stat"><div><b id="dPosts">0</b>Posts</div><div><b id="dLikes">0</b>Likes</div><div><b id="dComments">0</b>Comments</div></div>
 <div class="stat" style="margin-top:8px"><div><b id="dPhotos">0</b>Photos</div><div><b id="dVideos">0</b>Videos</div><div><b id="dFriends">0</b>Friends</div></div></div>
-<div class="card"><h3 style="margin-top:0">Quick options</h3>
-<button type="button" class="grey" onclick="go('homeBox');openComposer()">➕ Nayi post banao</button>
-<button type="button" class="grey" onclick="go('profileBox');toggleEdit(true)">✏️ Profile edit karo</button>
-<button type="button" class="grey" onclick="go('videosBox')">🎬 Apni videos dekho</button></div></div>
+<div class="card"><button type="button" class="grey" onclick="go('homeBox');openComposer()">➕ Nayi post banao</button>
+<button type="button" class="grey" onclick="go('profileBox');toggleEdit(true)">✏️ Profile edit karo</button></div></div>
 
 <div id="profileBox" class="hide">
 <div class="card" style="padding:0 0 12px">
 <div style="position:relative"><img id="coverImg" class="cover"><div class="cam" onclick="coverFile.click()">📷</div></div>
 <div class="dpcam"><img id="dpImg" class="bigdp"><div class="cam" onclick="dpFile.click()">📷</div></div>
 <h2 id="pName" style="text-align:center;margin:8px 0 2px"></h2>
-<div id="bioText" style="text-align:center" class="small"></div>
+<div id="bioText" class="small" style="text-align:center"></div>
 <div class="ff"><div onclick="go('friendsBox')"><b id="friendCount">0</b><div class="small">Friends</div></div>
 <div onclick="go('friendsBox')"><b id="followCount">0</b><div class="small">Following</div></div>
 <div><b id="postCount">0</b><div class="small">Posts</div></div></div>
@@ -168,7 +153,7 @@ users[n].pass=p;setUsers(users);showMsg('Password badal gaya, ab Log In dabao')}
 <button type="button" onclick="toggleEdit()">✏️ Edit profile</button>
 <button type="button" class="grey" onclick="go('dashboardBox')">📊 Dashboard</button></div>
 <div id="editBox" class="hide" style="padding:0 12px">
-<input id="eBio" placeholder="Bio likho"><input id="eWork" placeholder="Work / Kaam">
+<input id="eBio" placeholder="Bio"><input id="eWork" placeholder="Work / Kaam">
 <input id="eCollege" placeholder="College / School"><input id="eCity" placeholder="Address / City">
 <select id="eRelation"><option value="">Relation chuno</option><option>Single</option><option>Married</option><option>Engaged</option><option>In a relationship</option></select>
 <input id="eWeb" placeholder="Website / Link">
@@ -182,75 +167,4 @@ users[n].pass=p;setUsers(users);showMsg('Password badal gaya, ab Log In dabao')}
 <button type="button" class="grey" onclick="toggleEdit(true)">✏️ About edit karo</button></div>
 <div id="tabPosts"></div>
 <div id="tabPhotos" class="hide"><div class="card"><h3>Photos</h3><div class="grid" id="photoGrid"></div></div></div>
-<div id="tabVideos" class="hide"><div id="profileVideos"></div></div></div>
-
-<div id="menuBox" class="hide"><div class="pageHead">☰ Menu</div><div class="card">
-<div style="display:flex;align-items:center"><img class="dp" id="menuDp"><b id="mName"></b></div>
-<button type="button" class="grey" onclick="go('profileBox')">👤 Profile</button>
-<button type="button" class="grey" onclick="go('dashboardBox')">📊 Dashboard</button>
-<button type="button" class="grey" onclick="go('friendsBox')">👥 Friends</button>
-<button type="button" class="grey" onclick="go('notifBox')">🔔 Notifications</button>
-<button type="button" class="red" onclick="ask('Log out karna hai?','',doLogout)">Log out</button>
-<button type="button" class="grey" onclick="ask('Account delete karna hai?','Sab posts bhi delete ho jayenge',delAccount)">Account Delete</button></div></div>
-
-<nav>
-<div id="n-homeBox" class="on" onclick="go('homeBox')">🏠<span>Home</span></div>
-<div id="n-videosBox" onclick="go('videosBox')">🎬<span>Reels</span></div>
-<div id="n-friendsBox" onclick="go('friendsBox')">👥<span>Friends</span></div>
-<div id="n-profileBox" onclick="go('profileBox')">👤<span>Profile</span></div>
-<div id="n-menuBox" onclick="go('menuBox')">☰<span>Menu</span></div></nav>
-
-<script>
-let users={},posts=[],storiesData=[],me='',selFile=null,cropKind='',cropSrc='';
-const PAGES=['homeBox','videosBox','friendsBox','profileBox','menuBox','dashboardBox','notifBox'];
-function loadData(){try{users=JSON.parse(localStorage.getItem('jv_users')||'{}')}catch(e){users={}}
-try{posts=JSON.parse(localStorage.getItem('jv_posts')||'[]')}catch(e){posts=[]}
-try{storiesData=JSON.parse(localStorage.getItem('jv_stories')||'[]')}catch(e){storiesData=[]}
-me=localStorage.getItem('jv_session')||''}
-function save(){localStorage.setItem('jv_users',JSON.stringify(users));localStorage.setItem('jv_posts',JSON.stringify(posts));localStorage.setItem('jv_stories',JSON.stringify(storiesData))}
-function toast(t){let e=document.getElementById('toast');e.innerText=t;e.classList.remove('hide');setTimeout(()=>e.classList.add('hide'),2200)}
-function closeModal(){modal.classList.add('hide')}
-function ask(title,text,fn){modalTitle.innerText=title;modalText.innerText=text||'';modal.classList.remove('hide');
-modalYes.onclick=()=>{closeModal();fn()}}
-function doLogout(){localStorage.removeItem('jv_session');location.reload()}
-function delAccount(){delete users[me];posts=posts.filter(x=>x.by!=me);save();doLogout()}
-function go(id){PAGES.forEach(x=>document.getElementById(x).classList.add('hide'));
-['homeBox','videosBox','friendsBox','profileBox','menuBox'].forEach(x=>document.getElementById('n-'+x).classList.remove('on'));
-document.getElementById(id).classList.remove('hide');
-let navId=id=='dashboardBox'?'profileBox':id=='notifBox'?'homeBox':id;
-document.getElementById('n-'+navId).classList.add('on');window.scrollTo(0,0);render()}
-function showTab(t){['posts','photos','videos'].forEach(x=>{document.getElementById('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hide',x!=t);document.getElementById('t-'+x).classList.toggle('on',x==t)});render()}
-function toggleEdit(open){if(open)editBox.classList.remove('hide');else editBox.classList.toggle('hide');
-let u=users[me];eBio.value=u.bio||'';eWork.value=u.work||'';eCollege.value=u.college||'';eCity.value=u.city||'';eRelation.value=u.relation||'';eWeb.value=u.web||'';
-if(open)editBox.scrollIntoView({behavior:'smooth'})}
-function saveProfile(){Object.assign(users[me],{bio:eBio.value,work:eWork.value,college:eCollege.value,city:eCity.value,relation:eRelation.value,web:eWeb.value});save();editBox.classList.add('hide');startApp();toast('Profile save ho gaya ✓')}
-function startApp(name){loadData();if(name)me=name;if(!me||!users[me])return;
-loginBox.style.display='none';let u=users[me];
-pName.innerText=me;mName.innerText=me;dashName.innerText=me;bioText.innerText=u.bio||'';
-myDp.src=u.dp||'';menuDp.src=u.dp||'';dashDp.src=u.dp||'';dpImg.src=u.dp||'';coverImg.src=u.cover||'';render()}
-window.startApp=startApp;
-function openComposer(){postText.classList.remove('hide');postText.focus()}
-postText.oninput=()=>postBtn.classList.toggle('hide',!postText.value.trim()&&!selFile);
-function pick(inp){selFile=inp.files[0];if(!selFile)return;openComposer();postBtn.classList.remove('hide');
-let url=URL.createObjectURL(selFile);
-if(selFile.type.startsWith('video')){previewV.src=url;previewV.classList.remove('hide');preview.classList.add('hide')}
-else{preview.src=url;preview.classList.remove('hide');previewV.classList.add('hide')}}
-function openCrop(inp,kind){let f=inp.files[0];if(!f)return;cropKind=kind;let r=new FileReader();
-r.onload=()=>{cropSrc=r.result;cropImg.src=cropSrc;zoom.value=100;moveY.value=0;
-cropWrap.className=kind=='cover'?'rect':'';cropBox.classList.remove('hide');cropImg.onload=()=>zoomImg()};
-r.readAsDataURL(f);inp.value=''}
-function zoomImg(){let w=cropWrap.clientWidth,h=cropWrap.clientHeight,z=zoom.value/100;
-let scale=Math.max(w/cropImg.naturalWidth,h/cropImg.naturalHeight)*z;
-cropImg.style.width=cropImg.naturalWidth*scale+'px';
-cropImg.style.transform='translate(-50%,calc(-50% + '+moveY.value+'px))'}
-function saveCrop(){let c=document.createElement('canvas');c.width=cropKind=='cover'?900:500;c.height=cropKind=='cover'?450:500;
-let x=c.getContext('2d'),img=new Image();img.onload=()=>{let z=zoom.value/100;
-let s=Math.max(c.width/img.naturalWidth,c.height/img.naturalHeight)*z;
-let w=img.naturalWidth*s,h=img.naturalHeight*s;
-x.drawImage(img,(c.width-w)/2,(c.height-h)/2+moveY.value*2,w,h);
-users[me][cropKind]=c.toDataURL('image/jpeg',.85);save();cropBox.classList.add('hide');startApp();toast('Photo lag gayi ✓')};img.src=cropSrc}
-function addStory(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{storiesData.unshift({by:me,img:r.result});try{save();toast('Story lag gayi ✓')}catch(e){toast('Photo bari hai')}render()};r.readAsDataURL(f)}
-function addPost(){let t=postText.value.trim(),f=selFile;if(!t&&!f)return;
-let done=()=>{postText.value='';selFile=null;preview.classList.add('hide');previewV.classList.add('hide');postBtn.classList.add('hide');render();toast('Post ho gaya ✓')};
-if(!f){posts.unshift({id:Date.now(),by:me,text:t,media:'',type:'',likes:[],comments:[]});save();done();return}
-let r=new FileReader();r.onload=()=>{posts.unshift({id:Date.now(),by:me,text
+<div id="tabVideos" class="hide"><div id
