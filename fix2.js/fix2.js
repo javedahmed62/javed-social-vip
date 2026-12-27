@@ -245,6 +245,52 @@ var khali='about:blank';
 (function(){
 var SI=window.setInterval;
 SI(function(){
+ var heads=[].filter.call(document.querySelectorAll('*'),function(el){
+  return !el.children.length&&(el.textContent.trim()==='Login'||el.textContent.trim()==='Log in'||el.textContent.trim()==='Create account')&&el.offsetParent;
+ });
+ if(!heads.length)return;
+ var head=heads[0];
+ var card=head;
+ while(card&&card.querySelectorAll('input').length<2)card=card.parentNode;
+ if(!card)return;
+ var isCreate=head.textContent.trim()==='Create account';
+ if(!isCreate)head.textContent='Log in';
+ var ins=[].slice.call(card.querySelectorAll('input'));
+ ins[0].placeholder='Mobile number, email or name';ins[0].type='text';ins[0].style.display='block';
+ var pass=ins[ins.length-1];
+ ins.forEach(function(i){if(i!==ins[0]&&i!==pass){i.style.display='none';if(i.parentNode&&i.parentNode!==card)i.parentNode.style.display='none'}});
+ pass.placeholder='Password';pass.style.display='block';
+ if(pass.parentNode)pass.parentNode.style.display='block';
+ card.querySelectorAll('button,span,div,a').forEach(function(el){
+  var t=el.textContent.trim();
+  if(t==='👁️'||t==='👁'||t==='🙈')el.style.display='none';
+  if(!el.children.length){
+   if(t==='Password bhool gaye?')el.style.display='none';
+   if(t==='Login Karo'||t==='Login karo')el.textContent='Log in';
+   if(t==='Naya account banao'||t==='Naya Account')el.textContent='Create account';
+   if(t==='← Back'&&!isCreate)el.style.display='none';
+  }
+ });
+ var wrap=pass.parentNode;
+ if(!wrap||wrap.className!=='fbpasswrap2'){
+  wrap=document.createElement('div');wrap.className='fbpasswrap2';
+  wrap.style.cssText='position:relative;display:block;width:100%;margin-top:12px';
+  ins[0].parentNode.insertBefore(wrap,ins[0].nextSibling);
+  wrap.appendChild(pass);
+ }
+ pass.style.cssText='width:100%;box-sizing:border-box;padding:14px 64px 14px 14px;border:1px solid #ddd;border-radius:8px;font-size:16px;display:block';
+ if(!wrap.querySelector('.fbshow2')){
+  var b=document.createElement('button');b.className='fbshow2';b.type='button';b.textContent='Show';
+  b.style.cssText='position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:none;color:#1877f2;font-weight:bold;font-size:14px;cursor:pointer;z-index:9;padding:6px';
+  b.onclick=function(e){e.preventDefault();e.stopPropagation();
+   if(pass.type==='password'){pass.type='text';b.textContent='Hide'}
+   else{pass.type='password';b.textContent='Show'}};
+  wrap.appendChild(b);
+ }
+},300);
+})();(function(){
+var SI=window.setInterval;
+SI(function(){
  var btn=[].find.call(document.querySelectorAll('button'),function(b){
   return b.textContent.trim()==='Create account'&&b.offsetParent;
  });
