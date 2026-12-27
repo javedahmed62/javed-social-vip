@@ -59,7 +59,7 @@ setInterval(function(){
  if(document.getElementById('jvLogout'))return;
   var all=document.querySelectorAll('*');
  for(var i=0;i<all.length;i++){
-  if((all[i].textContent||'').trim()==='Search'&&all[i].offsetParent!==null){
+  if((all[i].textContent||'').trim()==='Search'){
    var row=all[i].parentElement;
    var b=document.createElement('div');
    b.id='jvLogout';
