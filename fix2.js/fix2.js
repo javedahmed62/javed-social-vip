@@ -1,4 +1,35 @@
 (function(){
+if(window.__nishan2)return;window.__nishan2=1;
+var times=0;
+function hideRow(el){
+ var row=el.parentNode;
+ for(var i=0;i<5&&row&&row!==document.body;i++){
+  var h=row.getBoundingClientRect().height;
+  if(h>=35&&h<=100
+     &&(row.textContent||'').indexOf('Javed Abbasi')===-1
+     &&!row.querySelector('video')){
+   row.style.display='none';
+   return;
+  }
+  row=row.parentNode;
+ }
+ el.style.display='none';
+}
+function run(){
+ times++;
+ document.querySelectorAll('*').forEach(function(el){
+  if(el.children.length>0)return;
+  var t=(el.textContent||'').trim();
+  var r=el.getBoundingClientRect();
+  if(r.width===0||r.left>window.innerWidth/2)return;
+  if(t==='👤'||t==='👥'||/^[•.…]+$/.test(t)){
+   if(r.top>150)hideRow(el);
+  }
+ });
+ if(times<10)setTimeout(run,1500);
+}
+setTimeout(run,1500);
+})();(function(){
 if(window.__onlyNishan)return;window.__onlyNishan=1;
 var times=0;
 function run(){
