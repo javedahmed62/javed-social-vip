@@ -302,3 +302,53 @@ document.addEventListener('click',function(e){
  }
 },true);
 })();
+(function(){
+if(window.__vidFix)return;window.__vidFix=1;
+function profPic(){
+ var imgs=document.querySelectorAll('img');
+ for(var i=0;i<imgs.length;i++){
+  var r=imgs[i].getBoundingClientRect();
+  if(r.top<230&&r.left>window.innerWidth-110&&imgs[i].src)return imgs[i].src;
+ }
+ return localStorage.getItem('fbprof')||'';
+}
+function fmt(ts){
+ var d=new Date(+ts);
+ return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+  +' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+setInterval(function(){
+ document.querySelectorAll('video').forEach(function(v){
+  if(v.closest&&v.closest('div[style*="9999"]'))return;
+  v.setAttribute('playsinline','');
+  v.setAttribute('controls','');
+  v.preload='auto';
+  if(!v.dataset.playfix){
+   v.dataset.playfix=1;
+   v.addEventListener('click',function(){
+    if(v.paused){v.muted=false;v.play().catch(function(){v.muted=true;v.play()})}
+    else v.pause();
+   });
+  }
+  var head=v.previousElementSibling;
+  if(head&&head.className==='vidhead')return;
+  var key='fbvidtime_'+(v.currentSrc||v.src||'').slice(-40);
+  var ts=localStorage.getItem(key);
+  if(!ts){
+   ts=localStorage.getItem('fbpubtime')||Date.now();
+   localStorage.setItem(key,ts);
+  }
+  var pic=profPic();
+  var h=document.createElement('div');
+  h.className='vidhead';
+  h.style.cssText='display:flex;align-items:center;gap:10px;padding:12px 4px 8px;background:inherit';
+  h.innerHTML=(pic
+    ?'<img src="'+pic+'" style="width:44px;height:44px;border-radius:50%;object-fit:cover">'
+    :'<span style="width:44px;height:44px;border-radius:50%;background:#e4e6eb;display:inline-flex;align-items:center;justify-content:center;font-size:26px">👤</span>')
+   +'<span style="flex:1;line-height:1.25"><b style="font-size:16px">Javed Abbasi</b><br>'
+   +'<small style="color:#65676b">'+fmt(ts)+' · 🌐</small></span>'
+   +'<span style="font-size:22px;color:#65676b;cursor:pointer;padding:0 6px">•••</span>';
+  v.parentNode.insertBefore(h,v);
+ });
+},600);
+})();
