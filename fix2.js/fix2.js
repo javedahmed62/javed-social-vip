@@ -1,4 +1,40 @@
 (function(){
+if(window.__loginOpt)return;window.__loginOpt=1;
+setInterval(function(){
+ if(document.querySelector('.logoutBtn'))return;
+ var heads=document.querySelectorAll('*');
+ for(var i=0;i<heads.length;i++){
+  var el=heads[i];
+  if(el.children.length>0)continue;
+  if((el.textContent||'').trim()!=='Menu')continue;
+  var r=el.getBoundingClientRect();
+  if(r.width===0||r.top>200)continue;
+  var page=el;
+  for(var j=0;j<6&&page;j++){
+   if(page.getBoundingClientRect().height>window.innerHeight*0.7)break;
+   page=page.parentNode;
+  }
+  if(!page||page===document.body)page=document.body;
+  var b=document.createElement('div');
+  b.className='logoutBtn';
+  b.textContent='Log out';
+  b.style.cssText='margin:18px 16px;padding:15px;background:#e4e6eb;'
+   +'border-radius:10px;text-align:center;font-weight:bold;'
+   +'font-size:17px;color:#050505;cursor:pointer';
+  b.addEventListener('pointerdown',function(e){
+   e.stopPropagation();e.preventDefault();
+   Object.keys(localStorage).forEach(function(k){
+    if(k==='jv_pic')return;
+    if(/login|logged|session|auth/i.test(k))localStorage.removeItem(k);
+   });
+   sessionStorage.clear();
+   location.reload();
+  });
+  page.appendChild(b);
+  break;
+ }
+},1000);
+})();(function(){
 if(window.__nishan2)return;window.__nishan2=1;
 var times=0;
 function hideRow(el){
