@@ -15,7 +15,7 @@ button{background:#1877f2;color:#fff;border:0;padding:11px;border-radius:8px;wid
 .hide{display:none!important}.media{width:calc(100% + 24px);max-height:520px;object-fit:cover;margin:8px -12px}
 .row{display:flex;gap:6px}.row button{flex:1;background:#fff;color:#65676b;border-top:1px solid #eee;border-radius:0}
 .name{font-weight:bold}.small{color:#65676b;font-size:13px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:9;box-shadow:0 -2px 8px #0001}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:9}
 nav div{flex:1;text-align:center;padding:6px 0 5px;font-size:21px;color:#65676b;cursor:pointer}
 nav div span{display:block;font-size:10px;font-weight:bold}
 nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
@@ -54,26 +54,59 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 #cropWrap.rect{border-radius:12px;width:100%;height:200px}
 #cropImg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none}
 #modal{position:fixed;inset:0;background:#0008;z-index:120;display:flex;align-items:center;justify-content:center;padding:22px}
-#modalCard{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px;box-shadow:0 10px 30px #0005}
-#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#242526;color:#fff;padding:11px 18px;border-radius:24px;z-index:130;font-size:14px;box-shadow:0 4px 14px #0005;white-space:nowrap}
+#modalCard{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px}
+#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#242526;color:#fff;padding:11px 18px;border-radius:24px;z-index:130;font-size:14px;white-space:nowrap}
 .cmtRow{display:flex;gap:6px;align-items:center}.cmtRow input{flex:1;border-radius:20px;background:#f0f2f5;border:0}
 .cmtRow button{width:auto;border-radius:20px;padding:10px 16px}
 </style></head><body>
 
 <div id="loginBox"><div class="biglogo">Javed Social VIP</div>
 <div class="card" style="border-radius:10px">
-<input id="lName" placeholder="Name"><input id="lPass" type="password" placeholder="Password">
-<button onclick="doLogin()">Log In</button>
-<button class="green" onclick="doSignup()">Create new account</button>
-<button class="grey" onclick="forgot()">Forgot password?</button>
-<p id="lMsg" style="color:red"></p></div></div>
+<input id="lName" placeholder="Name" autocomplete="username">
+<input id="lPass" type="password" placeholder="Password" autocomplete="current-password">
+<button type="button" id="btnLogin">Log In</button>
+<button type="button" class="green" id="btnSignup">Create new account</button>
+<button type="button" class="grey" id="btnForgot">Forgot password?</button>
+<p id="lMsg" style="color:red;font-weight:bold"></p></div></div>
+
+<script>
+(function(){
+function getUsers(){try{return JSON.parse(localStorage.getItem('jv_users')||'{}')}catch(e){return{}}}
+function setUsers(u){localStorage.setItem('jv_users',JSON.stringify(u))}
+function showMsg(t){document.getElementById('lMsg').innerText=t}
+function enter(name){localStorage.setItem('jv_session',name);
+document.getElementById('loginBox').style.display='none';
+if(window.startApp)window.startApp(name)}
+document.getElementById('btnLogin').addEventListener('click',function(){
+var n=document.getElementById('lName').value.trim();
+var p=document.getElementById('lPass').value;
+var users=getUsers();
+if(!n||!p)return showMsg('Name aur Password dono likho');
+if(!users[n])return showMsg('Ye account nahi hai. Pehle Create new account dabao');
+if(users[n].pass!==p)return showMsg('Password ghalat hai');
+showMsg('');enter(n)});
+document.getElementById('btnSignup').addEventListener('click',function(){
+var n=document.getElementById('lName').value.trim();
+var p=document.getElementById('lPass').value;
+var users=getUsers();
+if(!n||!p)return showMsg('Name aur Password dono likho');
+if(users[n])return showMsg('Ye name pehle se hai, Log In dabao');
+users[n]={pass:p,dp:'',cover:''};setUsers(users);showMsg('');enter(n)});
+document.getElementById('btnForgot').addEventListener('click',function(){
+var n=document.getElementById('lName').value.trim();
+var p=document.getElementById('lPass').value;
+var users=getUsers();
+if(!n)return showMsg('Pehle Name likho');
+if(!users[n])return showMsg('Ye account nahi hai');
+if(!p)return showMsg('Password wali jagah naya password likh kar phir Forgot dabao');
+users[n].pass=p;setUsers(users);showMsg('Password badal gaya, ab Log In dabao')});
+})();
+</script>
 
 <div id="modal" class="hide"><div id="modalCard">
-<h3 id="modalTitle" style="margin:4px 0"></h3>
-<p id="modalText" class="small"></p>
-<input id="modalInput" class="hide">
-<button id="modalYes">OK</button>
-<button class="grey" id="modalNo" onclick="closeModal()">Cancel</button>
+<h3 id="modalTitle" style="margin:4px 0"></h3><p id="modalText" class="small"></p>
+<button type="button" id="modalYes">Yes</button>
+<button type="button" class="grey" onclick="closeModal()">Cancel</button>
 </div></div>
 <div id="toast" class="hide"></div>
 
@@ -83,8 +116,8 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 <input type="range" id="zoom" min="100" max="300" value="100" oninput="zoomImg()">
 <p style="text-align:center" class="small">Upar / Neeche</p>
 <input type="range" id="moveY" min="-40" max="40" value="0" oninput="zoomImg()">
-<button onclick="saveCrop()">Save</button>
-<button class="grey" onclick="cropBox.classList.add('hide')">Cancel</button></div>
+<button type="button" onclick="saveCrop()">Save</button>
+<button type="button" class="grey" onclick="cropBox.classList.add('hide')">Cancel</button></div>
 
 <header><div class="logo">Javed Social</div>
 <input class="search" placeholder="🔍 Search" oninput="render(this.value)">
@@ -100,11 +133,10 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 <img id="preview" class="hide"><video id="previewV" class="hide" controls style="width:100%;border-radius:10px;margin-top:8px"></video>
 <input type="file" id="photoFile" accept="image/*" class="hide" onchange="pick(this)">
 <input type="file" id="videoFile" accept="video/*" class="hide" onchange="pick(this)">
-<div class="fbrow">
-<div onclick="toast('Live jald aayega')">🔴 Live</div>
+<div class="fbrow"><div onclick="toast('Live jald aayega')">🔴 Live</div>
 <div onclick="photoFile.click()">🖼 Photo</div>
 <div onclick="videoFile.click()">🎬 Video</div></div>
-<button id="postBtn" class="hide" onclick="addPost()">Post</button></div>
+<button type="button" id="postBtn" class="hide" onclick="addPost()">Post</button></div>
 <div id="feed"></div></div>
 
 <div id="videosBox" class="hide"><div class="pageHead">🎬 Reels</div><div id="videoFeed"></div></div>
@@ -119,55 +151,47 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 <div class="stat"><div><b id="dPosts">0</b>Posts</div><div><b id="dLikes">0</b>Likes</div><div><b id="dComments">0</b>Comments</div></div>
 <div class="stat" style="margin-top:8px"><div><b id="dPhotos">0</b>Photos</div><div><b id="dVideos">0</b>Videos</div><div><b id="dFriends">0</b>Friends</div></div></div>
 <div class="card"><h3 style="margin-top:0">Quick options</h3>
-<button class="grey" onclick="go('homeBox');openComposer()">➕ Nayi post banao</button>
-<button class="grey" onclick="go('profileBox');toggleEdit(true)">✏️ Profile edit karo</button>
-<button class="grey" onclick="go('videosBox')">🎬 Apni videos dekho</button></div></div>
+<button type="button" class="grey" onclick="go('homeBox');openComposer()">➕ Nayi post banao</button>
+<button type="button" class="grey" onclick="go('profileBox');toggleEdit(true)">✏️ Profile edit karo</button>
+<button type="button" class="grey" onclick="go('videosBox')">🎬 Apni videos dekho</button></div></div>
 
 <div id="profileBox" class="hide">
 <div class="card" style="padding:0 0 12px">
-<div style="position:relative"><img id="coverImg" class="cover">
-<div class="cam" onclick="coverFile.click()">📷</div></div>
-<div class="dpcam"><img id="dpImg" class="bigdp">
-<div class="cam" onclick="dpFile.click()">📷</div></div>
+<div style="position:relative"><img id="coverImg" class="cover"><div class="cam" onclick="coverFile.click()">📷</div></div>
+<div class="dpcam"><img id="dpImg" class="bigdp"><div class="cam" onclick="dpFile.click()">📷</div></div>
 <h2 id="pName" style="text-align:center;margin:8px 0 2px"></h2>
 <div id="bioText" style="text-align:center" class="small"></div>
-<div class="ff">
-<div onclick="go('friendsBox')"><b id="friendCount">0</b><div class="small">Friends</div></div>
+<div class="ff"><div onclick="go('friendsBox')"><b id="friendCount">0</b><div class="small">Friends</div></div>
 <div onclick="go('friendsBox')"><b id="followCount">0</b><div class="small">Following</div></div>
 <div><b id="postCount">0</b><div class="small">Posts</div></div></div>
 <div style="padding:0 12px;display:flex;gap:8px">
-<button onclick="toggleEdit()">✏️ Edit profile</button>
-<button class="grey" onclick="go('dashboardBox')">📊 Dashboard</button></div>
+<button type="button" onclick="toggleEdit()">✏️ Edit profile</button>
+<button type="button" class="grey" onclick="go('dashboardBox')">📊 Dashboard</button></div>
 <div id="editBox" class="hide" style="padding:0 12px">
-<input id="eBio" placeholder="Bio likho">
-<input id="eWork" placeholder="Work / Kaam">
-<input id="eCollege" placeholder="College / School">
-<input id="eCity" placeholder="Address / City">
+<input id="eBio" placeholder="Bio likho"><input id="eWork" placeholder="Work / Kaam">
+<input id="eCollege" placeholder="College / School"><input id="eCity" placeholder="Address / City">
 <select id="eRelation"><option value="">Relation chuno</option><option>Single</option><option>Married</option><option>Engaged</option><option>In a relationship</option></select>
 <input id="eWeb" placeholder="Website / Link">
-<button onclick="saveProfile()">Save profile</button></div>
+<button type="button" onclick="saveProfile()">Save profile</button></div>
 <input type="file" id="coverFile" accept="image/*" class="hide" onchange="openCrop(this,'cover')">
 <input type="file" id="dpFile" accept="image/*" class="hide" onchange="openCrop(this,'dp')">
-<div class="tabs">
-<div id="t-posts" class="on" onclick="showTab('posts')">Posts</div>
+<div class="tabs"><div id="t-posts" class="on" onclick="showTab('posts')">Posts</div>
 <div id="t-photos" onclick="showTab('photos')">Photos</div>
 <div id="t-videos" onclick="showTab('videos')">Videos</div></div></div>
-
 <div class="card"><h3 style="margin:0 0 6px">Intro</h3><div id="aboutList"></div>
-<button class="grey" onclick="toggleEdit(true)">✏️ About edit karo</button></div>
-
+<button type="button" class="grey" onclick="toggleEdit(true)">✏️ About edit karo</button></div>
 <div id="tabPosts"></div>
 <div id="tabPhotos" class="hide"><div class="card"><h3>Photos</h3><div class="grid" id="photoGrid"></div></div></div>
 <div id="tabVideos" class="hide"><div id="profileVideos"></div></div></div>
 
 <div id="menuBox" class="hide"><div class="pageHead">☰ Menu</div><div class="card">
 <div style="display:flex;align-items:center"><img class="dp" id="menuDp"><b id="mName"></b></div>
-<button class="grey" onclick="go('profileBox')">👤 Profile</button>
-<button class="grey" onclick="go('dashboardBox')">📊 Dashboard</button>
-<button class="grey" onclick="go('friendsBox')">👥 Friends</button>
-<button class="grey" onclick="go('notifBox')">🔔 Notifications</button>
-<button class="red" onclick="ask('Log out karna hai?','',doLogout)">Log out</button>
-<button class="grey" onclick="ask('Account delete karna hai?','Sab posts bhi delete ho jayenge',delAccount)">Account Delete</button></div></div>
+<button type="button" class="grey" onclick="go('profileBox')">👤 Profile</button>
+<button type="button" class="grey" onclick="go('dashboardBox')">📊 Dashboard</button>
+<button type="button" class="grey" onclick="go('friendsBox')">👥 Friends</button>
+<button type="button" class="grey" onclick="go('notifBox')">🔔 Notifications</button>
+<button type="button" class="red" onclick="ask('Log out karna hai?','',doLogout)">Log out</button>
+<button type="button" class="grey" onclick="ask('Account delete karna hai?','Sab posts bhi delete ho jayenge',delAccount)">Account Delete</button></div></div>
 
 <nav>
 <div id="n-homeBox" class="on" onclick="go('homeBox')">🏠<span>Home</span></div>
@@ -177,23 +201,17 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 <div id="n-menuBox" onclick="go('menuBox')">☰<span>Menu</span></div></nav>
 
 <script>
-let users=JSON.parse(localStorage.getItem('jv_users')||'{}');
-let posts=JSON.parse(localStorage.getItem('jv_posts')||'[]');
-let storiesData=JSON.parse(localStorage.getItem('jv_stories')||'[]');
-let me=localStorage.getItem('jv_session')||'',selFile=null,cropKind='',cropSrc='';
+let users={},posts=[],storiesData=[],me='',selFile=null,cropKind='',cropSrc='';
 const PAGES=['homeBox','videosBox','friendsBox','profileBox','menuBox','dashboardBox','notifBox'];
+function loadData(){try{users=JSON.parse(localStorage.getItem('jv_users')||'{}')}catch(e){users={}}
+try{posts=JSON.parse(localStorage.getItem('jv_posts')||'[]')}catch(e){posts=[]}
+try{storiesData=JSON.parse(localStorage.getItem('jv_stories')||'[]')}catch(e){storiesData=[]}
+me=localStorage.getItem('jv_session')||''}
 function save(){localStorage.setItem('jv_users',JSON.stringify(users));localStorage.setItem('jv_posts',JSON.stringify(posts));localStorage.setItem('jv_stories',JSON.stringify(storiesData))}
 function toast(t){let e=document.getElementById('toast');e.innerText=t;e.classList.remove('hide');setTimeout(()=>e.classList.add('hide'),2200)}
 function closeModal(){modal.classList.add('hide')}
-function ask(title,text,fn,inputPh){modalTitle.innerText=title;modalText.innerText=text||'';
-modalInput.classList.toggle('hide',!inputPh);modalInput.value='';modalInput.placeholder=inputPh||'';
-modalYes.innerText=inputPh?'Save':'Yes';modal.classList.remove('hide');
-modalYes.onclick=()=>{closeModal();fn(modalInput.value)}}
-function msg(t){lMsg.innerText=t}
-function doSignup(){let n=lName.value.trim(),p=lPass.value;if(!n||!p)return msg('Name aur Password likho');if(users[n])return msg('Ye name pehle se hai');users[n]={pass:p,dp:'',cover:''};save();me=n;localStorage.setItem('jv_session',n);start()}
-function doLogin(){let n=lName.value.trim(),p=lPass.value;if(!users[n])return msg('Account nahi hai, naya banao');if(users[n].pass!=p)return msg('Password ghalat hai');me=n;localStorage.setItem('jv_session',n);start()}
-function forgot(){let n=lName.value.trim();if(!users[n])return msg('Pehle Name likho');
-ask('Naya password','Name: '+n,p=>{if(p){users[n].pass=p;save();toast('Password badal gaya')}},'Naya password likho')}
+function ask(title,text,fn){modalTitle.innerText=title;modalText.innerText=text||'';modal.classList.remove('hide');
+modalYes.onclick=()=>{closeModal();fn()}}
 function doLogout(){localStorage.removeItem('jv_session');location.reload()}
 function delAccount(){delete users[me];posts=posts.filter(x=>x.by!=me);save();doLogout()}
 function go(id){PAGES.forEach(x=>document.getElementById(x).classList.add('hide'));
@@ -205,10 +223,12 @@ function showTab(t){['posts','photos','videos'].forEach(x=>{document.getElementB
 function toggleEdit(open){if(open)editBox.classList.remove('hide');else editBox.classList.toggle('hide');
 let u=users[me];eBio.value=u.bio||'';eWork.value=u.work||'';eCollege.value=u.college||'';eCity.value=u.city||'';eRelation.value=u.relation||'';eWeb.value=u.web||'';
 if(open)editBox.scrollIntoView({behavior:'smooth'})}
-function saveProfile(){Object.assign(users[me],{bio:eBio.value,work:eWork.value,college:eCollege.value,city:eCity.value,relation:eRelation.value,web:eWeb.value});save();editBox.classList.add('hide');start();toast('Profile save ho gaya ✓')}
-function start(){if(!me||!users[me])return;loginBox.style.display='none';let u=users[me];
+function saveProfile(){Object.assign(users[me],{bio:eBio.value,work:eWork.value,college:eCollege.value,city:eCity.value,relation:eRelation.value,web:eWeb.value});save();editBox.classList.add('hide');startApp();toast('Profile save ho gaya ✓')}
+function startApp(name){loadData();if(name)me=name;if(!me||!users[me])return;
+loginBox.style.display='none';let u=users[me];
 pName.innerText=me;mName.innerText=me;dashName.innerText=me;bioText.innerText=u.bio||'';
 myDp.src=u.dp||'';menuDp.src=u.dp||'';dashDp.src=u.dp||'';dpImg.src=u.dp||'';coverImg.src=u.cover||'';render()}
+window.startApp=startApp;
 function openComposer(){postText.classList.remove('hide');postText.focus()}
 postText.oninput=()=>postBtn.classList.toggle('hide',!postText.value.trim()&&!selFile);
 function pick(inp){selFile=inp.files[0];if(!selFile)return;openComposer();postBtn.classList.remove('hide');
@@ -217,8 +237,8 @@ if(selFile.type.startsWith('video')){previewV.src=url;previewV.classList.remove(
 else{preview.src=url;preview.classList.remove('hide');previewV.classList.add('hide')}}
 function openCrop(inp,kind){let f=inp.files[0];if(!f)return;cropKind=kind;let r=new FileReader();
 r.onload=()=>{cropSrc=r.result;cropImg.src=cropSrc;zoom.value=100;moveY.value=0;
-cropWrap.className=kind=='cover'?'rect':'';cropBox.classList.remove('hide');
-cropImg.onload=()=>zoomImg()};r.readAsDataURL(f);inp.value=''}
+cropWrap.className=kind=='cover'?'rect':'';cropBox.classList.remove('hide');cropImg.onload=()=>zoomImg()};
+r.readAsDataURL(f);inp.value=''}
 function zoomImg(){let w=cropWrap.clientWidth,h=cropWrap.clientHeight,z=zoom.value/100;
 let scale=Math.max(w/cropImg.naturalWidth,h/cropImg.naturalHeight)*z;
 cropImg.style.width=cropImg.naturalWidth*scale+'px';
@@ -228,18 +248,9 @@ let x=c.getContext('2d'),img=new Image();img.onload=()=>{let z=zoom.value/100;
 let s=Math.max(c.width/img.naturalWidth,c.height/img.naturalHeight)*z;
 let w=img.naturalWidth*s,h=img.naturalHeight*s;
 x.drawImage(img,(c.width-w)/2,(c.height-h)/2+moveY.value*2,w,h);
-users[me][cropKind]=c.toDataURL('image/jpeg',.85);save();cropBox.classList.add('hide');start();toast('Photo lag gayi ✓')};img.src=cropSrc}
+users[me][cropKind]=c.toDataURL('image/jpeg',.85);save();cropBox.classList.add('hide');startApp();toast('Photo lag gayi ✓')};img.src=cropSrc}
 function addStory(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{storiesData.unshift({by:me,img:r.result});try{save();toast('Story lag gayi ✓')}catch(e){toast('Photo bari hai')}render()};r.readAsDataURL(f)}
 function addPost(){let t=postText.value.trim(),f=selFile;if(!t&&!f)return;
 let done=()=>{postText.value='';selFile=null;preview.classList.add('hide');previewV.classList.add('hide');postBtn.classList.add('hide');render();toast('Post ho gaya ✓')};
 if(!f){posts.unshift({id:Date.now(),by:me,text:t,media:'',type:'',likes:[],comments:[]});save();done();return}
-let r=new FileReader();r.onload=()=>{posts.unshift({id:Date.now(),by:me,text:t,media:r.result,type:f.type.startsWith('video')?'video':'image',likes:[],comments:[]});try{save()}catch(e){toast('Video bari hai, choti lagao');posts.shift()}done()};r.readAsDataURL(f)}
-function toggleDots(id){document.getElementById('dots'+id).classList.toggle('hide')}
-function delPost(id){ask('Post delete karna hai?','Ye post wapas nahi aayega',()=>{posts=posts.filter(x=>x.id!=id);save();render();toast('Post delete ho gaya')})}
-function likePost(id){let p=posts.find(x=>x.id==id),i=p.likes.indexOf(me);i>=0?p.likes.splice(i,1):p.likes.push(me);save();render()}
-function toggleComment(id){let e=document.getElementById('cmt'+id);e.classList.toggle('hide');e.querySelector('input').focus()}
-function sendComment(id){let inp=document.querySelector('#cmt'+id+' input'),c=inp.value.trim();if(!c)return;
-posts.find(x=>x.id==id).comments.push(me+': '+c);save();render();toast('Comment ho gaya ✓')}
-function sharePost(id){let p=posts.find(x=>x.id==id);posts.unshift({id:Date.now(),by:me,text:p.text,media:p.media,type:p.type,likes:[],comments:[]});save();render();toast('Share ho gaya ✓')}
-function postHTML(p){let dp=users[p.by]&&users[p.by].dp?users[p.by].dp:'';
-let media=p.type=='video'?'<video class="media" controls src="'+p.medi
+let r=new FileReader();r.onload=()=>{posts.unshift({id:Date.now(),by:me,text
