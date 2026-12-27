@@ -1,4 +1,134 @@
 (function(){
+if(window.__vidShow3)return;window.__vidShow3=1;
+var DB=null,items=[],lastSave=0;
+function fmt(ts){
+ var d=new Date(+ts);
+ return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+  +' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+function openDB(cb){
+ var r=indexedDB.open('javedVideos',1);
+ r.onupgradeneeded=function(){r.result.createObjectStore('v',{keyPath:'id'})};
+ r.onsuccess=function(){DB=r.result;cb()};
+ r.onerror=function(){cb()};
+}
+function load(cb){
+ if(!DB){if(cb)cb();return}
+ var out=[];
+ var cur=DB.transaction('v').objectStore('v').openCursor();
+ cur.onsuccess=function(){
+  var c=cur.result;
+  if(c){out.push(c.value);c.continue()}
+  else{items=out.sort(function(a,b){return b.time-a.time});if(cb)cb()}
+ };
+ cur.onerror=function(){if(cb)cb()};
+}
+function saveBlob(blob){
+ if(!DB||!blob)return;
+ if(Date.now()-lastSave<3000)return;
+ lastSave=Date.now();
+ DB.transaction('v','readwrite').objectStore('v')
+  .put({id:'v'+Date.now(),blob:blob,time:Date.now()});
+ setTimeout(function(){load(render)},700);
+}
+function del(id){
+ if(DB)DB.transaction('v','readwrite').objectStore('v').delete(id);
+ items=items.filter(function(x){return x.id!==id});
+ render();
+}
+function card(it){
+ var c=document.createElement('div');
+ c.style.cssText='background:#fff;margin:10px 0;padding:12px;color:#000;border-top:8px solid #f0f2f5;border-bottom:8px solid #f0f2f5';
+ c.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'
+  +'<span style="width:44px;height:44px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold">J</span>'
+  +'<span style="flex:1;line-height:1.25"><b>Javed Abbasi</b><br><small style="color:#65676b">'+fmt(it.time)+' · 🌐</small></span>'
+  +'<span class="dots" style="font-size:24px;color:#65676b;cursor:pointer;padding:4px 8px">•••</span></div>'
+  +'<div class="menu" style="display:none;background:#f0f2f5;border-radius:10px;margin-bottom:10px">'
+  +'<div class="del" style="padding:12px;font-size:16px;cursor:pointer">🗑️ Delete video</div></div>'
+  +'<video src="'+URL.createObjectURL(it.blob)+'" controls playsinline loop style="width:100%;background:#000;border-radius:10px"></video>'
+  +'<div style="display:flex;justify-content:space-around;padding-top:12px;font-weight:bold;color:#65676b">'
+  +'<span class="lk" style="cursor:pointer">👍 Like</span><span class="cm" style="cursor:pointer">💬 Comment</span><span class="sh" style="cursor:pointer">↗ Share</span></div><div class="cmlist"></div>';
+ c.querySelector('.dots').addEventListener('pointerdown',function(e){
+  e.stopPropagation();
+  var m=c.querySelector('.menu');
+  m.style.display=m.style.display==='none'?'block':'none';});
+ c.querySelector('.del').addEventListener('pointerdown',function(){del(it.id)});
+ c.querySelector('.lk').addEventListener('pointerdown',function(){
+  this.textContent=this.textContent.indexOf('Liked')>-1?'👍 Like':'👍 Liked';});
+ c.querySelector('.cm').addEventListener('pointerdown',function(){
+  var v=prompt('Write a comment');
+  if(v)c.querySelector('.cmlist').innerHTML+='<div style="margin-top:10px"><b>Javed Abbasi</b> '+v+'</div>';});
+ c.querySelector('.sh').addEventListener('pointerdown',function(){alert('Shared ✓')});
+ return c;
+}
+function fill(box){
+ box.innerHTML='';
+ items.forEach(function(it){box.appendChild(card(it))});
+}
+function render(){
+ document.querySelectorAll('.myVidsHome,.myVidsPage').forEach(function(x){x.remove()});
+ var bar=document.querySelector('.mindbar');
+ if(bar&&items.length){
+  var home=document.querySelector('.vidShowHome');
+  if(!home){
+   home=document.createElement('div');home.className='vidShowHome';
+   bar.parentNode.insertBefore(home,bar.nextSibling);
+  }
+  fill(home);
+ }
+ var tb=document.querySelector('.profileFull2 .tb');
+ if(tb&&tb.dataset.showReels3)fill(tb);
+ document.querySelectorAll('.vidShowPage').forEach(function(b){fill(b)});
+}
+document.addEventListener('change',function(e){
+ var i=e.target;
+ if(i&&i.type==='file'&&i.files&&i.files.length){
+  var f=i.files[0];
+  var name=(f.name||'').toLowerCase();
+  if(f.type.indexOf('video')===0||name.match(/\.(mp4|mov|webm|mkv)$/)
+   ||(i.accept&&i.accept.indexOf('video')>-1)){
+   openDB(function(){saveBlob(f)});
+  }
+ }
+},true);
+window.addEventListener('pointerdown',function(e){
+ var t=(e.target.textContent||'').trim();
+ if(t==='Share now'||t==='Publish'||t==='Post'){
+  document.querySelectorAll('video').forEach(function(v){
+   var s=v.currentSrc||v.src;
+   if(s&&s.indexOf('blob:')===0){
+    fetch(s).then(function(r){return r.blob()})
+     .then(function(b){openDB(function(){saveBlob(b)})});
+   }
+  });
+ }
+ if(e.target.closest){
+  var tab=e.target.closest('.profileFull2 .tab');
+  if(tab){
+   setTimeout(function(){
+    var tb=document.querySelector('.profileFull2 .tb');
+    if(!tb)return;
+    if(tab.textContent.trim()==='Reels'){tb.dataset.showReels3=1;fill(tb)}
+    else delete tb.dataset.showReels3;
+   },350);
+  }
+ }
+},true);
+setInterval(function(){
+ document.querySelectorAll('h1,h2,h3').forEach(function(h){
+  var t=(h.textContent||'').trim();
+  if((t==='Video'||t==='Videos'||t==='Reels')
+   &&!h.closest('.profileFull2')&&h.parentNode
+   &&!h.parentNode.querySelector('.vidShowPage')){
+   var box=document.createElement('div');box.className='vidShowPage';
+   h.parentNode.appendChild(box);fill(box);
+  }
+ });
+ if(items.length&&document.querySelector('.mindbar')
+  &&!document.querySelector('.vidShowHome'))render();
+},900);
+openDB(function(){load(render)});
+})();(function(){
 if(window.__vidFixPos)return;window.__vidFixPos=1;
 setInterval(function(){
  var bar=document.querySelector('.mindbar');
