@@ -245,6 +245,23 @@ var khali='about:blank';
 (function(){
 var SI=window.setInterval;
 SI(function(){
+ var vids=[].slice.call(document.querySelectorAll('video'));
+ var info='Videos: '+vids.length;
+ vids.forEach(function(v,i){
+  var s=v.currentSrc||v.src||'';
+  info+=' | '+i+': '+s.slice(0,30)+' len '+s.length;
+ });
+ var keys=[];for(var k in localStorage)keys.push(k+'('+(localStorage.getItem(k)||'').length+')');
+ info+=' || Keys: '+keys.join(', ').slice(0,300);
+ var d=document.getElementById('fbdebug');
+ if(!d){d=document.createElement('div');d.id='fbdebug';
+  d.style.cssText='position:fixed;left:0;right:0;bottom:0;background:#000;color:#0f0;font-size:11px;padding:8px;z-index:99999;word-break:break-all';
+  document.body.appendChild(d);}
+ if(d.textContent!==info)d.textContent=info;
+},1000);
+})();(function(){
+var SI=window.setInterval;
+SI(function(){
  document.querySelectorAll('video').forEach(function(v){
   if(!v.offsetParent)return;
   var src=v.currentSrc||v.src;
