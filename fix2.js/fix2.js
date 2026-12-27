@@ -246,6 +246,61 @@ var khali='about:blank';
 var SI=window.setInterval;
 SI(function(){
  var btn=[].find.call(document.querySelectorAll('button'),function(b){
+  return b.textContent.trim()==='Create account'&&b.offsetParent;
+ });
+ if(!btn)return;
+ var card=btn;
+ while(card&&card.querySelectorAll('input').length<3)card=card.parentNode;
+ if(!card)return;
+ var ins=card.querySelectorAll('input');
+ ins[0].placeholder='Mobile number, email or name';
+ ins[1].style.display='none';
+ if(ins[1].parentNode&&ins[1].parentNode!==card)ins[1].parentNode.style.display='none';
+ var pass=ins[2];
+ pass.placeholder='Password';
+ if(!pass.dataset.fbeye2){
+  pass.dataset.fbeye2=1;pass.type='password';
+  pass.style.cssText='width:100%;box-sizing:border-box;padding:14px 48px 14px 14px;border:1px solid #ddd;border-radius:8px;font-size:16px;display:block';
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:relative;margin-top:12px;display:block';
+  ins[0].parentNode.insertBefore(wrap,ins[0].nextSibling);
+  wrap.appendChild(pass);
+  var eye=document.createElement('span');eye.className='fbeye1';eye.textContent='👁️';
+  eye.style.cssText='position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px;cursor:pointer;z-index:5';
+  eye.onclick=function(){
+   if(pass.type==='password'){pass.type='text';eye.textContent='🙈'}
+   else{pass.type='password';eye.textContent='👁️'}
+  };
+  wrap.appendChild(eye);
+ }
+ pass.style.display='block';
+ if(pass.parentNode)pass.parentNode.style.display='block';
+ card.querySelectorAll('span').forEach(function(s){
+  var t=s.textContent.trim();
+  if((t==='👁️'||t==='👁'||t==='🙈')&&!s.classList.contains('fbeye1'))s.style.display='none';
+ });
+ if(!card.querySelector('.fbback')){
+  var head=[].find.call(card.querySelectorAll('*'),function(el){
+   return !el.children.length&&el.textContent.trim()==='Create account';
+  });
+  if(head){
+   var back=document.createElement('div');back.className='fbback';
+   back.textContent='← Back';
+   back.style.cssText='font-size:18px;font-weight:bold;color:#1877f2;cursor:pointer;margin-bottom:12px';
+   back.onclick=function(){
+    var login=[].find.call(card.querySelectorAll('button'),function(b){
+     return b.textContent.trim()==='Log in';
+    });
+    if(login)login.click();
+   };
+   head.parentNode.insertBefore(back,head);
+  }
+ }
+},800);
+})();(function(){
+var SI=window.setInterval;
+SI(function(){
+ var btn=[].find.call(document.querySelectorAll('button'),function(b){
   var t=b.textContent.trim();
   return t==='Log in'||t==='Account Banao'||t==='Create account';
  });
