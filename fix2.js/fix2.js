@@ -885,3 +885,121 @@ setInterval(function(){
  });
 },400);
 })();
+(function(){
+if(window.__andarSab)return;window.__andarSab=1;
+function toast(m){
+ var t=document.createElement('div');t.textContent=m;
+ t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:24px;z-index:100010';
+ document.body.appendChild(t);setTimeout(function(){t.remove()},2200);
+}
+function sheet(title,items,cb){
+ var s=document.createElement('div');
+ s.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100009;display:flex;align-items:flex-end';
+ s.innerHTML='<div style="background:#fff;width:100%;border-radius:18px 18px 0 0;padding:18px;color:#000;max-height:80%;overflow-y:auto"><div style="font-size:19px;font-weight:bold;margin-bottom:10px">'+title+'</div>'
+  +items.map(function(x){return '<div class="it" style="padding:15px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">'+x+'</div>'}).join('')
+  +'<div class="cl" style="padding:15px;text-align:center;color:#1877f2;font-weight:bold;cursor:pointer">Back</div></div>';
+ document.body.appendChild(s);
+ s.querySelector('.cl').onclick=function(){s.remove()};
+ s.querySelectorAll('.it').forEach(function(el){
+  el.onclick=function(){var v=el.textContent.trim();s.remove();cb(v)}});
+}
+function music(media){
+ sheet('Add audio',['🎵 Phone se music select karo','🔇 Music band karo'],function(v){
+  if(v.indexOf('band')>-1){if(window.__mus)window.__mus.pause();toast('Music band');return}
+  var inp=document.createElement('input');
+  inp.type='file';inp.accept='audio/*';
+  inp.style.cssText='position:fixed;inset:0;opacity:0;z-index:100011';
+  document.body.appendChild(inp);
+  inp.onchange=function(){
+   inp.remove();
+   if(!inp.files[0])return;
+   if(window.__mus)window.__mus.pause();
+   window.__mus=new Audio(URL.createObjectURL(inp.files[0]));
+   window.__mus.loop=true;window.__mus.play();
+   if(media&&media.tagName==='VIDEO')media.muted=true;
+   toast('🎵 '+inp.files[0].name);
+  };
+  inp.click();
+ });
+}
+window.addEventListener('click',function(e){
+ var el=e.target;
+ var t=(el.textContent||'').trim();
+ if(t.length>60)return;
+ var scene=el;
+ while(scene&&!(scene.style&&scene.style.position==='fixed'))scene=scene.parentNode;
+ if(!scene||scene===document.body)return;
+ var media=scene.querySelector('video,img');
+ function rok(){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}
+ if(t.indexOf('Location')>-1&&t.length<18){
+  rok();
+  sheet('Location',['📍 Quetta','📍 Rahimyar Khan','📍 Karachi','📍 Lahore','📍 Islamabad'],function(v){
+   var inp=scene.querySelector('input[placeholder^="Location,"]');
+   if(inp)inp.value=v.replace('📍 ','');
+   toast(v)});
+ }else if(t.indexOf('Tag/collaborate')>-1){
+  rok();
+  var name=prompt('Kis ko tag karna hai? Naam likho');
+  if(name){
+   var tg=scene.querySelector('input[placeholder="Tags"]');
+   if(tg)tg.value=(tg.value?tg.value+' ':'')+'@'+name;
+   toast('@'+name+' tag ho gaya');
+  }
+ }else if(t.indexOf('Who can see')>-1){
+  rok();
+  sheet('Who can see this?',['🌐 Public, sab dekhenge','👥 Friends, sirf dost','🔒 Only me, sirf main'],function(v){
+   var sm=el.querySelector('small')||scene.querySelector('small');
+   if(sm)sm.textContent=v.split(',')[0].replace(/^[^A-Za-z]+/,'');
+   toast(v)});
+ }else if(t.indexOf('Scheduling')>-1){
+  rok();
+  sheet('Scheduling options',['▶️ Abhi publish karo','🕐 1 ghante baad','🕐 Kal isi time'],function(v){toast(v)});
+ }else if(t.indexOf('Share to story')>-1&&t.length<30){
+  rok();
+  sheet('Share to story',['✅ On, story par bhi jayegi','❌ Off'],function(v){toast(v)});
+ }else if(t.indexOf('Share to groups')>-1){
+  rok();
+  sheet('Share to groups',['✅ On','❌ Off'],function(v){toast(v)});
+ }else if(t.indexOf('Sharing to Instagram')>-1){
+  rok();
+  sheet('Sharing to Instagram',['✅ On','❌ Off'],function(v){toast(v)});
+ }else if(t.indexOf('Monetization')>-1){
+  rok();
+  sheet('Monetization',['💰 On','❌ Off'],function(v){toast(v)});
+ }else if(t.indexOf('Add audio')>-1||t==='🎵Audio'||t.indexOf('Audio')>-1&&t.length<12){
+  rok();music(media);
+ }else if(t.indexOf('Add AI label')>-1){
+  rok();
+  var cb=scene.querySelector('input[type=checkbox]');
+  if(cb){cb.checked=!cb.checked;toast(cb.checked?'AI label On':'AI label Off')}
+ }else if(t.indexOf('Effects')>-1&&t.length<14){
+  rok();
+  sheet('Effects',['✨ Normal','🌅 Warm','❄️ Cool','⚫ Black and white','🔆 Bright'],function(v){
+   if(media)media.style.filter=v.indexOf('Warm')>-1?'sepia(.5) saturate(1.4)':v.indexOf('Cool')>-1?'hue-rotate(30deg) saturate(1.2)':v.indexOf('Black')>-1?'grayscale(1)':v.indexOf('Bright')>-1?'brightness(1.3) contrast(1.1)':'none';
+   toast(v)});
+ }else if(t.indexOf('Edit')>-1&&t.length<12){
+  rok();
+  sheet('Edit',['⏩ Speed 1.5x','⏩ Speed 2x','🐢 Speed 0.5x','▶️ Normal speed','⏮ Shuru se chalao'],function(v){
+   if(media&&media.tagName==='VIDEO'){
+    media.playbackRate=v.indexOf('1.5')>-1?1.5:v.indexOf('2x')>-1?2:v.indexOf('0.5')>-1?0.5:1;
+    if(v.indexOf('Shuru')>-1)media.currentTime=0;
+    media.play();
+   }
+   toast(v)});
+ }else if(t==='Aa'||t==='AaText'||t.indexOf('Text')>-1&&t.length<10){
+  rok();
+  var w=prompt('Uper kya likhna hai?');
+  if(w){
+   var d=document.createElement('div');d.textContent=w;
+   d.style.cssText='position:absolute;left:0;right:0;top:32%;text-align:center;color:#fff;font-size:30px;font-weight:bold;text-shadow:2px 2px 6px #000;z-index:6;pointer-events:none';
+   scene.appendChild(d);toast('Text lag gaya');
+  }
+ }else if(t.indexOf('Stickers')>-1&&t.length<16){
+  rok();
+  sheet('Stickers',['😀','❤️','🔥','👑','🏍️','😱','👍','⭐'],function(v){
+   var d=document.createElement('div');d.textContent=v;
+   d.style.cssText='position:absolute;right:24px;top:20%;font-size:56px;z-index:6;pointer-events:none';
+   scene.appendChild(d);toast('Sticker lag gaya')});
+ }
+},true);
+})();
