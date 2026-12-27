@@ -244,6 +244,69 @@ var khali='about:blank';
  });
 (function(){
 var SI=window.setInterval;
+var st=document.createElement('style');
+st.textContent='#homeBox video{width:100%!important;height:420px!important;object-fit:cover!important;background:#000}';
+document.head.appendChild(st);
+function idb(cb){
+ var r=indexedDB.open('fbdb',1);
+ r.onupgradeneeded=function(){r.result.createObjectStore('files')};
+ r.onsuccess=function(){cb(r.result)};
+}
+document.addEventListener('change',function(e){
+ var f=e.target.files&&e.target.files[0];
+ if(f&&f.type.indexOf('video')===0){
+  idb(function(db){
+   db.transaction('files','readwrite').objectStore('files').put(f,'lastVideo');
+  });
+ }
+},true);
+function restore(v){
+ if(v.dataset.restored)return;v.dataset.restored=1;
+ idb(function(db){
+  var g=db.transaction('files').objectStore('files').get('lastVideo');
+  g.onsuccess=function(){
+   if(g.result){v.src=URL.createObjectURL(g.result);v.controls=true;v.load()}
+  };
+ });
+}
+function openStory(img,name){
+ var old=document.getElementById('fbstoryview');if(old)old.remove();
+ var p=document.createElement('div');p.id='fbstoryview';
+ p.style.cssText='position:fixed;inset:0;background:#000;z-index:10007;font-family:Arial';
+ p.innerHTML='<img src="'+img+'" style="width:100%;height:100%;object-fit:cover">'
+ +'<div style="position:absolute;top:0;left:0;right:0;padding:14px;color:#fff;display:flex;align-items:center"><b style="flex:1;font-size:18px">'+name+'</b><span id="fbstoryx" style="font-size:30px">✕</span></div>'
+ +'<div style="position:absolute;left:0;right:0;bottom:0;padding:12px;display:flex;gap:8px"><input placeholder="Reply..." style="flex:1;border-radius:24px;border:1px solid #fff;background:transparent;color:#fff;padding:12px 16px"><button style="background:#1877f2;color:#fff;border:0;border-radius:24px;padding:0 20px;font-weight:700">Send</button></div>';
+ document.body.appendChild(p);
+ p.querySelector('#fbstoryx').onclick=function(){p.remove()};
+}
+document.addEventListener('click',function(e){
+ var img=e.target.closest?e.target.closest('img'):null;
+ if(!img)return;
+ var home=document.getElementById('homeBox');
+ if(!home||!home.contains(img))return;
+ var card=img.parentNode;
+ if(card&&card.textContent&&(card.textContent.indexOf('M__')>-1||card.textContent.indexOf('Javed Ahmed')>-1)&&card.textContent.length<40){
+  e.preventDefault();e.stopPropagation();
+  openStory(img.src,card.textContent.trim());
+ }
+},true);
+SI(function(){
+ var home=document.getElementById('homeBox'),mind=document.getElementById('fbmind');
+ if(home&&mind){
+  [].slice.call(home.children).forEach(function(c){
+   if(c===mind)return;
+   if(c.querySelector&&c.querySelector('video')&&home.firstElementChild===c){
+    mind.parentNode.insertBefore(c,mind.nextSibling);
+   }
+  });
+ }
+ document.querySelectorAll('#homeBox video,#profileBox video').forEach(function(v){
+  v.controls=true;v.setAttribute('playsinline','');
+  if(!v.src||v.error||v.networkState===3)restore(v);
+ });
+},800);
+})();(function(){
+var SI=window.setInterval;
 function cards(){
  var prof=document.getElementById('profileBox');if(!prof)return[];
  return [].filter.call(prof.children,function(d){
