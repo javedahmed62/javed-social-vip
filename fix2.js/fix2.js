@@ -352,3 +352,149 @@ setInterval(function(){
  });
 },600);
 })();
+(function(){
+if(window.__sabBtn)return;window.__sabBtn=1;
+function toast(m){
+ var t=document.createElement('div');t.textContent=m;
+ t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:24px;z-index:100002';
+ document.body.appendChild(t);setTimeout(function(){t.remove()},2200);
+}
+function sheet(title,items,cb){
+ var s=document.createElement('div');
+ s.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100001;display:flex;align-items:flex-end';
+ s.innerHTML='<div style="background:#fff;width:100%;border-radius:18px 18px 0 0;padding:18px;color:#000;max-height:80%;overflow-y:auto"><div style="font-size:19px;font-weight:bold;margin-bottom:10px">'+title+'</div>'
+  +items.map(function(x){return '<div class="it" style="padding:15px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">'+x+'</div>'}).join('')
+  +'<div class="cl" style="padding:15px;text-align:center;color:#1877f2;font-weight:bold;cursor:pointer">Back</div></div>';
+ document.body.appendChild(s);
+ s.querySelector('.cl').onclick=function(){s.remove()};
+ s.querySelectorAll('.it').forEach(function(el){
+  el.onclick=function(){var v=el.textContent.trim();s.remove();cb(v)}});
+}
+function page(title,html){
+ var old=document.querySelector('.fbpage2');if(old)old.remove();
+ var p=document.createElement('div');p.className='fbpage2';
+ p.style.cssText='position:fixed;inset:0;background:#fff;z-index:99998;overflow-y:auto;padding:16px;color:#000';
+ p.innerHTML='<div style="display:flex;align-items:center;font-size:20px;font-weight:bold;margin-bottom:14px"><span class="bk" style="font-size:28px;cursor:pointer;margin-right:16px">←</span>'+title+'</div>'+html;
+ document.body.appendChild(p);
+ p.querySelector('.bk').onclick=function(){p.remove()};
+ return p;
+}
+function row(icon,name,sub,btn){
+ return '<div style="display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #eee"><span style="font-size:32px">'+icon+'</span><span style="flex:1"><b>'+name+'</b>'+(sub?'<br><small style="color:#65676b">'+sub+'</small>':'')+'</span>'+(btn?'<button class="act" style="background:#1877f2;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:bold">'+btn+'</button>':'')+'</div>';
+}
+function music(video){
+ sheet('Add audio',['🎵 Phone se music select karo','🔇 Music band karo'],function(v){
+  if(v.indexOf('band')>-1){if(window.__mus)window.__mus.pause();toast('Music band');return}
+  var inp=document.createElement('input');inp.type='file';inp.accept='audio/*';
+  inp.onchange=function(){
+   if(!inp.files[0])return;
+   if(window.__mus)window.__mus.pause();
+   window.__mus=new Audio(URL.createObjectURL(inp.files[0]));
+   window.__mus.loop=true;window.__mus.play();
+   if(video)video.muted=true;
+   toast('🎵 '+inp.files[0].name);
+  };
+  inp.click();
+ });
+}
+function friends(){
+ var p=page('Friends',row('👨','Irfan','Advocate','Add friend')+row('👨','Ahmed','','Add friend')+row('👨','Ali','','Add friend'));
+ p.querySelectorAll('.act').forEach(function(b){b.onclick=function(){
+  b.textContent=b.textContent==='Add friend'?'Request sent ✓':'Add friend'}});
+}
+function notifs(){
+ page('Notifications',row('❤️','Kisi ne apki reel like ki','2 min pehle')+row('💬','Naya comment aya hai','10 min pehle')+row('👥','Nayi friend request','1 ghanta pehle'));
+}
+function messenger(){
+ var p=page('Messenger',row('👨','Irfan','Assalam o alaikum','Chat')+row('👨','Ahmed','Kya haal hai?','Chat'));
+ p.querySelectorAll('.act').forEach(function(b){b.onclick=function(){
+  var name=b.parentNode.querySelector('b').textContent;
+  var c=page(name,'<div class="msgs" style="min-height:55vh"></div><div style="display:flex;gap:8px"><input class="mi" placeholder="Message likho..." style="flex:1;padding:13px;border:1px solid #ddd;border-radius:24px;outline:0"><button class="send" style="background:#1877f2;color:#fff;border:0;border-radius:24px;padding:0 20px;font-weight:bold">Send</button></div>');
+  c.querySelector('.send').onclick=function(){
+   var v=c.querySelector('.mi').value.trim();if(!v)return;
+   c.querySelector('.msgs').innerHTML+='<div style="text-align:right;margin:8px 0"><span style="background:#1877f2;color:#fff;padding:10px 15px;border-radius:18px;display:inline-block">'+v+'</span></div>';
+   c.querySelector('.mi').value='';
+  };
+ }});
+}
+function search(){
+ var p=page('Search','<input class="si" placeholder="Search javed" style="width:100%;padding:14px;border:0;border-radius:24px;background:#f0f2f5;font-size:16px;outline:0"><div class="res">'+row('👤','Javed Abbasi','Profile')+row('🎬','Reels','')+row('👥','Friends','')+'</div>');
+ p.querySelector('.si').oninput=function(){
+  var q=this.value.toLowerCase();
+  p.querySelectorAll('.res > div').forEach(function(r){
+   r.style.display=r.textContent.toLowerCase().indexOf(q)>-1?'flex':'none'})};
+ setTimeout(function(){p.querySelector('.si').focus()},100);
+}
+function profile(){
+ var p=page('Profile','<div style="text-align:center"><div style="font-size:84px">👤</div><h2 style="margin:4px">Javed Abbasi</h2></div>'
+  +'<div style="display:flex;gap:8px;overflow-x:auto;padding:10px 0">'+['All','Reels','Photos','Friends','Dashboard'].map(function(x){return '<span class="tab" style="background:#e4e6eb;border-radius:20px;padding:9px 18px;font-weight:bold;cursor:pointer;white-space:nowrap">'+x+'</span>'}).join('')+'</div>'
+  +'<div class="tb" style="padding:14px 2px;color:#65676b">All posts yahan ayengi</div>');
+ p.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
+  p.querySelectorAll('.tab').forEach(function(x){x.style.background='#e4e6eb';x.style.color='#000'});
+  t.style.background='#1877f2';t.style.color='#fff';
+  p.querySelector('.tb').textContent=t.textContent+' yahan ayega';
+ }});
+}
+function menu(){
+ var p=page('Menu',row('👤','Javed Abbasi','Profile','Open')+row('👥','Friends','','Open')+row('🔔','Notifications','','Open')+row('💬','Messenger','','Open')+row('🔍','Search','','Open'));
+ var f=[profile,friends,notifs,messenger,search];
+ p.querySelectorAll('.act').forEach(function(b,i){b.onclick=function(){p.remove();f[i]()}});
+}
+document.addEventListener('click',function(e){
+ var t=(e.target.textContent||'').trim();
+ var video=document.querySelector('video');
+ var andar=document.body.textContent.indexOf('New reel')>-1&&e.clientY>120;
+ if(andar||t.indexOf('Audio')>-1||t.indexOf('Stickers')>-1||t.indexOf('Effects')>-1){
+  if(t.indexOf('Audio')>-1){music(video);return}
+  if(t.indexOf('Edit')>-1&&t.length<12){
+   sheet('Edit',['⏩ Speed 1.5x','⏩ Speed 2x','🐢 Speed 0.5x','▶️ Normal speed'],function(v){
+    if(video){video.playbackRate=v.indexOf('1.5')>-1?1.5:v.indexOf('2x')>-1?2:v.indexOf('0.5')>-1?0.5:1;video.play()}toast(v)});
+   return}
+  if(t.indexOf('Effects')>-1){
+   sheet('Effects',['✨ Normal','🌅 Warm','❄️ Cool','⚫ Black and white','🔆 Bright'],function(v){
+    if(video)video.style.filter=v.indexOf('Warm')>-1?'sepia(.5) saturate(1.4)':v.indexOf('Cool')>-1?'hue-rotate(30deg)':v.indexOf('Black')>-1?'grayscale(1)':v.indexOf('Bright')>-1?'brightness(1.3)':'none';
+    toast(v)});
+   return}
+  if(t==='Aa'||t==='AaText'||t.indexOf('Text')>-1&&t.length<10){
+   var w=prompt('Video par kya likhna hai?');
+   if(w)toast('Text: '+w);
+   return}
+  if(t.indexOf('Stickers')>-1){
+   sheet('Stickers',['😀','❤️','🔥','👑','🏍️','😱','👍','⭐'],function(v){toast(v+' sticker lag gaya')});
+   return}
+  if(t.indexOf('Location')>-1&&t.length<16){
+   sheet('Location',['📍 Quetta','📍 Rahimyar Khan','📍 Karachi','📍 Lahore'],function(v){
+    var inp=document.querySelector('input[placeholder^="Location,"]');
+    if(inp)inp.value=v.replace('📍 ','');toast(v)});
+   return}
+  if(t.indexOf('Tag/collaborate')>-1){
+   var name=prompt('Kis ko tag karna hai?');
+   if(name){var tg=document.querySelector('input[placeholder="Tags"]');
+    if(tg)tg.value=(tg.value?tg.value+' ':'')+'@'+name;toast('@'+name+' tag ho gaya')}
+   return}
+  if(t.indexOf('Share to story')>-1){
+   sheet('Share to story',['✅ On, story par bhi jayegi','❌ Off'],function(v){toast(v)});return}
+  if(t.indexOf('Share to groups')>-1){
+   sheet('Share to groups',['✅ On','❌ Off'],function(v){toast(v)});return}
+  if(t.indexOf('Scheduling')>-1){
+   sheet('Scheduling',['▶️ Abhi publish karo','🕐 1 ghante baad','🕐 Kal isi time'],function(v){toast(v)});return}
+  if(t.indexOf('Who can see')>-1){
+   sheet('Who can see',['🌐 Public','👥 Friends','🔒 Only me'],function(v){toast(v)});return}
+  if(t.indexOf('Instagram')>-1||t.indexOf('Monetization')>-1){
+   sheet(t.slice(0,24),['✅ On','❌ Off'],function(v){toast(v)});return}
+ }
+ if(e.target.closest&&e.target.closest('.fbpage2'))return;
+ var x=e.clientX/window.innerWidth,y=e.clientY;
+ if(y<68){
+  if(x<0.16){e.preventDefault();menu()}
+  else if(x>0.70&&x<0.86){e.preventDefault();search()}
+  else if(x>=0.86){e.preventDefault();messenger()}
+ }else if(y<132){
+  if(x<0.20){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});toast('Home')}
+  else if(x<0.40){e.preventDefault();if(video){video.scrollIntoView({behavior:'smooth'});video.play().catch(function(){})}else toast('Video section')}
+  else if(x<0.60){e.preventDefault();friends()}
+  else if(x<0.80){e.preventDefault();notifs()}
+  else{e.preventDefault();profile()}
+ }
+},true);
+})();
