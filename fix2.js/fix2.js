@@ -1,4 +1,52 @@
+window.__loginStay2=1;window.__loginStay=1;
 (function(){
+if(window.__loginOnce)return;window.__loginOnce=1;
+function showLogin(){
+ if(sessionStorage.getItem('jv_in')==='1')return;
+ if(document.querySelector('.loginPage3'))return;
+ var p=document.createElement('div');
+ p.className='loginPage3';
+ p.style.cssText='position:fixed;inset:0;background:#fff;'
+  +'z-index:1000000;padding:70px 22px;color:#050505;overflow-y:auto';
+ p.innerHTML='<div style="text-align:center;font-size:44px;font-weight:bold;'
+  +'color:#1877f2;margin-bottom:34px">javed</div>'
+  +'<input placeholder="Mobile number, email or name" '
+  +'style="width:100%;box-sizing:border-box;padding:16px;font-size:17px;'
+  +'border:1px solid #ccd0d5;border-radius:8px;margin-bottom:12px;outline:0">'
+  +'<div style="position:relative;margin-bottom:14px">'
+  +'<input class="liPass" type="password" placeholder="Password" '
+  +'style="width:100%;box-sizing:border-box;padding:16px 64px 16px 16px;'
+  +'font-size:17px;border:1px solid #ccd0d5;border-radius:8px;outline:0">'
+  +'<span class="liEye" style="position:absolute;right:16px;top:16px;'
+  +'color:#1877f2;font-weight:bold;cursor:pointer">Show</span></div>'
+  +'<div class="liBtn" style="background:#1877f2;color:#fff;text-align:center;'
+  +'padding:15px;border-radius:8px;font-size:19px;font-weight:bold;cursor:pointer">Log in</div>'
+  +'<div style="text-align:center;color:#1877f2;margin:20px 0;cursor:pointer">Forgot password?</div>'
+  +'<div style="border:1px solid #42b883;color:#42b883;text-align:center;'
+  +'padding:14px;border-radius:8px;font-size:17px;font-weight:bold;cursor:pointer">Create new account</div>';
+ document.body.appendChild(p);
+ p.querySelector('.liEye').addEventListener('pointerdown',function(){
+  var pass=p.querySelector('.liPass');
+  var show=pass.type==='password';
+  pass.type=show?'text':'password';
+  this.textContent=show?'Hide':'Show';
+ });
+ p.querySelector('.liBtn').addEventListener('pointerdown',function(){
+  sessionStorage.setItem('jv_in','1');
+  localStorage.removeItem('jv_logged_out');
+  p.remove();
+ });
+}
+window.addEventListener('pointerdown',function(e){
+ var t=(e.target.textContent||'').trim();
+ if(t==='Log out'){
+  sessionStorage.removeItem('jv_in');
+  setTimeout(showLogin,300);
+ }
+ if(t==='Sign up')sessionStorage.setItem('jv_in','1');
+},true);
+setTimeout(showLogin,1000);
+})();(function(){
 if(window.__loginStay2)return;window.__loginStay2=1;
 function showLogin(){
  var p=document.querySelector('.loginPage2');
