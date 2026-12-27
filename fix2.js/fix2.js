@@ -243,6 +243,124 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+var SI=window.setInterval,file=null,url='';
+function row(icon,text,id){
+ return '<div style="display:flex;align-items:center;padding:15px 4px;border-bottom:1px solid #eee;font-size:17px"><span style="width:38px;font-size:22px">'+icon+'</span><span style="flex:1">'+text+'</span><span id="'+id+'" style="color:#777"></span><span style="color:#999;margin-left:8px">›</span></div>';
+}
+function sheet(){
+ var p=document.getElementById('fbedit');
+ if(p)p.remove();
+ p=document.createElement('div');p.id='fbedit';
+ p.style.cssText='position:fixed;inset:0;background:#fff;z-index:10001;overflow:auto;font-family:Arial;padding-bottom:80px';
+ p.innerHTML='<div style="display:flex;align-items:center;padding:12px"><span style="font-size:26px;margin-right:14px" onclick="document.getElementById(\'fbedit\').remove()">←</span><b style="font-size:21px;flex:1">New reel</b><span>⚙️</span></div>'
+ +'<video src="'+url+'" controls playsinline style="width:100%;height:300px;object-fit:cover;background:#000"></video>'
+ +'<div style="padding:14px">'
+ +'<input id="fbtitle" placeholder="Add a title..." style="width:100%;border:0;border-bottom:1px solid #ddd;padding:14px 2px;font-size:18px;outline:0;box-sizing:border-box">'
+ +'<textarea id="fbdesc" placeholder="Describe your reel... #hashtags" rows="3" style="width:100%;border:0;border-bottom:1px solid #ddd;padding:14px 2px;font-size:17px;outline:0;box-sizing:border-box"></textarea>'
+ +'<div onclick="fbPick(\'Location\',\'fbloc\')">'+row('📍','Add location','fbloc')+'</div>'
+ +'<div onclick="fbPick(\'Tags\',\'fbtags\')">'+row('#','Add tags','fbtags')+'</div>'
+ +'<div onclick="fbPick(\'Music\',\'fbmusic\')">'+row('🎵','Add music','fbmusic')+'</div>'
+ +row('👥','Audience','fbaud')
+ +'<div style="display:flex;align-items:center;padding:15px 4px;border-bottom:1px solid #eee;font-size:17px"><span style="width:38px;font-size:22px">⭕</span><span style="flex:1">Share to story</span><input type="checkbox" id="fbstory" style="width:24px;height:24px"></div>'
+ +'<div style="display:flex;align-items:center;padding:15px 4px;border-bottom:1px solid #eee;font-size:17px"><span style="width:38px;font-size:22px">🤖</span><span style="flex:1">AI label</span><input type="checkbox" id="fbai" style="width:24px;height:24px"></div>'
+ +'<div style="display:flex;align-items:center;padding:15px 4px;border-bottom:1px solid #eee;font-size:17px"><span style="width:38px;font-size:22px">🕐</span><span style="flex:1">Schedule</span><input type="datetime-local" id="fbsched" style="border:0;font-size:15px"></div>'
+ +'</div>'
+ +'<div style="position:fixed;left:0;right:0;bottom:0;background:#fff;padding:12px;border-top:1px solid #ddd"><button onclick="fbPublish()" style="width:100%;background:#1877f2;color:#fff;border:0;border-radius:8px;padding:14px;font-size:18px;font-weight:700">Publish</button></div>';
+ document.body.appendChild(p);
+ document.getElementById('fbaud').textContent='Public';
+}
+window.fbPick=function(name,id){
+ var v=prompt(name+' likho');if(v)document.getElementById(id).textContent=v;
+};
+window.fbPublish=function(){
+ var title=document.getElementById('fbtitle').value;
+ var desc=document.getElementById('fbdesc').value;
+ if(window.uploadReel){uploadReel(file,title,desc)}
+ var home=document.getElementById('homeBox');
+ if(home){
+  var card=document.createElement('div');
+  card.style.cssText='background:#fff;margin:10px;border-radius:12px;padding:12px;font-family:Arial';
+  card.innerHTML='<b>'+(title||'New reel')+'</b><p>'+desc+'</p><video src="'+url+'" controls playsinline style="width:100%;border-radius:10px;background:#000"></video>';
+  home.insertBefore(card,home.firstChild);
+ }
+ document.getElementById('fbedit').remove();
+ go('homeBox');
+ alert('Publish ho gaya');
+};
+function myUpload(){
+ var f=document.createElement('input');f.type='file';f.accept='video/*';
+ f.onchange=function(){file=f.files[0];if(!file)return;url=URL.createObjectURL(file);sheet()};
+ f.click();
+}
+SI(function(){window.fbUpload=myUpload},800);
+})();(function(){
+var SI=window.setInterval;
+window.fbUpload=function(){
+ var f=document.querySelector('input[type=file]');
+ if(f){f.accept='video/*,image/*';f.click();return}
+ f=document.createElement('input');f.type='file';f.accept='video/*,image/*';f.style.display='none';
+ f.onchange=function(){
+  var file=f.files[0];if(!file)return;
+  if(window.openReelEditor)return openReelEditor(file);
+  if(window.startReelUpload)return startReelUpload(file);
+  if(window.uploadReel)return uploadReel(file);
+  if(window.handleReelFile)return handleReelFile(file);
+  alert('Video select ho gayi: '+file.name);
+ };
+ document.body.appendChild(f);f.click();
+};
+window.fbNotif=function(){
+ var p=document.getElementById('fbnotif');
+ if(!p){
+  p=document.createElement('div');p.id='fbnotif';
+  p.style.cssText='position:fixed;top:105px;left:0;right:0;bottom:0;background:#fff;z-index:9998;padding:16px;font-family:Arial;overflow:auto';
+  p.innerHTML='<div style="display:flex;align-items:center"><span style="font-size:26px;margin-right:12px" onclick="document.getElementById(\'fbnotif\').style.display=\'none\'">←</span><b style="font-size:24px">Notifications</b></div><p style="color:#555;margin-top:24px">No notifications yet</p>';
+  document.body.appendChild(p);
+ }
+ p.style.display='block';
+};
+window.fbTab=function(t,btn){
+ document.querySelectorAll('.fbtab').forEach(function(b){b.style.background='#fff';b.style.color='#555'});
+ btn.style.background='#e7f3ff';btn.style.color='#1877f2';
+ if(t==='Reels'){go('videosBox');loadVideos();setTimeout(fbFixVideo,600)}
+ if(t==='Friends'){go('friendsBox');loadFriends()}
+ if(t==='Dashboard'){var d=[].find.call(document.querySelectorAll('button'),function(b){return b.textContent.indexOf('Dashboard')>-1});if(d)d.click()}
+ if(t==='All'||t==='Photos')window.scrollTo(0,document.body.scrollHeight);
+};
+SI(function(){
+ var top=document.getElementById('fbtop');
+ if(top&&!top.dataset.fix2){
+  top.dataset.fix2=1;
+  top.querySelectorAll('span').forEach(function(s){
+   if(s.textContent.trim()==='+')s.onclick=fbUpload;
+   if(s.textContent.indexOf('🔔')>-1)s.onclick=fbNotif;
+  });
+ }
+ var prof=document.getElementById('profileBox');
+ if(prof&&prof.offsetParent!==null&&!document.getElementById('fbtabs')){
+  var dash=[].find.call(prof.querySelectorAll('button'),function(b){return b.textContent.indexOf('Dashboard')>-1});
+  if(!dash)return;
+  dash.textContent='📊 Dashboard';
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;gap:8px;margin:10px 14px';
+  dash.parentNode.insertBefore(row,dash);
+  dash.style.cssText='flex:1;background:#1877f2;color:#fff;border:0;border-radius:8px;padding:12px;font-size:17px;font-weight:700';
+  row.appendChild(dash);
+  var cr=document.createElement('button');
+  cr.textContent='+ Create';
+  cr.style.cssText='flex:1;background:#e4e6eb;border:0;border-radius:8px;padding:12px;font-size:17px;font-weight:700';
+  cr.onclick=fbUpload;row.appendChild(cr);
+  var tabs=document.createElement('div');tabs.id='fbtabs';
+  tabs.style.cssText='display:flex;gap:6px;overflow-x:auto;padding:8px 14px;white-space:nowrap';
+  ['All','Reels','Photos','Friends','Dashboard'].forEach(function(t){
+   var b=document.createElement('button');b.className='fbtab';b.textContent=t;
+   b.style.cssText='border:0;border-radius:20px;padding:9px 18px;font-size:17px;background:#fff;color:#555;font-weight:600';
+   b.onclick=function(){fbTab(t,b)};tabs.appendChild(b);
+  });
+  row.parentNode.insertBefore(tabs,row.nextSibling);
+ }
+},800);
+})();(function(){
 window.setInterval=function(){return 0};
 var old=document.getElementById('f2topplus');if(old)old.remove();
 var nav=document.querySelector('nav');if(nav)nav.style.display='none';
