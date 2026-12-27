@@ -1,4 +1,66 @@
 (function(){
+if(window.__smooth2)return;window.__smooth2=1;
+
+/* video chalte waqt peeche ki baar baar wali cheezen ruk jayen */
+var oldInterval=window.setInterval;
+window.setInterval=function(fn,ms){
+ return oldInterval(function(){
+  var playing=false;
+  document.querySelectorAll('video').forEach(function(v){
+   if(!v.paused&&!v.ended)playing=true;
+  });
+  if(playing)return;
+  fn();
+ },Math.max(ms||1000,1000));
+};
+
+/* nishan saaf: tooti photo aur fazool dot wali line */
+oldInterval(function(){
+ var playing=false;
+ document.querySelectorAll('video').forEach(function(v){
+  if(!v.paused&&!v.ended)playing=true;
+ });
+ if(playing)return;
+ document.querySelectorAll('img').forEach(function(im){
+  if(im.complete&&im.naturalWidth===0){
+   var r=im.getBoundingClientRect();
+   if(r.width>0&&r.width<80&&r.height<80){
+    var pic=localStorage.getItem('jv_pic');
+    if(pic&&r.top<170){
+     im.src=pic;
+     im.style.borderRadius='50%';
+     im.style.objectFit='cover';
+    }else{
+     var row=im;
+     for(var i=0;i<4&&row;i++){
+      if(row.getBoundingClientRect&&row.getBoundingClientRect().height>=30
+         &&row.getBoundingClientRect().height<100
+         &&(row.textContent||'').indexOf('Javed Abbasi')===-1)break;
+      row=row.parentNode;
+     }
+     if(row&&row!==document.body)row.style.display='none';
+     else im.style.display='none';
+    }
+   }
+  }
+ });
+ document.querySelectorAll('*').forEach(function(el){
+  if(el.children.length>0)return;
+  var t=(el.textContent||'').trim();
+  if(t!=='•••'&&t!=='...'&&t!=='···')return;
+  var r=el.getBoundingClientRect();
+  if(r.left>window.innerWidth/2)return;
+  var row=el;
+  for(var i=0;i<4&&row;i++){
+   if(row.getBoundingClientRect&&row.getBoundingClientRect().height>=25
+      &&row.getBoundingClientRect().height<100)break;
+   row=row.parentNode;
+  }
+  if(row&&row!==document.body)row.style.display='none';
+  else el.style.display='none';
+ });
+},1000);
+})();(function(){
 if(window.__cleanMarks)return;window.__cleanMarks=1;
 setInterval(function(){
  document.querySelectorAll('video').forEach(function(v){
