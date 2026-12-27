@@ -243,6 +243,62 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+var SI=window.setInterval,lastCard=null;
+document.addEventListener('click',function(e){
+ if(e.target.className==='fbdots')lastCard=e.target.parentNode;
+ if(e.target.id==='fbdel'){
+  ['fbsavedvideo','fbreelvideo','fbprofilereel'].forEach(function(id){
+   var el=document.getElementById(id);if(el)el.remove();
+  });
+  localStorage.removeItem('fbvideopost');
+ }
+},true);
+SI(function(){
+ var homeV=document.querySelector('#fbsavedvideo video');
+ if(homeV&&homeV.src){
+  document.querySelectorAll('#videosBox video,#fbprofilereel video').forEach(function(v){
+   if(!v.src){v.src=homeV.src;v.controls=true;v.load()}
+   v.onclick=function(){if(v.paused){v.muted=false;v.play()}else v.pause()};
+  });
+ }
+ var pass=document.querySelector('input[type=password],input[placeholder="Password"]');
+ if(pass&&!pass.dataset.fbfixed){
+  pass.dataset.fbfixed=1;
+  var card=pass;while(card&&card.textContent.indexOf('Login')<0)card=card.parentNode;
+  if(!card)return;
+  card.querySelectorAll('input').forEach(function(i){
+   if(i.placeholder.indexOf('Mobile')>-1)i.placeholder='Mobile number, email or name';
+  });
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:relative';
+  pass.parentNode.insertBefore(wrap,pass);wrap.appendChild(pass);
+  pass.style.width='100%';pass.style.boxSizing='border-box';
+  var eye=document.createElement('span');eye.textContent='👁️';
+  eye.style.cssText='position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px;cursor:pointer';
+  eye.onclick=function(){pass.type=pass.type==='password'?'text':'password'};
+  wrap.appendChild(eye);
+  var forgot=0;
+  card.querySelectorAll('a,button,span,div').forEach(function(el){
+   var t=el.textContent.trim();
+   if(t==='👁'||t==='👁️'&&el!==eye){if(el!==eye)el.style.display='none'}
+   if(t.indexOf('Password bhool gaye')>-1&&el.children.length===0){
+    forgot++;
+    if(forgot>1)el.style.display='none';
+    else el.textContent='Forgot password?';
+   }
+   if(t==='Login Karo'&&el.children.length===0){
+    el.textContent='Log in';
+    el.style.cssText='width:100%;background:#1877f2;color:#fff;border:0;border-radius:8px;padding:14px;font-size:18px;font-weight:700;margin-top:12px';
+   }
+   if(t==='Naya account banao'&&el.children.length===0){
+    el.textContent='Create account';
+    el.style.cssText='display:block;text-align:center;border:1px solid #42b883;color:#42b883;border-radius:8px;padding:12px;font-size:17px;font-weight:700;margin-top:14px;text-decoration:none';
+   }
+   if(t==='Logout ho gaya'&&el.children.length===0)el.style.display='none';
+  });
+ }
+},800);
+})();(function(){
 var SI=window.setInterval;
 function idb(cb){
  var r=indexedDB.open('fbdb2',1);
