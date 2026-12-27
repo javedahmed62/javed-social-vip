@@ -1213,3 +1213,73 @@ window.addEventListener('pointerdown',function(e){
  else if((e.target.textContent||'').trim()==='J'){profile()}
 },true);
 })();
+(function(){
+if(window.__mindUper)return;window.__mindUper=1;
+function editor(){
+ if(document.querySelector('.mindeditor2'))return;
+ var p=document.createElement('div');p.className='mindeditor2';
+ p.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;overflow-y:auto;padding:16px;color:#000';
+ p.innerHTML='<div style="display:flex;align-items:center;font-size:20px;font-weight:bold"><span class="b2" style="font-size:28px;cursor:pointer;margin-right:16px">←</span><span style="flex:1;text-align:center">Create post</span><span style="width:28px"></span></div>'
+  +'<div style="display:flex;align-items:center;gap:10px;margin:16px 0">'
+  +'<span style="width:46px;height:46px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:23px;font-weight:bold">J</span>'
+  +'<span><b>Javed Abbasi</b><br><small style="background:#e4e6eb;border-radius:6px;padding:2px 8px">🌐 Public</small></span></div>'
+  +'<textarea class="cap" placeholder="Kuch likho..." style="width:100%;height:120px;border:0;font-size:20px;outline:0;resize:none"></textarea>'
+  +'<div style="display:flex;gap:10px;margin:14px 0"><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px;cursor:pointer">📍 Location</span><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px;cursor:pointer">👥 Tag/collaborate</span></div>'
+  +'<input placeholder="Location, e.g. Quetta" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px">'
+  +'<input placeholder="Tags" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px">'
+  +'<div style="padding:16px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">🌐 Who can see this?<br><small>Public</small><span style="float:right">›</span></div>'
+  +'<div style="padding:16px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">➕ Share to story<span style="float:right">›</span></div>'
+  +'<div style="padding:16px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">🎵 Add audio<span style="float:right">›</span></div>'
+  +'<button class="pub" style="width:100%;padding:16px;background:#1877f2;color:#fff;border:0;border-radius:10px;font-size:18px;font-weight:bold;margin:18px 0 30px">Post</button>';
+ document.body.appendChild(p);
+ p.querySelector('.b2').addEventListener('pointerdown',function(){p.remove()});
+ p.querySelector('.pub').addEventListener('pointerdown',function(){
+  var cap=p.querySelector('.cap').value.trim();
+  if(!cap){alert('Pehle kuch likho');return}
+  p.remove();
+  alert('Post ho gayi: '+cap);
+ });
+}
+function profile(){
+ if(document.querySelector('.mindprofile2'))return;
+ var p=document.createElement('div');p.className='mindprofile2';
+ p.style.cssText='position:fixed;inset:0;background:#fff;z-index:99998;overflow-y:auto;padding:16px;color:#000';
+ p.innerHTML='<div style="font-size:28px;cursor:pointer" class="b2">←</div>'
+  +'<div style="text-align:center"><span style="width:110px;height:110px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:54px;font-weight:bold">J</span>'
+  +'<h2 style="margin:10px 0 4px">Javed Abbasi</h2><div style="color:#65676b">Quetta</div>'
+  +'<div style="display:flex;gap:10px;justify-content:center;margin:16px 0">'
+  +'<button class="dash" style="background:#1877f2;color:#fff;border:0;border-radius:8px;padding:12px 20px;font-weight:bold">Dashboard</button>'
+  +'<button class="cre" style="background:#e4e6eb;border:0;border-radius:8px;padding:12px 20px;font-weight:bold">+ Create</button></div></div>'
+  +'<div style="display:flex;gap:8px;overflow-x:auto;padding:8px 0">'
+  +['All','Reels','Photos','Friends','Dashboard'].map(function(x){
+    return '<span class="tab" style="background:#e4e6eb;border-radius:20px;padding:9px 18px;font-weight:bold;cursor:pointer;white-space:nowrap">'+x+'</span>'}).join('')
+  +'</div><div class="tb" style="padding:16px 2px;color:#65676b">All posts yahan ayengi</div>';
+ document.body.appendChild(p);
+ p.querySelector('.b2').addEventListener('pointerdown',function(){p.remove()});
+ p.querySelector('.cre').addEventListener('pointerdown',function(){p.remove();editor()});
+ p.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('pointerdown',function(){
+   p.querySelectorAll('.tab').forEach(function(x){x.style.background='#e4e6eb';x.style.color='#000'});
+   t.style.background='#1877f2';t.style.color='#fff';
+   p.querySelector('.tb').textContent=t.textContent+' yahan ayega';
+  })});
+}
+setInterval(function(){
+ var bar=document.querySelector('.mindbar');
+ if(!bar||bar.dataset.uperDone)return;
+ var box=bar.querySelector('.mindbox');
+ var gol=bar.children[0];
+ if(!box||!gol)return;
+ bar.dataset.uperDone=1;
+ box.style.position='relative';
+ var b1=document.createElement('button');
+ b1.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:6';
+ b1.addEventListener('pointerdown',function(e){e.preventDefault();editor()});
+ box.appendChild(b1);
+ gol.style.position='relative';
+ var b2=document.createElement('button');
+ b2.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:6;border-radius:50%';
+ b2.addEventListener('pointerdown',function(e){e.preventDefault();profile()});
+ gol.appendChild(b2);
+},400);
+})();
