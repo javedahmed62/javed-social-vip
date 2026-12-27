@@ -1,4 +1,73 @@
-window.__loginFinal4=1;
+window.__loginFinal5=1;
+(function(){
+if(window.__loginFinal6)return;window.__loginFinal6=1;
+var loggedIn=sessionStorage.getItem('jv_in')==='1';
+function showHome(){
+ document.querySelectorAll('[class*="loginPage"]').forEach(function(x){x.remove();});
+ [document.documentElement,document.body].forEach(function(x){
+  if(!x)return;
+  x.style.display='block';
+  x.style.visibility='visible';
+  x.style.opacity='1';
+ });
+ if(document.body){
+  Array.prototype.forEach.call(document.body.children,function(x){
+   x.style.visibility='visible';
+   x.style.opacity='1';
+   if(getComputedStyle(x).display==='none')x.style.display='block';
+  });
+ }
+}
+function showLogin(){
+ if(loggedIn){showHome();return;}
+ var p=document.querySelector('.loginPage9');
+ if(p){p.style.display='block';p.style.visibility='visible';return;}
+ p=document.createElement('div');
+ p.className='loginPage9';
+ p.style.cssText='position:fixed;inset:0;background:#fff;'
+  +'z-index:1000000;padding:70px 22px;color:#050505;overflow-y:auto';
+ p.innerHTML='<div style="text-align:center;font-size:44px;font-weight:bold;'
+  +'color:#1877f2;margin-bottom:34px">javed</div>'
+  +'<input placeholder="Mobile number, email or name" '
+  +'style="width:100%;box-sizing:border-box;padding:16px;font-size:17px;'
+  +'border:1px solid #ccd0d5;border-radius:8px;margin-bottom:12px;outline:0">'
+  +'<div style="position:relative;margin-bottom:14px">'
+  +'<input class="liPass" type="password" placeholder="Password" '
+  +'style="width:100%;box-sizing:border-box;padding:16px 64px 16px 16px;'
+  +'font-size:17px;border:1px solid #ccd0d5;border-radius:8px;outline:0">'
+  +'<span class="liEye" style="position:absolute;right:16px;top:16px;'
+  +'color:#1877f2;font-weight:bold;cursor:pointer">Show</span></div>'
+  +'<div class="liBtn" style="background:#1877f2;color:#fff;text-align:center;'
+  +'padding:15px;border-radius:8px;font-size:19px;font-weight:bold;cursor:pointer">Log in</div>'
+  +'<div style="text-align:center;color:#1877f2;margin:20px 0;cursor:pointer">Forgot password?</div>'
+  +'<div style="border:1px solid #42b883;color:#42b883;text-align:center;'
+  +'padding:14px;border-radius:8px;font-size:17px;font-weight:bold;cursor:pointer">Create new account</div>';
+ document.documentElement.appendChild(p);
+ p.querySelector('.liEye').addEventListener('pointerdown',function(){
+  var pass=p.querySelector('.liPass');
+  var show=pass.type==='password';
+  pass.type=show?'text':'password';
+  this.textContent=show?'Hide':'Show';
+ });
+ p.querySelector('.liBtn').addEventListener('pointerdown',function(){
+  sessionStorage.setItem('jv_in','1');
+  localStorage.removeItem('jv_logged_out');
+  loggedIn=true;
+  p.remove();
+  showHome();
+ });
+}
+window.addEventListener('pointerdown',function(e){
+ var t=(e.target.textContent||'').trim();
+ if(t==='Log out'){
+  sessionStorage.removeItem('jv_in');
+  loggedIn=false;
+  setTimeout(showLogin,300);
+ }
+ if(t==='Sign up'){sessionStorage.setItem('jv_in','1');loggedIn=true;}
+},true);
+setInterval(showLogin,500);
+})();window.__loginFinal4=1;
 (function(){
 if(window.__loginFinal5)return;window.__loginFinal5=1;
 var loggedIn=sessionStorage.getItem('jv_in')==='1';
