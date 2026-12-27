@@ -3,7 +3,7 @@ var loggedIn=false;
 function page(html){
  var p=document.createElement('div');
  p.id='jvLogin';
- p.style.cssText='position:fixed;inset:0;background:#fff;z-index:1000000;'
+ p.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#fff;z-index:2147483647;'
   +'padding:70px 22px;color:#050505;overflow-y:auto;font-family:sans-serif';
  p.innerHTML=html;
  document.body.appendChild(p);
