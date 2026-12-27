@@ -3,95 +3,116 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Javed Social VIP</title>
 <style>
-*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5;padding-bottom:65px}
-header{background:#1877f2;color:#fff;padding:12px;font-size:22px;font-weight:bold;position:sticky;top:0;z-index:5}
-.card{background:#fff;margin:10px;padding:12px;border-radius:10px;box-shadow:0 1px 3px #ccc}
-input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{background:#1877f2;color:#fff;border:0;padding:12px;border-radius:8px;width:100%;font-size:16px;margin:5px 0}
-.grey{background:#e4e6eb;color:#000}.red{background:#e41e3f}.green{background:#42b72a}
-.hide{display:none}img,video{width:100%;border-radius:8px;margin-top:8px}
-.row{display:flex;gap:8px}.row button{flex:1}.name{font-weight:bold;font-size:17px}
-.small{color:#666;font-size:13px}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ccc;z-index:5}
-nav div{flex:1;text-align:center;padding:10px 0;font-size:13px;cursor:pointer}
-#loginBox{position:fixed;inset:0;background:#f0f2f5;z-index:99;padding:20px;overflow:auto}
-.logo{color:#1877f2;font-size:34px;font-weight:bold;text-align:center;margin:30px 0 10px}
-.dp{width:45px;height:45px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px}
-.bigdp{width:120px;height:120px;border-radius:50%;object-fit:cover;display:block;margin:auto}
-.cover{height:160px;object-fit:cover}
+*{box-sizing:border-box;font-family:Helvetica,Arial}body{margin:0;background:#f0f2f5;padding-bottom:60px}
+header{background:#fff;padding:8px 12px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:9;box-shadow:0 1px 4px #ddd}
+.logo{color:#1877f2;font-size:24px;font-weight:800;white-space:nowrap}
+.search{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:10px 14px;font-size:15px}
+.icon{width:38px;height:38px;border-radius:50%;background:#e4e6eb;text-align:center;line-height:38px;font-size:20px;cursor:pointer}
+.card{background:#fff;margin:8px 0;padding:12px;box-shadow:0 1px 2px #ddd}
+input,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
+button{background:#1877f2;color:#fff;border:0;padding:11px;border-radius:8px;width:100%;font-size:15px;font-weight:bold;margin:4px 0;cursor:pointer}
+.grey{background:#e4e6eb;color:#050505}.red{background:#e41e3f}.green{background:#42b72a}
+.hide{display:none}.media{width:100%;max-height:520px;object-fit:cover;margin:8px -12px;width:calc(100% + 24px)}
+.row{display:flex;gap:6px}.row button{flex:1;background:#fff;color:#65676b;border-top:1px solid #eee;border-radius:0}
+.name{font-weight:bold}.small{color:#65676b;font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:9}
+nav div{flex:1;text-align:center;padding:7px 0 5px;font-size:22px;color:#65676b;cursor:pointer}
+nav div.on{color:#1877f2;border-top:3px solid #1877f2}
+#loginBox{position:fixed;inset:0;background:#f0f2f5;z-index:99;padding:18px;overflow:auto}
+.biglogo{color:#1877f2;font-size:36px;font-weight:800;text-align:center;margin:36px 0 14px}
+.dp{width:42px;height:42px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:9px;background:#ddd}
+.mind{flex:1;background:#f0f2f5;border-radius:20px;padding:11px 14px;color:#65676b;cursor:pointer}
+.stories{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff;margin:8px 0}
+.story{min-width:96px;height:160px;border-radius:12px;background:#ddd;position:relative;overflow:hidden;cursor:pointer}
+.story img{width:100%;height:100%;object-fit:cover}
+.story span{position:absolute;bottom:6px;left:6px;color:#fff;font-weight:bold;font-size:13px;text-shadow:0 1px 3px #000}
+.bigdp{width:140px;height:140px;border-radius:50%;object-fit:cover;display:block;margin:-60px auto 0;border:4px solid #fff;background:#ddd}
+.cover{width:100%;height:190px;object-fit:cover}
+.tabs{display:flex;border-top:1px solid #eee;margin-top:10px}.tabs div{flex:1;text-align:center;padding:11px;font-weight:bold;color:#65676b}
 </style></head><body>
 
-<div id="loginBox">
-<div class="logo">Javed Social VIP</div>
-<div class="card">
-<input id="lName" placeholder="Name">
-<input id="lPass" type="password" placeholder="Password">
-<button onclick="doLogin()">Login karo</button>
-<button class="green" onclick="doSignup()">Naya account banao</button>
-<button class="grey" onclick="forgot()">Password Bhool gay?</button>
-<p id="lMsg" style="color:red"></p>
-</div></div>
+<div id="loginBox"><div class="biglogo">Javed Social VIP</div>
+<div class="card" style="border-radius:10px">
+<input id="lName" placeholder="Name"><input id="lPass" type="password" placeholder="Password">
+<button onclick="doLogin()">Log In</button>
+<button class="green" onclick="doSignup()">Create new account</button>
+<button class="grey" onclick="forgot()">Forgot password?</button>
+<p id="lMsg" style="color:red"></p></div></div>
 
-<header>Javed Social VIP</header>
+<header><div class="logo">Javed Social</div>
+<input class="search" placeholder="🔍 Search" oninput="render(this.value)">
+<div class="icon" onclick="go('homeBox');postText.focus()">＋</div>
+<div class="icon" onclick="alert('Koi new notification nahi')">🔔</div></header>
 
 <div id="homeBox">
-<div class="card">
-<textarea id="postText" placeholder="What's on your mind?"></textarea>
+<div class="stories" id="stories"></div>
+<input type="file" id="storyFile" accept="image/*" class="hide" onchange="addStory(this)">
+<div class="card"><div style="display:flex;align-items:center">
+<img class="dp" id="myDp"><div class="mind" onclick="postText.focus()">What's on your mind?</div></div>
+<textarea id="postText" placeholder="Kuch likho..."></textarea>
 <input type="file" id="postFile" accept="image/*,video/*">
-<button onclick="addPost()">Post karo</button>
-</div>
-<div id="feed"></div>
-</div>
+<button onclick="addPost()">Post</button></div>
+<div id="feed"></div></div>
 
 <div id="videosBox" class="hide"><div id="videoFeed"></div></div>
+<div id="friendsBox" class="hide"><div class="card"><h3>Friends</h3><div id="friendList"></div></div></div>
 
 <div id="profileBox" class="hide">
-<div class="card">
-<img id="coverImg" class="cover">
+<div class="card" style="padding:0 0 12px"><img id="coverImg" class="cover">
+<img id="dpImg" class="bigdp"><h2 id="pName" style="text-align:center;margin:8px"></h2>
+<div style="padding:0 12px"><label class="small">Cover photo badlo</label>
 <input type="file" accept="image/*" onchange="setPic(this,'cover')">
-<img id="dpImg" class="bigdp">
-<input type="file" accept="image/*" onchange="setPic(this,'dp')">
-<h2 id="pName" style="text-align:center"></h2>
-</div>
-<div id="myPosts"></div>
-</div>
+<label class="small">Profile photo badlo</label>
+<input type="file" accept="image/*" onchange="setPic(this,'dp')"></div>
+<div class="tabs"><div>Posts</div><div>Photos</div><div>Videos</div><div>About</div></div></div>
+<div id="myPosts"></div></div>
 
-<div id="menuBox" class="hide">
-<div class="card">
-<h3 id="mName"></h3>
+<div id="menuBox" class="hide"><div class="card">
+<div style="display:flex;align-items:center"><img class="dp" id="menuDp"><b id="mName"></b></div>
+<button class="grey" onclick="go('profileBox')">👤 Profile</button>
+<button class="grey" onclick="go('friendsBox')">👥 Friends</button>
 <button class="red" onclick="doLogout()">Log out</button>
-<button class="grey" onclick="delAccount()">Account Delete</button>
-</div></div>
+<button class="grey" onclick="delAccount()">Account Delete</button></div></div>
 
 <nav>
-<div onclick="go('homeBox')">🏠<br>Home</div>
-<div onclick="go('videosBox')">🎬<br>Videos</div>
-<div onclick="go('profileBox')">👤<br>Profile</div>
-<div onclick="go('menuBox')">☰<br>Menu</div>
-</nav>
+<div id="n-homeBox" class="on" onclick="go('homeBox')">⌂</div>
+<div id="n-videosBox" onclick="go('videosBox')">▷</div>
+<div id="n-friendsBox" onclick="go('friendsBox')">👥</div>
+<div id="n-profileBox" onclick="go('profileBox')">👤</div>
+<div id="n-menuBox" onclick="go('menuBox')">☰</div></nav>
 
 <script>
 let users=JSON.parse(localStorage.getItem('jv_users')||'{}');
 let posts=JSON.parse(localStorage.getItem('jv_posts')||'[]');
+let storiesData=JSON.parse(localStorage.getItem('jv_stories')||'[]');
 let me=localStorage.getItem('jv_session')||'';
-function save(){localStorage.setItem('jv_users',JSON.stringify(users));localStorage.setItem('jv_posts',JSON.stringify(posts))}
-function msg(t){document.getElementById('lMsg').innerText=t}
-function doSignup(){let n=lName.value.trim(),p=lPass.value;if(!n||!p)return msg('Name aur Password likho');if(users[n])return msg('Ye name pehle se hai, Login karo');users[n]={pass:p,dp:'',cover:''};save();me=n;localStorage.setItem('jv_session',n);start()}
-function doLogin(){let n=lName.value.trim(),p=lPass.value;if(!users[n])return msg('Account nahi hai, Naya account banao');if(users[n].pass!=p)return msg('Password ghalat hai');me=n;localStorage.setItem('jv_session',n);start()}
-function forgot(){let n=lName.value.trim();if(!users[n])return msg('Pehle Name likho');let p=prompt('Naya password likho');if(p){users[n].pass=p;save();msg('Password badal gaya, ab Login karo')}}
+function save(){localStorage.setItem('jv_users',JSON.stringify(users));localStorage.setItem('jv_posts',JSON.stringify(posts));localStorage.setItem('jv_stories',JSON.stringify(storiesData))}
+function msg(t){lMsg.innerText=t}
+function doSignup(){let n=lName.value.trim(),p=lPass.value;if(!n||!p)return msg('Name aur Password likho');if(users[n])return msg('Ye name pehle se hai');users[n]={pass:p,dp:'',cover:''};save();me=n;localStorage.setItem('jv_session',n);start()}
+function doLogin(){let n=lName.value.trim(),p=lPass.value;if(!users[n])return msg('Account nahi hai, naya banao');if(users[n].pass!=p)return msg('Password ghalat hai');me=n;localStorage.setItem('jv_session',n);start()}
+function forgot(){let n=lName.value.trim();if(!users[n])return msg('Pehle Name likho');let p=prompt('Naya password');if(p){users[n].pass=p;save();msg('Password badal gaya')}}
 function doLogout(){localStorage.removeItem('jv_session');location.reload()}
-function delAccount(){if(confirm('Account delete karna hai?')){delete users[me];posts=posts.filter(x=>x.by!=me);save();doLogout()}}
-function go(id){['homeBox','videosBox','profileBox','menuBox'].forEach(x=>document.getElementById(x).classList.add('hide'));document.getElementById(id).classList.remove('hide');render()}
-function start(){if(!me||!users[me])return;loginBox.style.display='none';pName.innerText=me;mName.innerText=me;dpImg.src=users[me].dp||'';coverImg.src=users[me].cover||'';render()}
-function setPic(inp,kind){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=function(){users[me][kind]=r.result;save();start()};r.readAsDataURL(f)}
-function addPost(){let t=postText.value.trim(),f=postFile.files[0];if(!t&&!f)return alert('Kuch likho ya photo/video chuno');if(!f){posts.unshift({id:Date.now(),by:me,text:t,media:'',type:'',likes:[],comments:[]});save();postText.value='';render();return}let r=new FileReader();r.onload=function(){posts.unshift({id:Date.now(),by:me,text:t,media:r.result,type:f.type.startsWith('video')?'video':'image',likes:[],comments:[]});try{save()}catch(e){alert('Video bohat bari hai, choti video lagao');posts.shift()}postText.value='';postFile.value='';render()};r.readAsDataURL(f)}
-function delPost(id){if(confirm('Post delete karna hai?')){posts=posts.filter(x=>x.id!=id);save();render()}}
-function likePost(id){let p=posts.find(x=>x.id==id);let i=p.likes.indexOf(me);if(i>=0)p.likes.splice(i,1);else p.likes.push(me);save();render()}
-function commentPost(id){let c=prompt('Comment likho');if(!c)return;posts.find(x=>x.id==id).comments.push(me+': '+c);save();render()}
-function sharePost(id){let p=posts.find(x=>x.id==id);posts.unshift({id:Date.now(),by:me,text:'Share: '+p.text,media:p.media,type:p.type,likes:[],comments:[]});save();render();alert('Share ho gaya')}
-function postHTML(p){let dp=users[p.by]&&users[p.by].dp?'<img class="dp" src="'+users[p.by].dp+'">':'👤 ';let media=p.type=='video'?'<video controls src="'+p.media+'"></video>':p.type=='image'?'<img src="'+p.media+'">':'';
-let com=p.comments.map(c=>'<div class="small">'+c+'</div>').join('');
-let del=p.by==me?'<button class="red" onclick="delPost('+p.id+')">🗑 Delete</button>':'';
-return '<div class="card"><div>'+dp+'<span class="name">'+p.by+'</span></div><p>'+p.text+'</p>'+media+'<div class="small">❤️ '+p.likes.length+' &nbsp; 💬 '+p.comments.length+'</div>'+com+'<div class="row"><button class="grey" onclick="likePost('+p.id+')">👍 Like</button><button class="grey" onclick="commentPost('+p.id+')">💬 Comment</button><button class="grey" onclick="sharePost('+p.id+')">↗ Share</button></div>'+del+'</div>'}
-function render(){feed.innerHTML=posts.map(postHTML).join('')||'<div class="card">Abhi koi post nahi</div>';videoFeed.innerHTML=posts.filter(p=>p.type=='video').map(postHTML).join('')||'<div class="card">Abhi koi video nahi</div>';myPosts.innerHTML=posts.filter(p=>p.by==me).map(postHTML).join('')}
+function delAccount(){if(confirm('Account delete?')){delete users[me];posts=posts.filter(x=>x.by!=me);save();doLogout()}}
+function go(id){['homeBox','videosBox','friendsBox','profileBox','menuBox'].forEach(x=>{document.getElementById(x).classList.add('hide');document.getElementById('n-'+x).classList.remove('on')});document.getElementById(id).classList.remove('hide');document.getElementById('n-'+id).classList.add('on');window.scrollTo(0,0);render()}
+function start(){if(!me||!users[me])return;loginBox.style.display='none';pName.innerText=me;mName.innerText=me;myDp.src=users[me].dp||'';menuDp.src=users[me].dp||'';dpImg.src=users[me].dp||'';coverImg.src=users[me].cover||'';render()}
+function setPic(inp,k){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{users[me][k]=r.result;save();start()};r.readAsDataURL(f)}
+function addStory(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{storiesData.unshift({by:me,img:r.result});try{save()}catch(e){alert('Photo bari hai')}render()};r.readAsDataURL(f)}
+function addPost(){let t=postText.value.trim(),f=postFile.files[0];if(!t&&!f)return alert('Kuch likho ya photo/video chuno');
+if(!f){posts.unshift({id:Date.now(),by:me,text:t,media:'',type:'',likes:[],comments:[]});save();postText.value='';render();return}
+let r=new FileReader();r.onload=()=>{posts.unshift({id:Date.now(),by:me,text:t,media:r.result,type:f.type.startsWith('video')?'video':'image',likes:[],comments:[]});try{save()}catch(e){alert('Video bari hai, choti lagao');posts.shift()}postText.value='';postFile.value='';render()};r.readAsDataURL(f)}
+function delPost(id){if(confirm('Post delete?')){posts=posts.filter(x=>x.id!=id);save();render()}}
+function likePost(id){let p=posts.find(x=>x.id==id),i=p.likes.indexOf(me);i>=0?p.likes.splice(i,1):p.likes.push(me);save();render()}
+function commentPost(id){let c=prompt('Comment likho');if(c){posts.find(x=>x.id==id).comments.push(me+': '+c);save();render()}}
+function sharePost(id){let p=posts.find(x=>x.id==id);posts.unshift({id:Date.now(),by:me,text:p.text,media:p.media,type:p.type,likes:[],comments:[]});save();render();alert('Share ho gaya')}
+function postHTML(p){let dp=users[p.by]&&users[p.by].dp?users[p.by].dp:'';
+let media=p.type=='video'?'<video class="media" controls src="'+p.media+'"></video>':p.type=='image'?'<img class="media" src="'+p.media+'">':'';
+let com=p.comments.map(c=>'<div class="small" style="background:#f0f2f5;padding:7px;border-radius:12px;margin:4px 0">'+c+'</div>').join('');
+return '<div class="card"><img class="dp" src="'+dp+'"><span class="name">'+p.by+'</span><div class="small">'+new Date(p.id).toLocaleString()+'</div><p>'+p.text+'</p>'+media+'<div class="small">👍 '+p.likes.length+' &nbsp;&nbsp; '+p.comments.length+' comments</div>'+com+'<div class="row"><button onclick="likePost('+p.id+')">👍 Like</button><button onclick="commentPost('+p.id+')">💬 Comment</button><button onclick="sharePost('+p.id+')">↗ Share</button></div>'+(p.by==me?'<button class="red" onclick="delPost('+p.id+')">🗑 Delete</button>':'')+'</div>'}
+function render(q){q=(q||'').toLowerCase();let list=posts.filter(p=>!q||p.text.toLowerCase().includes(q)||p.by.toLowerCase().includes(q));
+feed.innerHTML=list.map(postHTML).join('')||'<div class="card">Abhi koi post nahi</div>';
+videoFeed.innerHTML=posts.filter(p=>p.type=='video').map(postHTML).join('')||'<div class="card">Abhi koi video nahi</div>';
+myPosts.innerHTML=posts.filter(p=>p.by==me).map(postHTML).join('');
+friendList.innerHTML=Object.keys(users).map(u=>'<div style="padding:8px 0"><img class="dp" src="'+(users[u].dp||'')+'"><b>'+u+'</b></div>').join('');
+stories.innerHTML='<div class="story" onclick="storyFile.click()"><img src="'+(users[me]&&users[me].dp||'')+'"><span>＋ Create story</span></div>'+storiesData.map(s=>'<div class="story"><img src="'+s.img+'"><span>'+s.by+'</span></div>').join('')}
 start();
 </script></body></html>
