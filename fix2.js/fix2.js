@@ -162,3 +162,72 @@ setInterval(function(){
  }
 },500);
 })();
+(function(){
+setInterval(function(){
+ var file=[].find.call(document.querySelectorAll('input[type=file]'),function(i){
+  var c=i;while(c&&c.textContent.indexOf('Video / Reels')<0)c=c.parentNode;
+  return c&&c!==document.body&&i.offsetParent;});
+ if(!file)return;
+ var card=file;while(card&&card.textContent.indexOf('Video / Reels')<0)card=card.parentNode;
+ if(card.dataset.fbreel)return;
+ card.dataset.fbreel=1;
+ var titleInput=card.querySelector('input:not([type=file])');
+ var uploadBtn=[].find.call(card.querySelectorAll('button'),function(b){
+  return b.textContent.indexOf('Upload')>-1;});
+ card.querySelectorAll('*').forEach(function(el){
+  if(el!==card&&el.tagName!=='VIDEO')el.style.display='none';});
+ file.style.display='none';
+ var ui=document.createElement('div');
+ ui.innerHTML='<div style="font-size:20px;font-weight:bold;text-align:center;margin-bottom:14px">New reel</div>'
+  +'<video controls playsinline style="width:100%;max-height:420px;background:#000;border-radius:12px;display:none"></video>'
+  +'<button class="fbsel" style="width:100%;padding:16px;background:#1877f2;color:#fff;border:0;border-radius:10px;font-size:17px;font-weight:bold">Select video</button>'
+  +'<div style="display:flex;justify-content:space-around;text-align:center;margin-top:18px;font-size:14px">'
+  +'<span>🎵<br>Audio</span><span>✂️<br>Edit</span><span>✨<br>Effects</span><span>Aa<br>Text</span><span>😀<br>Stickers</span>'
+  +'<span class="fbnext" style="cursor:pointer"><span style="display:inline-block;background:#1877f2;color:#fff;border-radius:50%;width:52px;height:52px;line-height:52px;font-size:26px">→</span><br>Next</span></div>';
+ card.appendChild(ui);
+ var preview=ui.querySelector('video');
+ ui.querySelector('.fbsel').onclick=function(){file.click()};
+ file.addEventListener('change',function(){
+  if(file.files&&file.files[0]){
+   preview.src=URL.createObjectURL(file.files[0]);
+   preview.style.display='block';
+   ui.querySelector('.fbsel').textContent='Change video';
+  }});
+ ui.querySelector('.fbnext').onclick=function(){
+  if(!file.files||!file.files[0]){file.click();return}
+  var page=document.createElement('div');
+  page.style.cssText='position:fixed;inset:0;background:#fff;z-index:9999;overflow-y:auto;padding:16px';
+  page.innerHTML='<div style="display:flex;align-items:center;font-size:20px;font-weight:bold"><span class="fbback3" style="font-size:28px;cursor:pointer;margin-right:16px">←</span><span style="flex:1;text-align:center">New reel</span><span style="width:28px"></span></div>'
+   +'<video src="'+preview.src+'" controls playsinline style="width:55%;display:block;margin:18px auto;border-radius:12px;background:#000"></video>'
+   +'<input class="fbtitle" placeholder="Add a title..." style="width:100%;padding:14px 0;border:0;border-bottom:1px solid #ddd;font-size:17px;outline:0">'
+   +'<textarea class="fbdesc" placeholder="Add a caption / description..." style="width:100%;height:70px;padding:14px 0;border:0;border-bottom:1px solid #ddd;font-size:17px;outline:0;resize:none"></textarea>'
+   +'<div style="display:flex;gap:10px;margin:16px 0"><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px">📍 Location</span><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px">👥 Tag/collaborate</span></div>'
+   +'<input class="fbloc" placeholder="Location, e.g. Quetta" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px">'
+   +'<input class="fbtags" placeholder="Tags" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:6px">'
+   +['🌐 Who can see this reel?<br><small class="fbaud">Public</small>',
+      '🕐 Scheduling options',
+      '➕ Share to story<br><small>Story privacy is set to Public.</small>',
+      '👥 Share to groups<br><small>Off</small>',
+      '↗ Sharing to Instagram',
+      '💰 Monetization',
+      '🎵 Add audio'].map(function(x){
+       return '<div class="fbrow" style="padding:16px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">'+x+'<span style="float:right">›</span></div>'}).join('')
+   +'<div style="display:flex;align-items:center;padding:16px 4px;border-bottom:1px solid #eee"><span style="flex:1;font-size:17px">✨ Add AI label<br><small style="color:#65676b">People will see it on your content.</small></span><input type="checkbox" class="fbai" style="width:26px;height:26px"></div>'
+   +'<div style="color:#2e7d32;margin:16px 0">✅ No copyright issues found. Your reel is OK to post.</div>'
+   +'<button class="fbshare" style="width:100%;padding:16px;background:#1877f2;color:#fff;border:0;border-radius:10px;font-size:18px;font-weight:bold;margin-bottom:30px">Share now</button>';
+  document.body.appendChild(page);
+  page.querySelector('.fbback3').onclick=function(){page.remove()};
+  page.querySelectorAll('.fbrow')[0].onclick=function(){
+   var a=page.querySelector('.fbaud');
+   a.textContent=a.textContent==='Public'?'Only me':'Public';};
+  page.querySelector('.fbshare').onclick=function(){
+   var t=page.querySelector('.fbtitle').value.trim();
+   if(titleInput&&t)titleInput.value=t;
+   localStorage.setItem('f2title',t||'Meri Reel');
+   localStorage.setItem('fbpubtime',String(Date.now()));
+   page.remove();
+   if(uploadBtn)uploadBtn.click();
+  };
+ };
+},500);
+})();
