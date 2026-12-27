@@ -6,11 +6,11 @@ header{background:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;
 .logo{color:#1877f2;font-size:23px;font-weight:800;white-space:nowrap}
 .search{flex:1;min-width:0;background:#f0f2f5;border:0;border-radius:20px;padding:10px 14px}
 .icon{width:38px;height:38px;flex:none;border-radius:50%;background:#e4e6eb;text-align:center;line-height:38px;cursor:pointer}
-.card{background:#fff;margin:8px 0;padding:12px;box-shadow:0 1px 2px #ddd;border-radius:4px}
+.card{background:#fff;margin:8px 0;padding:12px;box-shadow:0 1px 2px #ddd}
 input,textarea,select{width:100%;padding:13px;margin:6px 0;border:1px solid #ccd0d5;border-radius:8px;font-size:16px;background:#fff}
 button{background:#1877f2;color:#fff;border:0;padding:12px;border-radius:8px;width:100%;font-size:16px;font-weight:bold;margin:5px 0;cursor:pointer}
 .grey{background:#e4e6eb;color:#050505}.red{background:#e41e3f}.green{background:#42b72a}
-.hide{display:none!important}.small{color:#65676b;font-size:13px}.name{font-weight:bold}
+.hide{display:none!important}.small{color:#65676b;font-size:13px}
 .dp{width:42px;height:42px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:9px;background:#ddd}
 .media{width:calc(100% + 24px);max-height:520px;object-fit:cover;margin:8px -12px}
 .row{display:flex}.row button{flex:1;background:#fff;color:#65676b;border-top:1px solid #eee;border-radius:0;font-size:14px}
@@ -25,8 +25,9 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 .passWrap{position:relative}.passWrap input{padding-right:64px}
 .showBtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#1877f2;font-weight:bold;font-size:14px;cursor:pointer;background:#fff;padding:4px}
 .link{text-align:center;color:#1877f2;font-weight:bold;padding:10px;cursor:pointer}
-.line{display:flex;align-items:center;gap:10px;color:#65676b;margin:12px 0}.line:before,.line:after{content:"";flex:1;border-top:1px solid #ddd}
-.mind{flex:1;background:#fff;border:1px solid #ddd;border-radius:20px;padding:11px 14px;color:#65676b;cursor:pointer}
+.line{display:flex;align-items:center;gap:10px;color:#65676b;margin:12px 0}
+.line:before,.line:after{content:"";flex:1;border-top:1px solid #ddd}
+.mind{flex:1;border:1px solid #ddd;border-radius:20px;padding:11px 14px;color:#65676b;cursor:pointer}
 .stories{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff;margin:8px 0}
 .story{min-width:96px;height:160px;border-radius:12px;background:#ddd;position:relative;overflow:hidden;cursor:pointer}
 .story img{width:100%;height:100%;object-fit:cover}
@@ -48,7 +49,7 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 .pageHead{background:#fff;padding:12px;font-size:19px;font-weight:bold;box-shadow:0 1px 3px #ddd}
 .back{color:#1877f2;cursor:pointer;margin-right:10px}
 .dots{float:right;font-size:22px;font-weight:bold;color:#65676b;cursor:pointer;padding:0 6px}
-.menuPop{border:1px solid #ddd;border-radius:10px;padding:6px;margin:6px 0;box-shadow:0 4px 16px #0003}
+.menuPop{border:1px solid #ddd;border-radius:10px;padding:6px;margin:6px 0}
 .menuPop div{padding:11px;font-weight:bold;cursor:pointer}
 #cropBox{position:fixed;inset:0;background:#fff;z-index:100;padding:16px;overflow:auto}
 #cropWrap{width:300px;height:300px;margin:20px auto;overflow:hidden;border-radius:50%;background:#222;position:relative}
@@ -66,39 +67,73 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 <div class="tag">Doston ke sath connect karo</div>
 <div class="loginCard">
 <div id="formLogin">
-<input id="liId" placeholder="Email ya Mobile number">
+<input id="liId" placeholder="Name, Email ya Mobile number">
 <div class="passWrap"><input id="liPass" type="password" placeholder="Password">
 <span class="showBtn" onclick="togglePass('liPass',this)">Show</span></div>
 <button type="button" onclick="doLogin()">Log In</button>
 <div class="link" onclick="showForm('Forgot')">Forgot password?</div>
 <div class="line">ya</div>
 <button type="button" class="green" onclick="showForm('Signup')">Create new account</button></div>
-
 <div id="formSignup" class="hide"><h3 style="margin:0">Create account</h3>
 <p class="small">Jaldi aur asaan hai</p>
 <input id="suName" placeholder="Full name">
-<input id="suMobile" placeholder="Mobile number" inputmode="tel">
-<input id="suEmail" placeholder="Email address" inputmode="email">
+<input id="suMobile" placeholder="Mobile number">
+<input id="suEmail" placeholder="Email address">
 <div class="passWrap"><input id="suPass" type="password" placeholder="New password">
 <span class="showBtn" onclick="togglePass('suPass',this)">Show</span></div>
 <button type="button" class="green" onclick="doSignup()">Sign Up</button>
 <div class="link" onclick="showForm('Login')">Pehle se account hai? Log In</div></div>
-
 <div id="formForgot" class="hide"><h3 style="margin:0">Forgot password</h3>
-<p class="small">Email ya Mobile likho, phir naya password lagao</p>
-<input id="foId" placeholder="Email ya Mobile number">
+<p class="small">Name, Email ya Mobile likho, phir naya password lagao</p>
+<input id="foId" placeholder="Name, Email ya Mobile number">
 <div class="passWrap"><input id="foPass" type="password" placeholder="Naya password">
 <span class="showBtn" onclick="togglePass('foPass',this)">Show</span></div>
 <button type="button" onclick="doForgot()">Password badlo</button>
 <div class="link" onclick="showForm('Login')">Wapas Log In</div></div>
 <p id="lMsg" style="color:red;font-weight:bold;text-align:center"></p>
+<p class="small" style="text-align:center">v207</p>
 </div></div>
+
+<script>
+function getU(){try{return JSON.parse(localStorage.getItem('jv_users')||'{}')}catch(e){return{}}}
+function setU(u){localStorage.setItem('jv_users',JSON.stringify(u))}
+function lmsg(t){document.getElementById('lMsg').innerText=t}
+function showForm(f){['Login','Signup','Forgot'].forEach(function(x){
+document.getElementById('form'+x).classList.toggle('hide',x!==f)});lmsg('')}
+function togglePass(id,el){var i=document.getElementById(id);
+if(i.type==='password'){i.type='text';el.innerText='Hide'}
+else{i.type='password';el.innerText='Show'}}
+function findUser(id){id=(id||'').trim().toLowerCase();if(!id)return '';
+var users=getU();for(var n in users){var u=users[n];
+if(n.toLowerCase()===id||(u.email||'').toLowerCase()===id||(u.mobile||'')===id)return n}return ''}
+function enter(name){localStorage.setItem('jv_session',name);
+document.getElementById('loginBox').style.display='none';
+if(window.startApp)window.startApp()}
+function doLogin(){var id=document.getElementById('liId').value;
+var p=document.getElementById('liPass').value;var n=findUser(id);var users=getU();
+if(!id.trim()||!p)return lmsg('Name/Email/Mobile aur Password likho');
+if(!n)return lmsg('Account nahi hai, Create new account dabao');
+if(users[n].pass!==p)return lmsg('Password ghalat hai');lmsg('');enter(n)}
+function doSignup(){var n=document.getElementById('suName').value.trim();
+var m=document.getElementById('suMobile').value.trim();
+var e=document.getElementById('suEmail').value.trim();
+var p=document.getElementById('suPass').value;var users=getU();
+if(!n||!m||!e||!p)return lmsg('Name, Mobile, Email, Password sab likho');
+if(e.indexOf('@')<1)return lmsg('Email sahi likho');
+if(users[n])return lmsg('Ye name pehle se hai, Log In karo');
+if(findUser(e)||findUser(m))return lmsg('Ye Email ya Mobile pehle se hai');
+users[n]={pass:p,mobile:m,email:e,dp:'',cover:''};setU(users);lmsg('');enter(n)}
+function doForgot(){var n=findUser(document.getElementById('foId').value);
+var p=document.getElementById('foPass').value;var users=getU();
+if(!n)return lmsg('Ye account nahi hai');
+if(!p)return lmsg('Naya password likho');
+users[n].pass=p;setU(users);showForm('Login');lmsg('Password badal gaya, ab Log In karo')}
+</script>
 
 <div id="modal" class="hide"><div id="modalCard"><h3 id="modalTitle"></h3>
 <p id="modalText" class="small"></p><button type="button" id="modalYes">Yes</button>
 <button type="button" class="grey" onclick="modal.classList.add('hide')">Cancel</button></div></div>
 <div id="toast" class="hide"></div>
-
 <div id="cropBox" class="hide"><h3 style="text-align:center">Photo sahi set karo</h3>
 <div id="cropWrap"><img id="cropImg"></div><p class="small" style="text-align:center">Zoom</p>
 <input type="range" id="zoom" min="100" max="300" value="100" oninput="zoomImg()">
@@ -134,11 +169,8 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 <div id="dashboardBox" class="hide">
 <div class="pageHead"><span class="back" onclick="go('profileBox')">←</span>📊 Professional Dashboard</div>
 <div class="card"><img class="dp" id="dashDp"><b id="dashName"></b><div class="small">Professional mode on hai</div></div>
-<div class="card"><h3 style="margin-top:0">Tumhari performance</h3>
-<div class="stat"><div><b id="dPosts">0</b>Posts</div><div><b id="dLikes">0</b>Likes</div><div><b id="dComments">0</b>Comments</div></div>
-<div class="stat" style="margin-top:8px"><div><b id="dPhotos">0</b>Photos</div><div><b id="dVideos">0</b>Videos</div><div><b id="dFriends">0</b>Friends</div></div></div>
-<div class="card"><button type="button" class="grey" onclick="go('homeBox');openComposer()">➕ Nayi post banao</button>
-<button type="button" class="grey" onclick="go('profileBox');toggleEdit(true)">✏️ Profile edit karo</button></div></div>
+<div class="card"><div class="stat"><div><b id="dPosts">0</b>Posts</div><div><b id="dLikes">0</b>Likes</div><div><b id="dComments">0</b>Comments</div></div>
+<div class="stat" style="margin-top:8px"><div><b id="dPhotos">0</b>Photos</div><div><b id="dVideos">0</b>Videos</div><div><b id="dFriends">0</b>Friends</div></div></div></div>
 
 <div id="profileBox" class="hide">
 <div class="card" style="padding:0 0 12px">
@@ -167,4 +199,71 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 <button type="button" class="grey" onclick="toggleEdit(true)">✏️ About edit karo</button></div>
 <div id="tabPosts"></div>
 <div id="tabPhotos" class="hide"><div class="card"><h3>Photos</h3><div class="grid" id="photoGrid"></div></div></div>
-<div id="tabVideos" class="hide"><div id
+<div id="tabVideos" class="hide"><div id="profileVideos"></div></div></div>
+
+<div id="menuBox" class="hide"><div class="pageHead">☰ Menu</div><div class="card">
+<img class="dp" id="menuDp"><b id="mName"></b>
+<button type="button" class="grey" onclick="go('profileBox')">👤 Profile</button>
+<button type="button" class="grey" onclick="go('dashboardBox')">📊 Dashboard</button>
+<button type="button" class="grey" onclick="go('friendsBox')">👥 Friends</button>
+<button type="button" class="grey" onclick="go('notifBox')">🔔 Notifications</button>
+<button type="button" class="red" onclick="ask('Log out karna hai?','',doLogout)">Log out</button>
+<button type="button" class="grey" onclick="ask('Account delete karna hai?','Sab posts delete ho jayenge',delAccount)">Account Delete</button>
+</div></div>
+
+<nav>
+<div id="n-homeBox" class="on" onclick="go('homeBox')">🏠<span>Home</span></div>
+<div id="n-videosBox" onclick="go('videosBox')">🎬<span>Reels</span></div>
+<div id="n-friendsBox" onclick="go('friendsBox')">👥<span>Friends</span></div>
+<div id="n-profileBox" onclick="go('profileBox')">👤<span>Profile</span></div>
+<div id="n-menuBox" onclick="go('menuBox')">☰<span>Menu</span></div></nav>
+
+<script>
+var users={},posts=[],storiesData=[],me='',selFile=null,cropKind='',cropSrc='';
+var PAGES=['homeBox','videosBox','friendsBox','profileBox','menuBox','dashboardBox','notifBox'];
+function $(id){return document.getElementById(id)}
+function loadData(){users=getU();
+try{posts=JSON.parse(localStorage.getItem('jv_posts')||'[]')}catch(e){posts=[]}
+try{storiesData=JSON.parse(localStorage.getItem('jv_stories')||'[]')}catch(e){storiesData=[]}
+me=localStorage.getItem('jv_session')||''}
+function save(){setU(users);localStorage.setItem('jv_posts',JSON.stringify(posts));
+localStorage.setItem('jv_stories',JSON.stringify(storiesData))}
+function toast(t){var e=$('toast');e.innerText=t;e.classList.remove('hide');
+setTimeout(function(){e.classList.add('hide')},2200)}
+function ask(title,text,fn){$('modalTitle').innerText=title;$('modalText').innerText=text||'';
+$('modal').classList.remove('hide');
+$('modalYes').onclick=function(){$('modal').classList.add('hide');fn()}}
+function doLogout(){localStorage.removeItem('jv_session');location.reload()}
+function delAccount(){delete users[me];posts=posts.filter(function(x){return x.by!==me});save();doLogout()}
+function go(id){PAGES.forEach(function(x){$(x).classList.add('hide')});
+['homeBox','videosBox','friendsBox','profileBox','menuBox'].forEach(function(x){$('n-'+x).classList.remove('on')});
+$(id).classList.remove('hide');
+var nav=id==='dashboardBox'?'profileBox':id==='notifBox'?'homeBox':id;
+$('n-'+nav).classList.add('on');window.scrollTo(0,0);render()}
+function showTab(t){['posts','photos','videos'].forEach(function(x){
+$('tab'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('hide',x!==t);
+$('t-'+x).classList.toggle('on',x===t)});render()}
+function toggleEdit(open){if(open)$('editBox').classList.remove('hide');else $('editBox').classList.toggle('hide');
+var u=users[me];$('eBio').value=u.bio||'';$('eWork').value=u.work||'';
+$('eCollege').value=u.college||'';$('eCity').value=u.city||'';
+$('eRelation').value=u.relation||'';$('eWeb').value=u.web||'';
+if(open)$('editBox').scrollIntoView({behavior:'smooth'})}
+function saveProfile(){var u=users[me];u.bio=$('eBio').value;u.work=$('eWork').value;
+u.college=$('eCollege').value;u.city=$('eCity').value;u.relation=$('eRelation').value;u.web=$('eWeb').value;
+save();$('editBox').classList.add('hide');startApp();toast('Profile save ho gaya')}
+function startApp(){loadData();if(!me||!users[me])return;
+$('loginBox').style.display='none';var u=users[me];
+$('pName').innerText=me;$('mName').innerText=me;$('dashName').innerText=me;
+$('bioText').innerText=u.bio||'';
+$('myDp').src=u.dp||'';$('menuDp').src=u.dp||'';$('dashDp').src=u.dp||'';
+$('dpImg').src=u.dp||'';$('coverImg').src=u.cover||'';render()}
+window.startApp=startApp;
+function openComposer(){$('postText').classList.remove('hide');$('postText').focus()}
+$('postText').oninput=function(){$('postBtn').classList.toggle('hide',!$('postText').value.trim()&&!selFile)};
+function pick(inp){selFile=inp.files[0];if(!selFile)return;openComposer();$('postBtn').classList.remove('hide');
+var url=URL.createObjectURL(selFile);
+if(selFile.type.indexOf('video')===0){$('previewV').src=url;$('previewV').classList.remove('hide');$('preview').classList.add('hide')}
+else{$('preview').src=url;$('preview').classList.remove('hide');$('previewV').classList.add('hide')}}
+function openCrop(inp,kind){var f=inp.files[0];if(!f)return;cropKind=kind;var r=new FileReader();
+r.onload=function(){cropSrc=r.result;$('cropImg').src=cropSrc;$('zoom').value=100;$('moveY').value=0;
+$('cropWrap').className=kind==='cover'
