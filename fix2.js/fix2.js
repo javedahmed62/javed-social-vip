@@ -245,6 +245,47 @@ var khali='about:blank';
 (function(){
 var SI=window.setInterval;
 SI(function(){
+ var btn=[].find.call(document.querySelectorAll('button'),function(b){
+  var t=b.textContent.trim();
+  return t==='Log in'||t==='Account Banao'||t==='Create account';
+ });
+ if(!btn)return;
+ var card=btn;
+ while(card&&card.querySelectorAll('input').length<2)card=card.parentNode;
+ if(!card)return;
+ var ins=card.querySelectorAll('input');
+ var user=ins[0],pass=ins[1];
+ user.type='text';user.placeholder='Mobile number, email or name';
+ user.style.display='block';
+ pass.placeholder='Password';
+ if(!pass.dataset.fbeye){
+  pass.dataset.fbeye=1;pass.type='password';
+  pass.style.cssText='width:100%;box-sizing:border-box;padding:14px 48px 14px 14px;border:1px solid #ddd;border-radius:8px;font-size:16px;display:block';
+  var wrap=document.createElement('div');
+  wrap.style.cssText='position:relative;margin-top:12px;display:block';
+  user.parentNode.insertBefore(wrap,user.nextSibling);
+  wrap.appendChild(pass);
+  var eye=document.createElement('span');eye.textContent='👁️';
+  eye.style.cssText='position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:20px;cursor:pointer;z-index:5';
+  eye.onclick=function(){
+   if(pass.type==='password'){pass.type='text';eye.textContent='🙈'}
+   else{pass.type='password';eye.textContent='👁️'}
+  };
+  wrap.appendChild(eye);
+ }
+ pass.style.display='block';
+ if(pass.parentNode)pass.parentNode.style.display='block';
+ card.querySelectorAll('*').forEach(function(el){
+  if(el.children.length)return;
+  var t=el.textContent.trim();
+  if(t==='Naya Account')el.textContent='Create account';
+  if(t==='Account Banao')el.textContent='Create account';
+  if(t==='Login karo')el.textContent='Log in';
+ });
+},800);
+})();(function(){
+var SI=window.setInterval;
+SI(function(){
  var user=document.querySelector('input[placeholder*="Mobile number"]');
  var pass=document.querySelector('input[placeholder="Password"],input[type=password]');
  if(!user||!pass)return;
