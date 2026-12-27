@@ -243,6 +243,39 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+if(!document.getElementById('fbfreeze')){
+ var st=document.createElement('style');st.id='fbfreeze';
+ st.textContent='.fbhide{display:none!important}.fbshowforce{display:block!important}';
+ document.head.appendChild(st);
+}
+var SI=window.setInterval;
+SI(function(){
+ var heads=[].filter.call(document.querySelectorAll('*'),function(el){
+  return !el.children.length&&(el.textContent.trim()==='Log in'||el.textContent.trim()==='Create account')&&el.offsetParent&&el.tagName!=='BUTTON';
+ });
+ if(!heads.length)return;
+ var head=heads[0],isCreate=head.textContent.trim()==='Create account';
+ var card=head;
+ while(card&&card.querySelectorAll('input').length<2)card=card.parentNode;
+ if(!card)return;
+ var ins=[].slice.call(card.querySelectorAll('input'));
+ var pass=ins[ins.length-1];
+ ins.forEach(function(i){
+  if(i!==ins[0]&&i!==pass)i.classList.add('fbhide');
+  else i.classList.remove('fbhide');
+ });
+ card.querySelectorAll('a,div,span').forEach(function(el){
+  if(el.children.length)return;
+  var t=el.textContent.trim();
+  if(t==='Password bhool gaye?'||t==='👁️'||t==='👁')el.classList.add('fbhide');
+  if(t==='Forgot password?'&&!isCreate){el.classList.remove('fbhide');el.classList.add('fbshowforce')}
+  if(t==='← Back'){
+   if(isCreate){el.classList.remove('fbhide');el.classList.add('fbshowforce')}
+   else{el.classList.add('fbhide');el.classList.remove('fbshowforce')}
+  }
+ });
+},1000);
+})();(function(){
 var SI=window.setInterval;
 SI(function(){
  var heads=[].filter.call(document.querySelectorAll('*'),function(el){
