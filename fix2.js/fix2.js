@@ -95,3 +95,70 @@ setInterval(function(){
  }
 },500);
 })();
+(function(){
+function overlay(html){
+ var box=document.createElement('div');
+ box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding-top:70px';
+ box.innerHTML='<div style="background:#fff;width:92%;border-radius:14px;padding:16px">'+html
+  +'<div class="fbback2" style="text-align:center;padding:12px;color:#1877f2;font-weight:bold;cursor:pointer">Back</div></div>';
+ document.body.appendChild(box);
+ box.querySelector('.fbback2').onclick=function(){box.remove()};
+ return box;
+}
+setInterval(function(){
+ document.querySelectorAll('div').forEach(function(d){
+  var t=d.textContent.trim();
+  if(d.children.length===3&&t.indexOf('🔍')>-1&&t.indexOf('🔔')>-1&&t.indexOf('⚙')>-1&&d.offsetHeight<60)
+   d.style.display='none';
+ });
+ var head=document.querySelector('[data-fbhome]');
+ if(head&&!head.dataset.fbclick){
+  head.dataset.fbclick=1;
+  var spans=head.querySelectorAll('span');
+  spans[2].style.cursor='pointer';
+  spans[2].onclick=function(){
+   var box=overlay('<div style="font-size:19px;font-weight:bold;margin-bottom:10px">Create</div>'
+    +['🎬 Reel','🎥 Video','🖼️ Photo','⭕ Story','✏️ Post'].map(function(x){
+      return '<div class="fbcreateopt" style="padding:14px 6px;font-size:17px;border-bottom:1px solid #eee;cursor:pointer">'+x+'</div>'}).join(''));
+   box.querySelectorAll('.fbcreateopt').forEach(function(o){
+    o.onclick=function(){
+     box.remove();
+     if(o.textContent.indexOf('Reel')>-1||o.textContent.indexOf('Video')>-1){go('videosBox');loadVideos()}
+     else if(o.textContent.indexOf('Post')>-1){var b=document.getElementById('fbmindbar');if(b)b.click()}
+     else{go('profileBox');loadProfile()}
+    };});
+  };
+  spans[3].style.cursor='pointer';
+  spans[3].onclick=function(){
+   var box=overlay('<input placeholder="Search" style="width:100%;padding:13px;border:1px solid #ddd;border-radius:24px;font-size:16px">');
+   var input=box.querySelector('input');input.focus();
+   input.oninput=function(){
+    var q=input.value.toLowerCase();
+    document.querySelectorAll('div').forEach(function(d){
+     if(d.textContent.indexOf('Javed Ahmed')>-1&&d.querySelector('img')&&d.offsetHeight>150&&d.offsetHeight<900)
+      d.style.display=d.textContent.toLowerCase().indexOf(q)>-1?'':'none';});
+   };
+  };
+  spans[4].style.cursor='pointer';
+  spans[4].onclick=function(){go('chatBox');loadChat()};
+ }
+ var bar=document.getElementById('fbmindbar');
+ if(bar&&!bar.dataset.fbclick){
+  bar.dataset.fbclick=1;
+  bar.onclick=function(){
+   var box=overlay('<div style="font-size:19px;font-weight:bold;margin-bottom:12px">Create post</div>'
+    +'<textarea placeholder="What\'s on your mind, Javed?" style="width:100%;height:110px;font-size:17px;border:0;outline:0;resize:none"></textarea>'
+    +'<button style="width:100%;padding:13px;background:#1877f2;color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:bold">Post</button>');
+   box.querySelector('button').onclick=function(){
+    var txt=box.querySelector('textarea').value.trim();if(!txt)return;
+    var old=[].find.call(document.querySelectorAll('textarea'),function(t){return t!==box.querySelector('textarea')});
+    if(old){old.value=txt;old.dispatchEvent(new Event('input',{bubbles:true}))}
+    var btn=[].find.call(document.querySelectorAll('button'),function(b){return b.textContent.trim()==='Post Karo'||b.textContent.trim()==='Post'});
+    box.remove();
+    if(btn&&btn!==box.querySelector('button'))btn.click();
+    else location.reload();
+   };
+  };
+ }
+},500);
+})();
