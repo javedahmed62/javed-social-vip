@@ -1124,3 +1124,92 @@ setInterval(function(){
  }
 },500);
 })();
+(function(){
+if(window.__mindWork)return;window.__mindWork=1;
+function fmt(ts){
+ var d=new Date(+ts);
+ return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+  +' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+function editor(){
+ if(document.querySelector('.mindeditor'))return;
+ var p=document.createElement('div');p.className='mindeditor';
+ p.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;overflow-y:auto;padding:16px;color:#000';
+ p.innerHTML='<div style="display:flex;align-items:center;font-size:20px;font-weight:bold"><span class="b2" style="font-size:28px;cursor:pointer;margin-right:16px">←</span><span style="flex:1;text-align:center">Create post</span><span style="width:28px"></span></div>'
+  +'<div style="display:flex;align-items:center;gap:10px;margin:16px 0">'
+  +'<span style="width:46px;height:46px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:23px;font-weight:bold">J</span>'
+  +'<span><b>Javed Abbasi</b><br><small style="background:#e4e6eb;border-radius:6px;padding:2px 8px">🌐 Public ▾</small></span></div>'
+  +'<textarea class="cap" placeholder="What\'s on your mind?" style="width:100%;height:120px;border:0;font-size:20px;outline:0;resize:none"></textarea>'
+  +'<div style="display:flex;gap:10px;margin:14px 0"><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px;cursor:pointer">📍 Location</span><span style="border:1px solid #ccd0d5;border-radius:22px;padding:9px 16px;cursor:pointer">👥 Tag/collaborate</span></div>'
+  +'<input placeholder="Location, e.g. Quetta" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px">'
+  +'<input placeholder="Tags" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px">'
+  +['🌐 Who can see this?<br><small>Public</small>','➕ Share to story','🎵 Add audio'].map(function(x){
+    return '<div style="padding:16px 4px;border-bottom:1px solid #eee;font-size:17px;cursor:pointer">'+x+'<span style="float:right">›</span></div>'}).join('')
+  +'<div style="display:flex;align-items:center;padding:16px 4px;border-bottom:1px solid #eee"><span style="flex:1;font-size:17px">✨ Add AI label</span><input type="checkbox" style="width:26px;height:26px"></div>'
+  +'<button class="pub" style="width:100%;padding:16px;background:#1877f2;color:#fff;border:0;border-radius:10px;font-size:18px;font-weight:bold;margin:18px 0 30px">Post</button>';
+ document.body.appendChild(p);
+ p.querySelector('.b2').onclick=function(){p.remove()};
+ setTimeout(function(){p.querySelector('.cap').focus()},200);
+ p.querySelector('.pub').onclick=function(){
+  var cap=p.querySelector('.cap').value.trim();
+  if(!cap){alert('Pehle kuch likho');return}
+  p.remove();
+  var bar=document.querySelector('.mindbar');
+  var card=document.createElement('div');
+  card.style.cssText='background:#fff;margin:10px 0;padding:12px;border-top:8px solid #f0f2f5;border-bottom:8px solid #f0f2f5';
+  card.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">'
+   +'<span style="width:44px;height:44px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold">J</span>'
+   +'<span style="flex:1;line-height:1.25"><b>Javed Abbasi</b><br><small style="color:#65676b">'+fmt(Date.now())+' · 🌐</small></span>'
+   +'<span style="font-size:22px;color:#65676b">•••</span></div>'
+   +'<div style="font-size:17px">'+cap+'</div>'
+   +'<div style="display:flex;justify-content:space-around;padding-top:12px;font-weight:bold;color:#65676b">'
+   +'<span class="lk" style="cursor:pointer">👍 Like</span><span class="cm" style="cursor:pointer">💬 Comment</span><span class="sh" style="cursor:pointer">↗ Share</span></div><div class="cmlist"></div>';
+  card.querySelector('.lk').onclick=function(){
+   this.textContent=this.textContent.indexOf('Liked')>-1?'👍 Like':'👍 Liked';
+   this.style.color=this.textContent.indexOf('Liked')>-1?'#1877f2':'#65676b';};
+  card.querySelector('.cm').onclick=function(){
+   var v=prompt('Comment likho');
+   if(v)card.querySelector('.cmlist').innerHTML+='<div style="margin-top:10px"><b>Javed Abbasi</b> '+v+'</div>';};
+  card.querySelector('.sh').onclick=function(){alert('Share ho gaya ✓')};
+  if(bar&&bar.parentNode)bar.parentNode.insertBefore(card,bar.nextSibling);
+  window.scrollTo({top:0,behavior:'smooth'});
+ };
+}
+function profile(){
+ if(document.querySelector('.mindprofile'))return;
+ var p=document.createElement('div');p.className='mindprofile';
+ p.style.cssText='position:fixed;inset:0;background:#fff;z-index:99998;overflow-y:auto;padding:16px;color:#000';
+ p.innerHTML='<div style="font-size:28px;cursor:pointer" class="b2">←</div>'
+  +'<div style="text-align:center"><span style="width:110px;height:110px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:54px;font-weight:bold">J</span>'
+  +'<h2 style="margin:10px 0 4px">Javed Abbasi</h2><div style="color:#65676b">Quetta</div>'
+  +'<div style="display:flex;gap:10px;justify-content:center;margin:16px 0">'
+  +'<button class="dash" style="background:#1877f2;color:#fff;border:0;border-radius:8px;padding:12px 20px;font-weight:bold">Dashboard</button>'
+  +'<button class="cre" style="background:#e4e6eb;border:0;border-radius:8px;padding:12px 20px;font-weight:bold">+ Create</button></div></div>'
+  +'<div style="display:flex;gap:8px;overflow-x:auto;padding:8px 0">'
+  +['All','Reels','Photos','Friends','Dashboard'].map(function(x){
+    return '<span class="tab" style="background:#e4e6eb;border-radius:20px;padding:9px 18px;font-weight:bold;cursor:pointer;white-space:nowrap">'+x+'</span>'}).join('')
+  +'</div><div class="tb" style="padding:16px 2px;color:#65676b">All posts yahan ayengi</div>';
+ document.body.appendChild(p);
+ p.querySelector('.b2').onclick=function(){p.remove()};
+ p.querySelector('.cre').onclick=function(){p.remove();editor()};
+ p.querySelector('.dash').onclick=function(){
+  p.querySelector('.tb').textContent='Dashboard: views aur watch time yahan ayega';};
+ p.querySelectorAll('.tab').forEach(function(t){
+  t.onclick=function(){
+   p.querySelectorAll('.tab').forEach(function(x){x.style.background='#e4e6eb';x.style.color='#000'});
+   t.style.background='#1877f2';t.style.color='#fff';
+   p.querySelector('.tb').textContent=t.textContent==='Reels'?'Apni reels yahan ayengi'
+    :t.textContent==='Photos'?'Apni photos yahan ayengi'
+    :t.textContent==='Friends'?'Friends list yahan ayegi'
+    :t.textContent==='Dashboard'?'Dashboard: views aur watch time yahan ayega'
+    :'All posts yahan ayengi';
+  }});
+}
+window.addEventListener('pointerdown',function(e){
+ var bar=e.target.closest?e.target.closest('.mindbar'):null;
+ if(!bar)return;
+ if(e.target.closest('.mindbox')){editor()}
+ else if(e.target.closest('.mindphoto')){return}
+ else if((e.target.textContent||'').trim()==='J'){profile()}
+},true);
+})();
