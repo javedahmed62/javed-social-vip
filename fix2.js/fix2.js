@@ -243,6 +243,71 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+var SI=window.setInterval;
+window.fbAudience='Public';
+var st=document.createElement('style');
+st.textContent='#viewer{display:none!important}';
+document.head.appendChild(st);
+function audienceSheet(){
+ var old=document.getElementById('fbaudsheet');if(old)old.remove();
+ var p=document.createElement('div');p.id='fbaudsheet';
+ p.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10005;font-family:Arial';
+ p.innerHTML='<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px"><b style="font-size:20px">Who can see this?</b><div id="fbauditems"></div></div>';
+ document.body.appendChild(p);
+ p.onclick=function(e){if(e.target===p)p.remove()};
+ var items=[['🌍','Public','Sab dekh sakte hain'],['👥','Friends','Sirf dost dekh sakte hain'],['🔒','Only me','Sirf tum dekh sakte ho']];
+ var box=p.querySelector('#fbauditems');
+ items.forEach(function(it){
+  var d=document.createElement('div');
+  d.style.cssText='display:flex;align-items:center;padding:15px 4px;border-bottom:1px solid #eee';
+  d.innerHTML='<span style="width:44px;font-size:24px">'+it[0]+'</span><span style="flex:1"><b style="font-size:17px">'+it[1]+'</b><br><small style="color:#777">'+it[2]+'</small></span>'+(window.fbAudience===it[1]?'🔵':'⚪');
+  d.onclick=function(){
+   window.fbAudience=it[1];
+   ['fbaud','fbaud2'].forEach(function(id){var e=document.getElementById(id);if(e)e.textContent=it[1]});
+   p.remove();
+  };
+  box.appendChild(d);
+ });
+}
+document.addEventListener('click',function(e){
+ var d=e.target.closest?e.target.closest('div'):null;
+ if(d&&d.textContent.indexOf('Audience')>-1&&d.textContent.length<40){
+  e.preventDefault();e.stopPropagation();audienceSheet();return;
+ }
+ if(e.target.id==='fbpub2'||e.target.textContent.trim()==='Publish'){
+  if(window.fbAudience==='Only me'){
+   setTimeout(function(){
+    var home=document.getElementById('homeBox'),prof=document.getElementById('profileBox');
+    if(home&&prof&&home.firstElementChild){
+     var card=home.firstElementChild;
+     var tag=document.createElement('div');tag.textContent='🔒 Only me';tag.style.color='#777';
+     card.appendChild(tag);prof.appendChild(card);
+    }
+   },300);
+  }
+ }
+},true);
+SI(function(){
+ document.querySelectorAll('div').forEach(function(d){
+  if(d.querySelector&&d.querySelector('input[placeholder*="Reply"]'))d.style.display='none';
+ });
+ var home=document.getElementById('homeBox');
+ if(home&&home.offsetParent!==null){
+  home.querySelectorAll('div').forEach(function(d){
+   if(d.textContent.indexOf('Create Post')>-1&&d.querySelector('input')&&d.textContent.length<300)d.style.display='none';
+  });
+  if(!document.getElementById('fbmind')){
+   var bar=document.createElement('div');bar.id='fbmind';
+   bar.style.cssText='background:#fff;margin:10px;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;font-family:Arial';
+   bar.innerHTML='<span style="width:42px;height:42px;border-radius:50%;background:#e4e6eb;display:flex;align-items:center;justify-content:center;font-size:22px">👤</span><span style="flex:1;border:1px solid #ddd;border-radius:24px;padding:11px 16px;color:#555">What\'s on your mind, Javed?</span>';
+   bar.onclick=function(){if(window.fbCreateMenu)fbCreateMenu()};
+   var stories=home.querySelector('div');
+   if(stories&&stories.nextSibling)home.insertBefore(bar,stories.nextSibling);
+   else home.insertBefore(bar,home.firstChild);
+  }
+ }
+},800);
+})();(function(){
 function fixVideoPage(){
  setTimeout(function(){
   var box=document.getElementById('videosBox');if(!box)return;
