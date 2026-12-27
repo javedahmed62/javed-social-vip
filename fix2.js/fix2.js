@@ -243,6 +243,68 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+if(!document.getElementById('fbkilldebug')){
+ var st=document.createElement('style');st.id='fbkilldebug';
+ st.textContent='#fbdebug{display:none!important}';
+ document.head.appendChild(st);
+}
+document.addEventListener('click',function(e){
+ var t=(e.target.textContent||'').trim();
+ if(t==='Publish'||t==='Post'){
+  localStorage.setItem('fbpubtime',String(Date.now()));
+ }
+},true);
+function fmt(ts){
+ return new Date(+ts).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+}
+var SI=window.setInterval;
+SI(function(){
+ var dbg=document.getElementById('fbdebug');if(dbg)dbg.remove();
+ if(!localStorage.getItem('fbpubtime'))localStorage.setItem('fbpubtime',String(Date.now()));
+ var when=fmt(localStorage.getItem('fbpubtime'));
+ document.querySelectorAll('div').forEach(function(d){
+  if(d.children.length>2)return;
+  var t=d.textContent.trim();
+  if(/^\d{1,2} \w{3} \d{4},/.test(t)&&t.indexOf('Public')>-1){
+   if(d.dataset.fbfixed)return;
+   var card=d;while(card&&!card.querySelector('video'))card=card.parentNode;
+   if(card){
+    var same=[].filter.call(card.querySelectorAll('div'),function(x){
+     return /^\d{1,2} \w{3} \d{4},/.test(x.textContent.trim())&&x.textContent.indexOf('Public')>-1&&x.children.length<=2;
+    });
+    same.forEach(function(x,i){
+     if(i===0){x.innerHTML=when+' · 🌐 Public';x.dataset.fbfixed=1}
+     else x.style.setProperty('display','none','important');
+    });
+   }
+  }
+ });
+ var prof=[].find.call(document.querySelectorAll('*'),function(el){
+  return !el.children.length&&el.textContent.trim()==='Profile photo badlo'&&el.offsetParent;
+ });
+ if(prof&&!document.getElementById('fbprofiletabs')){
+  var bar=document.createElement('div');bar.id='fbprofiletabs';
+  bar.style.cssText='display:flex;gap:8px;overflow-x:auto;padding:12px 8px;background:#fff';
+  ['All','Reels','Photos','Friends','Dashboard'].forEach(function(name){
+   var b=document.createElement('button');b.textContent=name;
+   b.style.cssText='padding:9px 16px;border:0;border-radius:20px;background:#e7f3ff;color:#1877f2;font-weight:bold;font-size:15px;white-space:nowrap';
+   b.onclick=function(){
+    bar.querySelectorAll('button').forEach(function(x){x.style.background='#e7f3ff'});
+    b.style.background='#1877f2';b.style.color='#fff';
+    document.querySelectorAll('video').forEach(function(v){
+     var c=v;while(c&&c.textContent.indexOf('Javed Ahmed')<0)c=c.parentNode;
+     if(c&&c!==document.body)c.style.display=(name==='Photos'||name==='Friends'||name==='Dashboard')?'none':'block';
+    });
+    if(name==='Reels'||name==='All')window.scrollBy(0,400);
+   };
+   bar.appendChild(b);
+  });
+  var box=prof;
+  while(box.parentNode&&box.parentNode!==document.body&&box.offsetWidth<document.body.offsetWidth*0.9)box=box.parentNode;
+  box.parentNode.insertBefore(bar,box.nextSibling);
+ }
+},800);
+})();(function(){
 var SI=window.setInterval;
 SI(function(){
  var dbg=document.getElementById('fbdebug');if(dbg)dbg.remove();
