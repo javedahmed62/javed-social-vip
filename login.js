@@ -57,7 +57,7 @@ document.addEventListener('pointerdown',function(e){
 setInterval(function(){
  if(!loggedIn){showLogin();return;}
  if(document.getElementById('jvLogout'))return;
- var all=document.querySelectorAll('div');
+  var all=document.querySelectorAll('*');
  for(var i=0;i<all.length;i++){
   if((all[i].textContent||'').trim()==='Search'&&all[i].offsetParent!==null){
    var row=all[i].parentElement;
