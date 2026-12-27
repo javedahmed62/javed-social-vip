@@ -244,6 +244,90 @@ var khali='about:blank';
  });
 (function(){
 var SI=window.setInterval;
+function cards(){
+ var prof=document.getElementById('profileBox');if(!prof)return[];
+ return [].filter.call(prof.children,function(d){
+  return !d.querySelector('#fbtabs')&&d.textContent.indexOf('Javed')>-1;
+ });
+}
+function section(){
+ var s=document.getElementById('fbprofsec');
+ if(!s){
+  s=document.createElement('div');s.id='fbprofsec';
+  s.style.cssText='background:#fff;margin:10px;border-radius:12px;padding:14px;font-family:Arial;display:none';
+  var tabs=document.getElementById('fbtabs');
+  var card=tabs;while(card&&card.parentNode.id!=='profileBox')card=card.parentNode;
+  if(card&&card.nextSibling)card.parentNode.insertBefore(s,card.nextSibling);
+  else document.getElementById('profileBox').appendChild(s);
+ }
+ return s;
+}
+function showTab(t){
+ var s=section();s.style.display='none';s.innerHTML='';
+ cards().forEach(function(c){c.style.display=''});
+ if(t==='Reels')cards().forEach(function(c){if(!c.querySelector('video'))c.style.display='none'});
+ if(t==='Photos')cards().forEach(function(c){if(!c.querySelector('img'))c.style.display='none'});
+ if(t==='Friends'){
+  cards().forEach(function(c){c.style.display='none'});
+  s.style.display='block';
+  var fb=document.getElementById('friendsBox');
+  s.innerHTML='<b style="font-size:19px">Friends</b>'+(fb?fb.innerHTML:'');
+ }
+ if(t==='Dashboard'){
+  cards().forEach(function(c){c.style.display='none'});
+  var reels=cards().filter(function(c){return c.querySelector('video')}).length;
+  var photos=cards().filter(function(c){return c.querySelector('img')}).length;
+  s.style.display='block';
+  s.innerHTML='<b style="font-size:19px">Dashboard</b><p>Posts: '+cards().length+'</p><p>Reels: '+reels+'</p><p>Photos: '+photos+'</p><p>Friends: 4</p>';
+ }
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('.fbtab'):null;
+ if(b){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  document.querySelectorAll('.fbtab').forEach(function(x){x.style.background='#fff';x.style.color='#555'});
+  b.style.background='#e7f3ff';b.style.color='#1877f2';
+  showTab(b.textContent.trim());
+ }
+},true);
+function menu(card){
+ var old=document.getElementById('fbpostmenu');if(old)old.remove();
+ var p=document.createElement('div');p.id='fbpostmenu';
+ p.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10006;font-family:Arial';
+ p.innerHTML='<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px">'
+ +'<div id="fbdel" style="padding:15px 4px;border-bottom:1px solid #eee;font-size:17px;color:#d93025">🗑️ Delete</div>'
+ +'<div id="fbpriv" style="padding:15px 4px;border-bottom:1px solid #eee;font-size:17px">🔒 Make private (Only me)</div>'
+ +'<div id="fbpub" style="padding:15px 4px;font-size:17px">🌍 Make public</div></div>';
+ document.body.appendChild(p);
+ p.onclick=function(e){if(e.target===p)p.remove()};
+ p.querySelector('#fbdel').onclick=function(){card.remove();p.remove()};
+ p.querySelector('#fbpriv').onclick=function(){
+  if(!card.querySelector('.fbonlyme')){
+   var tag=document.createElement('div');tag.className='fbonlyme';tag.textContent='🔒 Only me';tag.style.color='#777';
+   card.appendChild(tag);
+  }
+  var prof=document.getElementById('profileBox');
+  if(card.parentNode!==prof)prof.appendChild(card);
+  p.remove();
+ };
+ p.querySelector('#fbpub').onclick=function(){
+  var tag=card.querySelector('.fbonlyme');if(tag)tag.remove();p.remove();
+ };
+}
+SI(function(){
+ document.querySelectorAll('#profileBox>div,#homeBox>div').forEach(function(c){
+  if(c.querySelector('#fbtabs'))return;
+  if(c.textContent.indexOf('Javed Ahmed')<0)return;
+  if(c.querySelector('.fbdots'))return;
+  c.style.position='relative';
+  var d=document.createElement('span');d.className='fbdots';d.textContent='⋯';
+  d.style.cssText='position:absolute;top:8px;right:14px;font-size:26px;font-weight:700;cursor:pointer;z-index:5';
+  d.onclick=function(e){e.stopPropagation();menu(c)};
+  c.appendChild(d);
+ });
+},800);
+})();(function(){
+var SI=window.setInterval;
 window.fbAudience='Public';
 var st=document.createElement('style');
 st.textContent='#viewer{display:none!important}';
