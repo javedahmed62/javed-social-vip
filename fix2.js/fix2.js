@@ -1,4 +1,46 @@
 (function(){
+if(window.__topBlock)return;window.__topBlock=1;
+function openNew(){
+ var bar=document.querySelector('.mindbar');
+ if(bar&&bar.children[0]){
+  bar.children[0].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+ }
+}
+setInterval(function(){
+ document.querySelectorAll('div').forEach(function(d){
+  if(d.children.length<3)return;
+  var t=d.textContent||'';
+  if(t.indexOf('All posts yahan ayengi')>-1
+   &&t.indexOf('Javed Abbasi')>-1
+   &&!d.closest('.profileFull2')){
+   d.style.display='none';
+  }
+ });
+},400);
+window.addEventListener('pointerdown',function(e){
+ if(e.target.closest&&(
+  e.target.closest('.profileFull2')||
+  e.target.closest('.dashPage')||
+  e.target.closest('.toolPage')||
+  e.target.closest('.mindbar')))return;
+ if(e.clientX>window.innerWidth*0.82&&e.clientY>70&&e.clientY<215){
+  e.stopPropagation();e.stopImmediatePropagation();
+  e.preventDefault();
+  openNew();
+ }
+},true);
+window.addEventListener('click',function(e){
+ if(e.target.closest&&(
+  e.target.closest('.profileFull2')||
+  e.target.closest('.dashPage')||
+  e.target.closest('.toolPage')||
+  e.target.closest('.mindbar')))return;
+ if(e.clientX>window.innerWidth*0.82&&e.clientY>70&&e.clientY<215){
+  e.stopPropagation();e.stopImmediatePropagation();
+  e.preventDefault();
+ }
+},true);
+})();(function(){
 if(window.__topPic)return;window.__topPic=1;
 setInterval(function(){
  document.querySelectorAll('img').forEach(function(im){
