@@ -1,4 +1,98 @@
 (function(){
+if(window.__dashTools)return;window.__dashTools=1;
+function page(title,body){
+ if(document.querySelector('.toolPage'))return;
+ var p=document.createElement('div');p.className='toolPage';
+ p.style.cssText='position:fixed;inset:0;background:#f0f2f5;z-index:100001;overflow-y:auto;color:#000;padding:16px';
+ p.innerHTML='<div style="display:flex;align-items:center;font-size:21px;font-weight:bold">'
+  +'<span class="b2" style="font-size:28px;cursor:pointer;margin-right:16px">←</span>'
+  +'<span style="flex:1;text-align:center">'+title+'</span><span style="width:28px"></span></div>'
+  +'<div style="margin-top:18px">'+body+'</div>';
+ document.body.appendChild(p);
+ p.querySelector('.b2').addEventListener('pointerdown',function(e){
+  e.stopPropagation();p.remove()});
+}
+function card(inner){
+ return '<div style="background:#fff;border-radius:14px;padding:18px;margin-bottom:12px">'+inner+'</div>';
+}
+function row(icon,name,sub,right){
+ return '<div style="display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #eee">'
+  +'<span style="font-size:30px">'+icon+'</span>'
+  +'<span style="flex:1"><b>'+name+'</b><br><small style="color:#65676b">'+sub+'</small></span>'
+  +'<b>'+right+'</b></div>';
+}
+function openTool(name){
+ if(name==='Insights'){
+  var bars=[30,45,38,60,52,78,95];
+  page('Insights',
+   card('<b>Views</b><div style="font-size:30px;font-weight:bold">1,240</div>'
+    +'<small style="color:#42b883">▲ 24% vs previous 28 days</small>'
+    +'<div style="display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:16px">'
+    +bars.map(function(h){
+      return '<div style="flex:1;background:#1877f2;border-radius:6px 6px 0 0;height:'+h+'%"></div>'}).join('')
+    +'</div><div style="display:flex;gap:8px;color:#65676b;font-size:12px;margin-top:6px">'
+    +['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(function(d){
+      return '<span style="flex:1;text-align:center">'+d+'</span>'}).join('')+'</div>')
+   +card('<b>Audience</b>'
+    +row('👨','Men','Age 18-34','68%')
+    +row('👩','Women','Age 18-34','32%')
+    +row('🇵🇰','Pakistan','Top country','54%')
+    +row('🇺🇸','United States','Second country','21%')));
+ }else if(name==='Content'){
+  var vids=[];
+  document.querySelectorAll('video').forEach(function(v){
+   var s=v.currentSrc||v.src;
+   if(s&&vids.indexOf(s)<0)vids.push(s);});
+  page('Content',
+   card('<b>Your content</b><br><small style="color:#65676b">'
+    +(vids.length?vids.length+' video(s) published':'No videos yet')+'</small>')
+   +(vids.length?vids.map(function(s,i){
+      return card('<b>Reel '+(i+1)+'</b>'
+       +'<video src="'+s+'" controls playsinline loop style="width:100%;background:#000;border-radius:10px;margin:10px 0"></video>'
+       +'<small style="color:#65676b">👀 1,240 views · ❤️ 318 likes · 💬 46 comments</small>')}).join('')
+     :card('🎬<br><b>No content yet</b><br><small style="color:#65676b">Publish a reel and it will appear here</small>')));
+ }else if(name==='Monetisation'){
+  page('Monetisation',
+   card('<small style="color:#65676b">Estimated earnings</small>'
+    +'<div style="font-size:34px;font-weight:bold">$0.00</div>'
+    +'<small style="color:#65676b">Last 28 days</small>')
+   +card('<b>Eligibility</b>'
+    +row('👥','Followers','10,000 needed','152')
+    +row('⏱️','Watch time','600,000 minutes needed','38 hours')
+    +row('🎬','Active videos','5 needed','✓')
+    +row('🛡️','Policy','No violations','✓'))
+   +card('💰 <b>Set up payouts</b><br><small style="color:#65676b">Add your payout account when you become eligible</small>'));
+ }else if(name==='Stars'){
+  page('Stars',
+   card('<div style="text-align:center"><div style="font-size:52px">⭐</div>'
+    +'<div style="font-size:30px;font-weight:bold">0 Stars</div>'
+    +'<small style="color:#65676b">Fans can send you Stars on your reels</small></div>')
+   +card('<b>How it works</b>'
+    +row('⭐','1 Star','Fan sends you a Star','$0.01')
+    +row('🎬','On reels','Stars appear on your videos','✓')
+    +row('💰','Payout','Paid with your earnings','✓')));
+ }else if(name==='Page quality'){
+  page('Page quality',
+   card('<div style="text-align:center"><div style="font-size:56px">✅</div>'
+    +'<b style="font-size:20px">Your page has no issues</b><br>'
+    +'<small style="color:#65676b">You are following Community Standards</small></div>')
+   +card(row('🛡️','Community Standards','No violations','✓')
+    +row('©️','Copyright','No claims','✓')
+    +row('💰','Monetisation policy','Following the rules','✓')));
+ }
+}
+window.addEventListener('pointerdown',function(e){
+ if(!e.target.closest||!e.target.closest('.dashPage'))return;
+ if(e.target.closest('.toolPage'))return;
+ var t=(e.target.textContent||'');
+ var names=['Insights','Content','Monetisation','Stars','Page quality'];
+ for(var i=0;i<names.length;i++){
+  if(t.indexOf(names[i])>-1&&t.length<60){
+   e.stopPropagation();e.stopImmediatePropagation();openTool(names[i]);return;
+  }
+ }
+},true);
+})();(function(){
 if(window.__dashPage)return;window.__dashPage=1;
 setInterval(function(){
  document.querySelectorAll('.profileFull2 *').forEach(function(el){
