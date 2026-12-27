@@ -243,6 +243,50 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+var SI=window.setInterval;
+SI(function(){
+ document.querySelectorAll('video').forEach(function(v){
+  if(!v.offsetParent)return;
+  var src=v.currentSrc||v.src;
+  if(!src)return;
+  var saved=[];try{saved=JSON.parse(localStorage.getItem('fbvideourls')||'[]')}catch(e){}
+  if(src.indexOf('blob:')===0){
+   if(v.dataset.fbsaved)return;v.dataset.fbsaved=1;
+   fetch(src).then(function(r){return r.blob()}).then(function(b){
+    var fr=new FileReader();
+    fr.onload=function(){
+     var a=[];try{a=JSON.parse(localStorage.getItem('fbvideourls')||'[]')}catch(e){}
+     if(a.indexOf(fr.result)<0){a.unshift(fr.result);try{localStorage.setItem('fbvideourls',JSON.stringify(a.slice(0,5)))}catch(e){}}
+    };fr.readAsDataURL(b);
+   }).catch(function(){});
+  }else if(saved.indexOf(src)<0){
+   saved.unshift(src);
+   try{localStorage.setItem('fbvideourls',JSON.stringify(saved.slice(0,10)))}catch(e){}
+  }
+ });
+ var mind=[].find.call(document.querySelectorAll('*'),function(el){return !el.children.length&&el.textContent.indexOf("What's on your mind")>-1&&el.offsetParent});
+ var reelsTab=[].find.call(document.querySelectorAll('*'),function(el){return !el.children.length&&el.textContent.trim()==='Reels'&&el.offsetParent});
+ var visibleVideo=[].find.call(document.querySelectorAll('video'),function(v){return v.offsetParent});
+ if((mind||reelsTab)&&!visibleVideo&&!document.getElementById('fbhomevideos2')){
+  var vids=[];try{vids=JSON.parse(localStorage.getItem('fbvideourls')||'[]')}catch(e){}
+  if(!vids.length)return;
+  var holder=document.createElement('div');holder.id='fbhomevideos2';
+  vids.forEach(function(u){
+   var card=document.createElement('div');
+   card.style.cssText='background:#fff;border-radius:12px;margin:12px 8px;padding:12px;position:relative';
+   card.innerHTML='<div style="font-weight:bold;font-size:17px">Javed Ahmed</div>'
+    +'<div style="color:#65676b;font-size:13px">'+new Date().toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})+' · 🌐 Public</div>'
+    +'<div style="height:10px"></div>'
+    +'<video src="'+u+'" controls playsinline style="width:100%;border-radius:10px;display:block"></video>'
+    +'<div style="display:flex;justify-content:space-around;padding:12px 0 4px;font-size:16px"><span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span></div>';
+   holder.appendChild(card);
+  });
+  var anchor=mind||reelsTab,box=anchor;
+  while(box.parentNode&&box.parentNode!==document.body&&box.offsetWidth<document.body.offsetWidth*0.9)box=box.parentNode;
+  box.parentNode.insertBefore(holder,box.nextSibling);
+ }
+},1000);
+})();(function(){
 function picSrc(){
  var imgs=[].slice.call(document.querySelectorAll('img'));
  var p=imgs.find(function(i){return i.src&&i.naturalWidth>0&&i.width>40&&i.width<220});
