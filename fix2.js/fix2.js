@@ -1,4 +1,44 @@
-window.__fbVideo=1;window.__cleanMarks=1;(function(){
+(function(){
+if(window.__onlyMarks)return;window.__onlyMarks=1;
+var times=0;
+function run(){
+ times++;
+ var pic=localStorage.getItem('jv_pic');
+ if(pic){
+  document.querySelectorAll('img').forEach(function(im){
+   var r=im.getBoundingClientRect();
+   if(r.top<170&&r.width>0&&r.width<70&&r.height<70
+      &&im.complete&&im.naturalWidth===0){
+    im.src=pic;
+    im.style.borderRadius='50%';
+    im.style.objectFit='cover';
+    im.style.width='38px';
+    im.style.height='38px';
+   }
+  });
+ }
+ document.querySelectorAll('span').forEach(function(el){
+  if(el.children.length>0)return;
+  var t=(el.textContent||'').trim();
+  if(t!=='•••'&&t!=='...'&&t!=='···')return;
+  var r=el.getBoundingClientRect();
+  if(r.left>window.innerWidth/2||r.width===0)return;
+  var row=el.parentNode;
+  for(var i=0;i<4&&row&&row!==document.body;i++){
+   var h=row.getBoundingClientRect().height;
+   var w=row.getBoundingClientRect().width;
+   if(h>=40&&h<=95&&w>window.innerWidth*0.8
+      &&(row.textContent||'').indexOf('Javed Abbasi')===-1){
+    row.style.display='none';
+    break;
+   }
+   row=row.parentNode;
+  }
+ });
+ if(times<8)setTimeout(run,1500);
+}
+setTimeout(run,1500);
+})();window.__fbVideo=1;window.__cleanMarks=1;(function(){
 if(window.__fbVideo)return;window.__fbVideo=1;
 
 /* neeche wali fazool profile line saaf */
