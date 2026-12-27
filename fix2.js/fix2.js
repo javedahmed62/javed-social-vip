@@ -1,31 +1,27 @@
 (function(){
-if(window.__topProfile)return;window.__topProfile=1;
-function jPic(){
- var pic=localStorage.getItem('jv_pic');
- if(pic)return pic;
- return 'data:image/svg+xml;utf8,[STRIPPED]+encodeURIComponent(
-  [STRIPPED 67 bytes]
-  +'<circle cx="50" cy="50" r="50" fill="#1877f2"/>'
-  +'<text x="50" y="68" font-size="52" font-family="Arial" font-weight="bold" fill="#fff" text-anchor="middle">J</text></svg>');
-}
+if(window.__topPic)return;window.__topPic=1;
 setInterval(function(){
  document.querySelectorAll('img').forEach(function(im){
   var r=im.getBoundingClientRect();
-  if(r.top>60&&r.top<200&&r.left>window.innerWidth*0.75&&r.width<70){
-   if(im.dataset.topFixed&&im.src===jPic())return;
-   im.dataset.topFixed=1;
-   im.src=jPic();
-   im.style.cssText='width:34px;height:34px;border-radius:50%;object-fit:cover;cursor:pointer';
+  if(r.top>60&&r.top<220&&r.left>window.innerWidth*0.75
+   &&im.naturalWidth===0&&!im.dataset.fixedPic){
+   im.dataset.fixedPic=1;
+   im.style.display='none';
+   var s=document.createElement('span');
+   s.className='topRoundJ';
+   s.textContent='J';
+   s.style.cssText='width:34px;height:34px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;cursor:pointer;vertical-align:middle';
+   im.parentNode.insertBefore(s,im);
   }
  });
-},400);
+},500);
 window.addEventListener('pointerdown',function(e){
- var im=e.target.closest?e.target.closest('img[data-top-fixed]'):null;
- if(!im)return;
- e.stopPropagation();e.stopImmediatePropagation();
- var bar=document.querySelector('.mindbar');
- if(bar&&bar.children[0]){
-  bar.children[0].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+ if(e.target.classList&&e.target.classList.contains('topRoundJ')){
+  e.stopPropagation();e.stopImmediatePropagation();
+  var bar=document.querySelector('.mindbar');
+  if(bar&&bar.children[0]){
+   bar.children[0].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+  }
  }
 },true);
 })();(function(){
