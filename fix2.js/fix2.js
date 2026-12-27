@@ -246,6 +246,55 @@ var khali='about:blank';
 var SI=window.setInterval;
 SI(function(){
  var heads=[].filter.call(document.querySelectorAll('*'),function(el){
+  return !el.children.length&&(el.textContent.trim()==='Log in'||el.textContent.trim()==='Create account')&&el.offsetParent&&el.tagName!=='BUTTON';
+ });
+ if(!heads.length)return;
+ var head=heads[0],isCreate=head.textContent.trim()==='Create account';
+ var card=head;
+ while(card&&card.querySelectorAll('input').length<2)card=card.parentNode;
+ if(!card)return;
+ var ins=[].slice.call(card.querySelectorAll('input'));
+ var pass=ins[ins.length-1];
+ ins.forEach(function(i){
+  if(i!==ins[0]&&i!==pass)i.style.setProperty('display','none','important');
+ });
+ ins[0].style.setProperty('display','block','important');
+ pass.style.setProperty('display','block','important');
+ var forgot=null;
+ card.querySelectorAll('a,div,span').forEach(function(el){
+  if(el.children.length)return;
+  var t=el.textContent.trim();
+  if(t==='Forgot password?')forgot=el;
+  if(t==='Password bhool gaye?')el.style.setProperty('display','none','important');
+  if(t==='← Back')el.style.setProperty('display',isCreate?'block':'none','important');
+ });
+ if(forgot&&!isCreate){
+  forgot.style.setProperty('display','block','important');
+  forgot.style.cssText+=';color:#1877f2;margin:12px 0;cursor:pointer';
+  var wrap=pass.closest('.fbpasswrap2');
+  if(wrap&&forgot.previousElementSibling!==wrap)wrap.parentNode.insertBefore(forgot,wrap.nextSibling);
+ }
+ card.querySelectorAll('button').forEach(function(b){
+  var t=b.textContent.trim();
+  if(t==='Log in'&&!isCreate)b.style.cssText='width:100%;padding:14px;background:#1877f2;color:#fff;border:0;border-radius:8px;font-size:17px;font-weight:bold;display:block;margin-top:12px';
+  if(t==='Create account'&&isCreate)b.style.cssText='width:100%;padding:14px;background:#1877f2;color:#fff;border:0;border-radius:8px;font-size:17px;font-weight:bold;display:block;margin-top:12px';
+ });
+ if(isCreate&&!card.querySelector('.fbback2')){
+  var back=document.createElement('div');back.className='fbback2';back.textContent='← Back';
+  back.style.cssText='font-size:18px;font-weight:bold;color:#1877f2;cursor:pointer;margin-bottom:12px;display:block';
+  back.onclick=function(){
+   var login=[].find.call(card.querySelectorAll('button,a,div,span'),function(el){
+    return !el.children.length&&el.textContent.trim()==='Log in'&&el!==back;
+   });
+   if(login)login.click();
+  };
+  head.parentNode.insertBefore(back,head);
+ }
+},100);
+})();(function(){
+var SI=window.setInterval;
+SI(function(){
+ var heads=[].filter.call(document.querySelectorAll('*'),function(el){
   return !el.children.length&&(el.textContent.trim()==='Login'||el.textContent.trim()==='Log in'||el.textContent.trim()==='Create account')&&el.offsetParent;
  });
  if(!heads.length)return;
