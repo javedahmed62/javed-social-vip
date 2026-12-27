@@ -243,6 +243,58 @@ var khali='about:blank';
   else if(i.complete&&i.naturalWidth===0){i.src=(mera&&p)?p.src:khali}
  });
 (function(){
+var SI=window.setInterval,lastCard=null;
+function sig(c){
+ var img=c.querySelector('img:not([src=""])');
+ var v=c.querySelector('video');
+ return (c.textContent.trim().slice(0,80))+'|'+(img?img.src.slice(-60):'')+'|'+(v?'video':'');
+}
+function deleted(){try{return JSON.parse(localStorage.fbdeleted||'[]')}catch(e){return[]}}
+document.addEventListener('click',function(e){
+ if(e.target.className==='fbdots')lastCard=e.target.parentNode;
+ if(e.target.id==='fbdel'&&lastCard){
+  var list=deleted();list.push(sig(lastCard));
+  localStorage.fbdeleted=JSON.stringify(list);
+ }
+ if(e.target.textContent.trim()==='Publish'){
+  var t=document.getElementById('fbtitle2')||document.getElementById('fbtitle');
+  var d=document.getElementById('fbdesc2')||document.getElementById('fbdesc');
+  if(t)localStorage.fbvideopost=JSON.stringify({title:t.value,desc:d?d.value:''});
+ }
+},true);
+function idb(cb){
+ var r=indexedDB.open('fbdb',1);
+ r.onupgradeneeded=function(){r.result.createObjectStore('files')};
+ r.onsuccess=function(){cb(r.result)};
+}
+SI(function(){
+ document.querySelectorAll('span,button,div').forEach(function(el){
+  var t=el.textContent.trim();
+  if((t==='✕'||t==='×'||t==='X')&&el.children.length===0){
+   var r=el.getBoundingClientRect();
+   if(r.top<160&&r.right>window.innerWidth-90)el.style.display='none';
+  }
+ });
+ var list=deleted();
+ document.querySelectorAll('#homeBox>div,#profileBox>div').forEach(function(c){
+  if(list.indexOf(sig(c))>-1)c.style.display='none';
+ });
+ var home=document.getElementById('homeBox'),mind=document.getElementById('fbmind');
+ if(home&&mind&&localStorage.fbvideopost&&!document.getElementById('fbsavedvideo')){
+  var data=JSON.parse(localStorage.fbvideopost);
+  var card=document.createElement('div');card.id='fbsavedvideo';
+  card.style.cssText='background:#fff;margin:10px;border-radius:12px;padding:12px;font-family:Arial;position:relative';
+  card.innerHTML='<b>Javed Ahmed</b><div style="color:#777;font-size:13px">🌍 Public</div><h3>'+data.title+'</h3><p>'+data.desc+'</p><video controls playsinline style="width:100%;height:420px;object-fit:cover;background:#000;border-radius:10px"></video>';
+  mind.parentNode.insertBefore(card,mind.nextSibling);
+  idb(function(db){
+   var g=db.transaction('files').objectStore('files').get('lastVideo');
+   g.onsuccess=function(){
+    if(g.result)card.querySelector('video').src=URL.createObjectURL(g.result);
+   };
+  });
+ }
+},800);
+})();(function(){
 var SI=window.setInterval;
 var st=document.createElement('style');
 st.textContent='#homeBox video{width:100%!important;height:420px!important;object-fit:cover!important;background:#000}';
