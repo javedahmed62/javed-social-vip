@@ -498,3 +498,60 @@ document.addEventListener('click',function(e){
  }
 },true);
 })();
+(function(){
+if(window.__fixMenu)return;window.__fixMenu=1;
+function fmt(ts){
+ var d=new Date(+ts);
+ return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+  +' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+function videoPage(){
+ var old=document.querySelector('.vidpage');if(old)old.remove();
+ var srcs=[];
+ document.querySelectorAll('video').forEach(function(v){
+  var s=v.currentSrc||v.src;
+  if(s&&srcs.indexOf(s)<0)srcs.push(s);
+ });
+ var p=document.createElement('div');p.className='vidpage';
+ p.style.cssText='position:fixed;inset:0;background:#f0f2f5;z-index:99998;overflow-y:auto;color:#000';
+ var ts=localStorage.getItem('fbpubtime')||Date.now();
+ p.innerHTML='<div style="background:#fff;padding:14px 16px;font-size:20px;font-weight:bold;position:sticky;top:0;z-index:2"><span class="bk" style="cursor:pointer;margin-right:16px">←</span>Video</div>'
+  +(srcs.length?srcs.map(function(s){
+     return '<div style="background:#fff;margin-bottom:10px">'
+      +'<div style="display:flex;align-items:center;gap:10px;padding:12px">'
+      +'<span style="width:44px;height:44px;border-radius:50%;background:#1877f2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold">J</span>'
+      +'<span style="flex:1;line-height:1.25"><b>Javed Abbasi</b><br><small style="color:#65676b">'+fmt(ts)+' · 🌐</small></span>'
+      +'<span style="font-size:22px;color:#65676b">•••</span></div>'
+      +'<video src="'+s+'" controls playsinline loop style="width:100%;background:#000;display:block"></video>'
+      +'<div style="display:flex;justify-content:space-around;padding:13px;font-weight:bold;color:#65676b"><span class="lk" style="cursor:pointer">👍 Like</span><span>💬 Comment</span><span>↗ Share</span></div></div>';
+    }).join('')
+   :'<div style="text-align:center;padding:60px 20px;color:#65676b;font-size:17px">🎬<br><br>Abhi koi video nahi hai.<br>+ dabaa kar Reel banao.</div>');
+ document.body.appendChild(p);
+ p.querySelector('.bk').onclick=function(){p.remove()};
+ p.querySelectorAll('.lk').forEach(function(b){
+  b.onclick=function(){
+   b.textContent=b.textContent.indexOf('Liked')>-1?'👍 Like':'👍 Liked';
+   b.style.color=b.textContent.indexOf('Liked')>-1?'#1877f2':'#65676b';
+  }});
+ var first=p.querySelector('video');
+ if(first){first.muted=true;first.play().catch(function(){})}
+}
+window.addEventListener('click',function(e){
+ var t=(e.target.textContent||'').trim();
+ var createKhula=document.body.textContent.indexOf('Create')>-1
+  &&document.body.textContent.indexOf('Back')>-1
+  &&(t.indexOf('Reel')>-1||t.indexOf('Video')>-1||t.indexOf('Photo')>-1||t.indexOf('Story')>-1||t.indexOf('Post')>-1);
+ if(createKhula){
+  setTimeout(function(){
+   document.querySelectorAll('.fbpage2').forEach(function(p){p.remove()});
+  },50);
+  return;
+ }
+ var x=e.clientX/window.innerWidth,y=e.clientY;
+ var koiPage=document.querySelector('.fbpage2,.vidpage');
+ if(!koiPage&&y>=68&&y<132&&x>=0.20&&x<0.40){
+  e.preventDefault();e.stopPropagation();
+  videoPage();
+ }
+},true);
+})();
