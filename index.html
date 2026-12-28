@@ -736,3 +736,111 @@ ${aboutH()}
 };
 if(me)home();
                           </script>
+<script>
+/* FIX 3 - sirf video, profile pic right, dashboard */
+posts.forEach(p=>{p.countries={};saveP(p)});
+player.pause();
+
+/* 1: Video samne aye to chale, scroll par band */
+postH=function(p){
+let m="";
+if(p.blob&&p.blob.type.startsWith("video"))
+m=`<video class="media vid" src="${p.url}" controls playsinline preload="metadata" style="background:#000;object-fit:contain" onplay="playP('${p.id}',this)" onpause="player.pause()"></video>`;
+else if(p.url)m=`<img class="media" src="${p.url}">`;
+let cm=(p.comments||[]).map(c=>`<p><b>${esc(c.by)}</b> ${esc(c.text)}</p>`).join("");
+return `<div class="card"><div class="row">${dpH("dp")}
+<div class="grow"><b>${esc(me)} ✔</b><br>
+<small>${new Date(p.time).toLocaleString()} ${p.loc?"· 📍 "+esc(p.loc):""} · ${p.aud}${p.ai?" · AI":""}</small></div>
+<button class="icon" onclick="postMenu('${p.id}')">•••</button></div>
+${p.title?`<h3>${esc(p.title)}</h3>`:""}
+${p.cap?`<p>${esc(p.cap)}</p>`:""}
+${p.tags?`<p>${esc(p.tags)}</p>`:""}
+${p.mus?`<p>🎵 ${esc(p.mus)}</p>`:""}${m}
+<p><small>👍 ${p.likes||0} · 💬 ${(p.comments||[]).length} · ↗️ ${p.shares||0} · 👁️ ${p.views||0}</small></p>
+<div class="acts">
+<button onclick="likeP('${p.id}')">${p.liked?"❤️ Liked":"👍 Like"}</button>
+<button onclick="$('cm${p.id}').focus()">💬 Comment</button>
+<button onclick="shareP('${p.id}')">↗️ Share</button></div>${cm}
+<div class="row">${dpH("dp")}<input id="cm${p.id}" placeholder="Comment likho">
+<button class="btn2" onclick="commentP('${p.id}')">Send</button></div></div>`;
+};
+let vio=new IntersectionObserver(es=>{
+es.forEach(e=>{
+let v=e.target;
+if(e.isIntersecting&&e.intersectionRatio>.55){
+document.querySelectorAll(".vid").forEach(x=>{if(x!==v)x.pause()});
+v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+}else{v.pause();player.pause()}
+});
+},{threshold:[0,.55,1]});
+function watchVideos(){
+document.querySelectorAll(".vid").forEach(v=>vio.observe(v));
+}
+["home","reels","profile"].forEach(n=>{
+let old=window[n];
+window[n]=function(a){old(a);setTimeout(watchVideos,100)};
+});
+
+/* 2: Profile pic right side pakki, neeche detail */
+let oldProfile=profile;
+profile=function(tab){
+oldProfile(tab);
+let big=main.querySelector(".big");
+if(big){
+let wrap=big.parentElement;
+wrap.style.marginLeft="auto";wrap.style.marginRight="0";
+wrap.parentElement.style.display="flex";
+wrap.parentElement.style.justifyContent="flex-end";
+}
+};
+watchVideos();
+
+/* 3: Dashboard 4 khane FB ki tarah */
+window._days=28;
+dash=function(days){
+if(days!==undefined)window._days=days;
+let d=window._days;
+let L=0,C=0,S=0,V=0,TV=0,PV=0;
+let from=d==0?0:Date.now()-d*864e5;
+posts.forEach(p=>{
+L+=p.likes||0;C+=(p.comments||[]).length;S+=p.shares||0;TV+=p.views||0;
+if(p.blob&&p.blob.type.startsWith("video"))V++;
+(p.viewDates||[]).forEach(t=>{if(t>=from)PV++});
+});
+if(d==0)PV=TV;
+let eng=PV?Math.min(100,Math.round((L+C+S)/PV*100)):0;
+let label=d==0?"Lifetime":d+" din";
+let box=(t,v,s)=>`<div style="flex:1;background:#f0f2f5;border-radius:12px;padding:12px 4px;text-align:center">
+<small>${t}</small><br><b style="font-size:22px">${v}</b><br><small>${s}</small></div>`;
+main.innerHTML=`<div class="card" style="border:2px solid #b8860b">
+<h2>📊 Professional Dashboard 👑</h2>
+<div class="acts">
+<button onclick="dash(7)">7 din</button>
+<button onclick="dash(28)">28 din</button>
+<button onclick="dash(360)">360 din</button>
+<button onclick="dash(0)">Lifetime</button></div>
+<div class="row" style="align-items:stretch">
+${box("👁️ Views",PV,label)}
+${box("📈 Engagement",eng+"%","Like+Comment+Share")}
+${box("👥 Followers",0,"Real")}
+${box("🎬 Content",posts.length,V+" videos")}
+</div>
+<p>Total Lifetime Views <b>${TV}</b> · 👍 ${L} · 💬 ${C} · ↗️ ${S}</p>
+<h3>📉 Retention Graph</h3>
+${bar("Views aye",PV?100:0)}
+${bar("Like kiya",PV?Math.round(L/PV*100):0)}
+${bar("Comment kiya",PV?Math.round(C/PV*100):0)}
+${bar("Share kiya",PV?Math.round(S/PV*100):0)}
+<h3>🌍 Country</h3>
+<p>Jo asal mein dekhega, sirf usi ki country count hogi. Ghalat country nahi ayegi.</p>
+<h3>🎬 Har Video ki Performance</h3>
+${posts.length?posts.map((p,i)=>{
+let v=d==0?(p.views||0):(p.viewDates||[]).filter(t=>t>=from).length;
+return `<p><b>${esc(p.title||p.cap||"Video "+(i+1))}</b><br>
+<small>👁️ ${label} views ${v} · Total ${p.views||0} · 👍 ${p.likes||0} · 💬 ${(p.comments||[]).length}</small></p>
+${bar("Views hissa",PV?Math.round(v/PV*100):0)}`;
+}).join(""):"<p>Video lagao, performance yahan ayegi</p>"}
+<button class="btn" onclick="profile()">← Profile</button></div>`;
+};
+if(me)home();
+</script>
