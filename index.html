@@ -2182,3 +2182,133 @@ newPost();
 },true);
 textPost=function(){newPost()};
   </script>
+<script>
+/* FIX 13 - Like glitch + profile, dark silver text, name show, login check */
+let st13=document.createElement("style");
+st13.textContent=`
+html.jsdark #main *,html.jsdark #main small,html.jsdark #main span,
+html.jsdark #main div,html.jsdark #main p{color:#f0f2f5!important;opacity:1!important}
+html.jsdark #main a{color:#2d88ff!important}
+html.jsdark #main input,html.jsdark #main textarea{color:#fff!important}
+html.jsdark #main input::placeholder,html.jsdark #main textarea::placeholder{
+color:#e4e6eb!important;opacity:1!important}
+html.jsdark #main button{color:#fff!important}
+`;
+document.head.appendChild(st13);
+
+/* Accounts yaad rakho: number/email/name + password + name */
+function acc13(){try{return JSON.parse(localStorage.getItem("jv_accounts")||"{}")}catch(e){return{}}}
+function accSave13(a){try{localStorage.setItem("jv_accounts",JSON.stringify(a))}catch(e){}}
+function visibleInputs13(){
+return [...document.querySelectorAll("input")].filter(i=>i.offsetParent!==null&&i.type!=="file");
+}
+function showErr13(btn,msg){
+let e=document.getElementById("loginErr13");
+if(!e){e=document.createElement("div");e.id="loginErr13";
+e.style.cssText="color:#e41e3f;font-weight:700;text-align:center;margin:10px 0";
+btn.parentElement.insertBefore(e,btn);}
+e.textContent=msg;
+}
+function enterApp13(name){
+window.me=name;
+try{localStorage.setItem("jv_name",name)}catch(e){}
+document.querySelectorAll("input[type=password]").forEach(i=>{
+let box=i;
+for(let n=0;n<6&&box.parentElement;n++){box=box.parentElement;
+if(getComputedStyle(box).position==="fixed"){box.remove();break}}
+});
+if(typeof home==="function")home();
+fixName13();
+}
+
+/* Create / Login button pakro, baaki system ko mat chhero */
+document.addEventListener("click",function(e){
+let btn=e.target.closest("button");
+if(!btn)return;
+let txt=(btn.textContent||"").trim().toLowerCase();
+let ins=visibleInputs13();
+let pass=ins.find(i=>i.type==="password");
+if(!pass)return;
+let texts=ins.filter(i=>i.type!=="password");
+if(txt.includes("create")||txt.includes("sign up")){
+/* Create screen: name, number/email, password */
+if(texts.length>=2){
+let name=texts[0].value.trim();
+let id=texts[texts.length-1].value.trim().toLowerCase();
+let pw=pass.value;
+if(!name||!id||!pw){showErr13(btn,"Fill all fields");e.preventDefault();e.stopImmediatePropagation();return}
+let a=acc13();a[id]={name:name,pass:pw};accSave13(a);
+try{localStorage.setItem("jv_name",name)}catch(err){}
+alert("Account created. Now log in.");
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+location.reload();
+}
+return;
+}
+if(txt==="login"||txt==="log in"){
+let id=(texts[0]?texts[0].value:"").trim().toLowerCase();
+let pw=pass.value;
+let a=acc13();
+let found=a[id]||Object.values(a).find(x=>x.name.toLowerCase()===id);
+if(found){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+if(found.pass!==pw){showErr13(btn,"Wrong password");return}
+enterApp13(found.name);
+}else if(Object.keys(a).length){
+/* Account hai hi nahi to andar mat jane do */
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+showErr13(btn,"Wrong number or password");
+}
+}
+},true);
+
+/* Profile par number ki jagah name */
+function fixName13(){
+let name="";try{name=localStorage.getItem("jv_name")||""}catch(e){}
+if(!name){
+let a=acc13();let first=Object.values(a)[0];
+if(first)name=first.name;
+}
+if(!name)return;
+if(typeof me!=="undefined"&&/^[0-9+\s-]{7,}$/.test(String(me)))window.me=name;
+let old=String(typeof me!=="undefined"?me:"");
+document.querySelectorAll("#main b,#main h1,#main h2,#main h3,#main div,#main span").forEach(el=>{
+if(el.children.length===0&&/^[0-9+\s-]{7,}$/.test(el.textContent.trim()))
+el.textContent=name;
+});
+}
+new MutationObserver(function(){fixName13()})
+.observe(document.body,{childList:true,subtree:true});
+setInterval(fixName13,1500);
+
+/* Like: purana wala bilkul roko, wahin like lage, screen na badle */
+document.addEventListener("click",function(e){
+let el=e.target.closest("[onclick],button,span,div");
+let node=e.target;
+let holder=null,id=null;
+for(let n=0;n<5&&node;n++,node=node.parentElement){
+let oc=node.getAttribute&&node.getAttribute("onclick");
+if(oc&&/like/i.test(oc)){
+let m=oc.match(/\('([^']+)'\)/);
+if(m){holder=node;id=m[1];break}
+}
+if(node.textContent&&/^\s*👍?\s*Like/.test(node.textContent)&&node.children.length<3){
+holder=node;
+let card=node.closest(".card")||node.parentElement;
+let m=card?card.innerHTML.match(/(?:like|likePost|postDetails|openPost)\('([^']+)'\)/):null;
+if(m)id=m[1];
+break;
+}
+}
+if(!holder||!id)return;
+let p=(typeof findP==="function")?findP(id):null;
+if(!p)return;
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+p.liked=!p.liked;
+p.likes=Math.max(0,(p.likes||0)+(p.liked?1:-1));
+holder.innerHTML="👍 Like"+(p.likes?" · "+p.likes:"");
+holder.style.color=p.liked?"#1877f2":"";
+try{if(typeof savePosts==="function")savePosts()}catch(err){}
+try{if(typeof save==="function")save()}catch(err){}
+},true);
+  </script>
