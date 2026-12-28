@@ -1,8 +1,8 @@
 <!DOCTYPE html><html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Javed Social VIP</title><style>
-*{box-sizing:border-box;font-family:Helvetica,Arial}body{margin:0;background:#f0f2f5;padding-bottom:64px}
-header{background:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:9;box-shadow:0 1px 4px #ddd}
+*{box-sizing:border-box;font-family:Helvetica,Arial}body{margin:0;background:#f0f2f5;padding-bottom:90px}
+header{background:#fff;padding:8px 12px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:50;box-shadow:0 1px 4px #ddd}
 .logo{color:#1877f2;font-size:23px;font-weight:800;white-space:nowrap}
 .search{flex:1;min-width:0;background:#f0f2f5;border:0;border-radius:20px;padding:10px 14px}
 .icon{width:38px;height:38px;flex:none;border-radius:50%;background:#e4e6eb;text-align:center;line-height:38px;cursor:pointer}
@@ -14,11 +14,11 @@ button{background:#1877f2;color:#fff;border:0;padding:12px;border-radius:8px;wid
 .dp{width:42px;height:42px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:9px;background:#ddd}
 .media{width:calc(100% + 24px);max-height:520px;object-fit:cover;margin:8px -12px}
 .row{display:flex}.row button{flex:1;background:#fff;color:#65676b;border-top:1px solid #eee;border-radius:0;font-size:14px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:9}
-nav div{flex:1;text-align:center;padding:6px 0;font-size:21px;color:#65676b;cursor:pointer}
-nav span{display:block;font-size:10px;font-weight:bold}
-nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
-#loginBox{position:fixed;inset:0;background:#f0f2f5;z-index:99;padding:16px;overflow:auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:9999;padding-bottom:14px;box-shadow:0 -2px 10px #0002}
+nav button{flex:1;background:#fff;color:#65676b;border-radius:0;margin:0;padding:8px 0 2px;font-size:22px;line-height:1.1}
+nav button span{display:block;font-size:11px;font-weight:bold}
+nav button.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
+#loginBox{position:fixed;inset:0;background:#f0f2f5;z-index:99999;padding:16px;overflow:auto}
 .biglogo{color:#1877f2;font-size:38px;font-weight:800;text-align:center;margin:34px 0 4px}
 .tag{text-align:center;color:#65676b;margin-bottom:16px}
 .loginCard{background:#fff;border-radius:12px;padding:18px;box-shadow:0 4px 18px #0002;max-width:420px;margin:auto}
@@ -51,13 +51,13 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 .dots{float:right;font-size:22px;font-weight:bold;color:#65676b;cursor:pointer;padding:0 6px}
 .menuPop{border:1px solid #ddd;border-radius:10px;padding:6px;margin:6px 0}
 .menuPop div{padding:11px;font-weight:bold;cursor:pointer}
-#cropBox{position:fixed;inset:0;background:#fff;z-index:100;padding:16px;overflow:auto}
+#cropBox{position:fixed;inset:0;background:#fff;z-index:100000;padding:16px;overflow:auto}
 #cropWrap{width:300px;height:300px;margin:20px auto;overflow:hidden;border-radius:50%;background:#222;position:relative}
 #cropWrap.rect{border-radius:12px;width:100%;height:200px}
 #cropImg{position:absolute;left:50%;top:50%;max-width:none}
-#modal{position:fixed;inset:0;background:#0008;z-index:120;display:flex;align-items:center;justify-content:center;padding:22px}
+#modal{position:fixed;inset:0;background:#0008;z-index:100001;display:flex;align-items:center;justify-content:center;padding:22px}
 #modalCard{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:360px}
-#toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#242526;color:#fff;padding:11px 18px;border-radius:24px;z-index:130;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#242526;color:#fff;padding:11px 18px;border-radius:24px;z-index:100002;white-space:nowrap}
 .cmtRow{display:flex;gap:6px}.cmtRow input{flex:1;border-radius:20px;background:#f0f2f5;border:0}
 .cmtRow button{width:auto;border-radius:20px;padding:10px 16px}
 #preview{width:100%;border-radius:10px;margin-top:8px}
@@ -91,7 +91,7 @@ nav div.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
 <button type="button" onclick="doForgot()">Password badlo</button>
 <div class="link" onclick="showForm('Login')">Wapas Log In</div></div>
 <p id="lMsg" style="color:red;font-weight:bold;text-align:center"></p>
-<p class="small" style="text-align:center">v207</p>
+<p class="small" style="text-align:center">v210</p>
 </div></div>
 
 <script>
@@ -212,11 +212,11 @@ users[n].pass=p;setU(users);showForm('Login');lmsg('Password badal gaya, ab Log 
 </div></div>
 
 <nav>
-<div id="n-homeBox" class="on" onclick="go('homeBox')">🏠<span>Home</span></div>
-<div id="n-videosBox" onclick="go('videosBox')">🎬<span>Reels</span></div>
-<div id="n-friendsBox" onclick="go('friendsBox')">👥<span>Friends</span></div>
-<div id="n-profileBox" onclick="go('profileBox')">👤<span>Profile</span></div>
-<div id="n-menuBox" onclick="go('menuBox')">☰<span>Menu</span></div></nav>
+<button type="button" id="n-homeBox" class="on" onclick="go('homeBox')">🏠<span>Home</span></button>
+<button type="button" id="n-videosBox" onclick="go('videosBox')">🎬<span>Reels</span></button>
+<button type="button" id="n-friendsBox" onclick="go('friendsBox')">👥<span>Friends</span></button>
+<button type="button" id="n-profileBox" onclick="go('profileBox')">👤<span>Profile</span></button>
+<button type="button" id="n-menuBox" onclick="go('menuBox')">☰<span>Menu</span></button></nav>
 
 <script>
 var users={},posts=[],storiesData=[],me='',selFile=null,cropKind='',cropSrc='';
@@ -225,6 +225,8 @@ function $(id){return document.getElementById(id)}
 function loadData(){users=getU();
 try{posts=JSON.parse(localStorage.getItem('jv_posts')||'[]')}catch(e){posts=[]}
 try{storiesData=JSON.parse(localStorage.getItem('jv_stories')||'[]')}catch(e){storiesData=[]}
+posts.forEach(function(p){if(!p.likes)p.likes=[];if(!p.comments)p.comments=[];
+if(!p.text)p.text='';if(!p.id)p.id=Date.now()});
 me=localStorage.getItem('jv_session')||''}
 function save(){setU(users);localStorage.setItem('jv_posts',JSON.stringify(posts));
 localStorage.setItem('jv_stories',JSON.stringify(storiesData))}
@@ -239,7 +241,8 @@ function go(id){PAGES.forEach(function(x){$(x).classList.add('hide')});
 ['homeBox','videosBox','friendsBox','profileBox','menuBox'].forEach(function(x){$('n-'+x).classList.remove('on')});
 $(id).classList.remove('hide');
 var nav=id==='dashboardBox'?'profileBox':id==='notifBox'?'homeBox':id;
-$('n-'+nav).classList.add('on');window.scrollTo(0,0);render()}
+$('n-'+nav).classList.add('on');window.scrollTo(0,0);
+try{render()}catch(e){}}
 function showTab(t){['posts','photos','videos'].forEach(function(x){
 $('tab'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('hide',x!==t);
 $('t-'+x).classList.toggle('on',x===t)});render()}
@@ -256,14 +259,11 @@ $('loginBox').style.display='none';var u=users[me];
 $('pName').innerText=me;$('mName').innerText=me;$('dashName').innerText=me;
 $('bioText').innerText=u.bio||'';
 $('myDp').src=u.dp||'';$('menuDp').src=u.dp||'';$('dashDp').src=u.dp||'';
-$('dpImg').src=u.dp||'';$('coverImg').src=u.cover||'';render()}
+$('dpImg').src=u.dp||'';$('coverImg').src=u.cover||'';
+try{render()}catch(e){}}
 window.startApp=startApp;
 function openComposer(){$('postText').classList.remove('hide');$('postText').focus()}
 $('postText').oninput=function(){$('postBtn').classList.toggle('hide',!$('postText').value.trim()&&!selFile)};
 function pick(inp){selFile=inp.files[0];if(!selFile)return;openComposer();$('postBtn').classList.remove('hide');
 var url=URL.createObjectURL(selFile);
-if(selFile.type.indexOf('video')===0){$('previewV').src=url;$('previewV').classList.remove('hide');$('preview').classList.add('hide')}
-else{$('preview').src=url;$('preview').classList.remove('hide');$('previewV').classList.add('hide')}}
-function openCrop(inp,kind){var f=inp.files[0];if(!f)return;cropKind=kind;var r=new FileReader();
-r.onload=function(){cropSrc=r.result;$('cropImg').src=cropSrc;$('zoom').value=100;$('moveY').value=0;
-$('cropWrap').className=kind==='cover'
+if(selFile.type.indexOf('video')===0){$('previewV').src=url;$('previewV').classList.remove('hide');$('previe
