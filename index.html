@@ -1441,3 +1441,108 @@ ${bar("",Math.round(c[1]/cTotal*100))}`).join(""):
 </div>`;
 };
   </script>
+<script>
+/* FIX 7 - Likhai khatam, Dark mode, Cover menu, Bot se poochna */
+let st=document.createElement("style");
+st.textContent=`
+*{-webkit-tap-highlight-color:transparent!important}
+body.dark #main [style*="background:#fff"],
+html.dark #main [style*="background:#fff"],
+[data-theme="dark"] #main [style*="background:#fff"],
+body.dark #main [style*="background: #fff"],
+html.dark #main [style*="background: #fff"]{
+background:#242526!important;color:#e4e6eb!important}
+body.dark #main [style*="background:#fff"] *,
+html.dark #main [style*="background:#fff"] *,
+[data-theme="dark"] #main [style*="background:#fff"] *{
+color:#e4e6eb!important}
+body.dark #main .card,html.dark #main .card{
+background:#242526!important;color:#e4e6eb!important}
+body.dark #main .card *,html.dark #main .card *{color:#e4e6eb!important}
+body.dark input,html.dark input{background:#3a3b3c!important;color:#fff!important}
+`;
+document.head.appendChild(st);
+
+/* Cover walay button kaam karen, tap wali likhai khatam */
+coverMenu=function(){
+let old=document.getElementById("coverMenu");
+if(old){old.remove();return}
+let m=document.createElement("div");
+m.id="coverMenu";
+m.style.cssText="position:fixed;top:56px;right:14px;background:#fff;color:#111;border-radius:14px;box-shadow:0 4px 24px #0004;padding:8px 0;z-index:9999;min-width:220px";
+m.innerHTML=`
+<div style="padding:12px 18px" onclick="coverMenu();editP()">✏️ Edit profile</div>
+<div style="padding:12px 18px" onclick="coverMenu();pick('cover')">🖼️ Change cover photo</div>
+<div style="padding:12px 18px" onclick="coverMenu();pick('dp')">📷 Change profile picture</div>
+<div style="padding:12px 18px" onclick="coverMenu();dash()">📊 Dashboard</div>`;
+document.body.appendChild(m);
+};
+function fixTop(){
+document.querySelectorAll("small").forEach(s=>{
+if(s.textContent.trim()==="Tap kar ke set karo")s.remove();
+});
+document.querySelectorAll("div").forEach(d=>{
+if(d.children.length===0&&d.textContent.trim()==="☰"&&!d.dataset.done){
+d.dataset.done=1;d.style.cursor="pointer";
+d.onclick=function(){coverMenu()};
+}
+if(d.children.length===0&&d.textContent.includes("✏️")&&d.textContent.includes("•••")&&!d.dataset.done){
+d.dataset.done=1;
+d.innerHTML=`<span onclick="editP()" style="cursor:pointer">✏️</span>
+<span onclick="coverMenu()" style="cursor:pointer"> 🔍</span>
+<span onclick="coverMenu()" style="cursor:pointer"> •••</span>`;
+}
+});
+}
+new MutationObserver(fixTop).observe(document.body,{childList:true,subtree:true});
+fixTop();
+
+/* Bot se kuch bhi poochna, jawab asal number se */
+askBot=function(id){
+let p=findP(id);if(!p)return;
+let q=(document.getElementById("botQ").value||"").toLowerCase();
+let out=document.getElementById("botAns");
+let eng=(p.likes||0)+(p.comments||[]).length+(p.shares||0);
+let v=p.views||0,rate=v?Math.round(eng/v*100):0;
+let countries=Object.entries(p.viewCountries||{}).sort((a,b)=>b[1]-a[1]);
+let ans="";
+if(q.includes("view"))ans="Is video ko abhi tak "+v+" views aye hain.";
+else if(q.includes("engag")||q.includes("like")||q.includes("comment"))
+ans="Engagement "+eng+" hai. Likes "+(p.likes||0)+", comments "+(p.comments||[]).length+", shares "+(p.shares||0)+". Views ke hisab se "+rate+"% banta hai.";
+else if(q.includes("country")||q.includes("mulk")||q.includes("kahan"))
+ans=countries.length?"Sab se zyada "+countries[0][0]+" se dekha gaya hai, "+countries[0][1]+" bar. Saaray mulk neeche Countries walay khanay mein hain.":"Abhi country data nahi aya. Jo asal mein dekhega, usi ka mulk ayega.";
+else if(q.includes("kab")||q.includes("time")||q.includes("agli"))
+ans="Ye video "+new Date(p.time).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+" par lagi thi aur "+v+" views aye. Agli video bhi isi time par lagao, phir dono ka farq main bataon ga konsa time behtar hai.";
+else if(q.includes("earn")||q.includes("pais")||q.includes("dollar"))
+ans="Abhi earnings $0.00 hain. Jab monetization on hoga tab asal paisay yahan ayenge, pehle se jhoota number nahi ayega.";
+else if(q.includes("follow"))
+ans="Is video se abhi 0 follows aye hain.";
+else if(q.includes("gender")||q.includes("mard")||q.includes("aurat"))
+ans="Gender ka data abhi nahi aya. Jo asal mein dekhega, usi ka data Demographics mein ayega.";
+else if(q.includes("kaisa")||q.includes("kaisi")||q.includes("performance")||q.includes("sahi"))
+ans=v?("Performance ye hai: "+v+" views, "+eng+" engagement, matlab "+rate+"%. "+(rate>=5?"Ye acha ja raha hai, isi tarah ki agli video banao.":"Pehle 2 second mein zor wala scene rakho taake log ruken.")):"Abhi views nahi aye, is liye performance nahi bata sakta. Video share karo, phir poochna.";
+else ans="Main sirf is video ki performance bata sakta hoon. Views, engagement, country, earnings ya agli video ke time ke baray mein pooch lo. Abhi is video ke "+v+" views aur "+eng+" engagement hain.";
+out.innerHTML=`<p style="margin:12px 0 0"><b>✦ Creator assistant:</b> ${ans}</p>`;
+};
+assistantBot=function(p){
+let eng=(p.likes||0)+(p.comments||[]).length+(p.shares||0);
+let v=p.views||0,rate=v?Math.round(eng/v*100):0;
+let msg=!v?"Is video ko abhi views nahi aye. Video share karo, phir main asal performance bataon ga."
+:eng===0?"Is video ko "+v+" views aye hain lekin engagement abhi 0 hai. Title mein sawal likho jesy Who Won, taake log comment karen."
+:rate>=5?"Bohat acha ja raha hai. "+v+" views par "+eng+" engagement aya hai, matlab "+rate+"%. Isi tarah ki agli video banao."
+:"Is video ko "+v+" views aur "+eng+" engagement mila hai, matlab "+rate+"%. Pehle 2 second mein zor wala scene rakho taake log ruken.";
+return `<div style="border:1px solid #e5e0ff;background:#faf8ff;border-radius:14px;padding:16px;margin:16px 0">
+<p style="margin:0"><span style="color:#7b61ff;font-size:20px">✦</span>
+<small style="color:#555"> Creator assistant</small></p>
+<p style="margin:10px 0">${msg}</p>
+<div class="row">
+<input id="botQ" class="grow" placeholder="Performance ke baray mein poochho..."
+style="padding:12px;border:1px solid #ddd;border-radius:99px"
+onkeydown="if(event.key==='Enter')askBot('${p.id}')">
+<button class="btn" onclick="askBot('${p.id}')">Ask</button>
+</div>
+<div id="botAns"></div>
+</div>`;
+};
+if(me)profile();
+</script>
