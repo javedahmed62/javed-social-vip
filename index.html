@@ -1792,3 +1792,94 @@ chat.scrollTop=chat.scrollHeight;
 };
 if(me)profile();
 </script>
+<script>
+/* FIX 10 - Dark mode A to Z, Video sirf samne wali play */
+
+/* Dark mode: har likhai nazar aye, off par wapas safed */
+let st10=document.createElement("style");
+st10.textContent=`
+html.jsdark body{background:#000!important}
+html.jsdark #main{background:#000!important;color:#fff!important}
+html.jsdark #main div,html.jsdark #main p,html.jsdark #main span,
+html.jsdark #main b,html.jsdark #main h1,html.jsdark #main h2,
+html.jsdark #main h3,html.jsdark #main li{color:#fff}
+html.jsdark #main small{color:#bbb!important}
+html.jsdark #main a{color:#2d88ff!important}
+html.jsdark #main [style*="background:#fff"],
+html.jsdark #main [style*="background: #fff"],
+html.jsdark #main [style*="background:#faf8ff"],
+html.jsdark #main [style*="background:#f5f8fc"],
+html.jsdark #main [style*="background:#f0f2f5"],
+html.jsdark #main [style*="background:#e4e6eb"],
+html.jsdark #main .card{
+background:#1c1c1e!important;color:#fff!important;border-color:#333!important}
+html.jsdark #main [style*="background:#e7f3ff"]{
+background:#263951!important;color:#2d88ff!important}
+html.jsdark #main input,html.jsdark #main textarea,html.jsdark #main select{
+background:#2c2c2e!important;color:#fff!important;border-color:#444!important}
+html.jsdark #main input::placeholder{color:#999!important}
+html.jsdark #coverMenu{background:#1c1c1e!important;color:#fff!important}
+html.jsdark #coverMenu div{color:#fff!important}
+html.jsdark #botFull{background:#000!important;color:#fff!important}
+html.jsdark #botChat{background:#000!important}
+html.jsdark #botChat div{background:#2c2c2e!important;color:#fff!important}
+html.jsdark #setGol{background:#1c1c1e!important;color:#fff!important}
+html.jsdark video,html.jsdark img{opacity:1!important;filter:none!important}
+`;
+document.head.appendChild(st10);
+
+/* Video: sirf samne wali play, scroll par band, music bhi band */
+let currentVideo=null;
+function stopOthers(except){
+document.querySelectorAll("video").forEach(function(v){
+if(v!==except&&!v.paused)v.pause();
+});
+document.querySelectorAll("audio").forEach(function(a){
+let card=except?except.closest(".card,div"):null;
+if(!card||!card.contains(a)){if(!a.paused)a.pause()}
+});
+}
+let vObserver=new IntersectionObserver(function(entries){
+entries.forEach(function(en){
+let v=en.target;
+if(en.intersectionRatio>=0.6){
+if(currentVideo!==v){
+stopOthers(v);
+currentVideo=v;
+v.playsInline=true;
+let pr=v.play();
+if(pr&&pr.catch)pr.catch(function(){
+v.muted=true;v.play().catch(function(){});
+});
+}
+}else{
+if(!v.paused)v.pause();
+if(currentVideo===v)currentVideo=null;
+let card=v.closest(".card,div");
+if(card)card.querySelectorAll("audio").forEach(function(a){
+if(!a.paused)a.pause();
+});
+}
+});
+},{threshold:[0,0.6,1]});
+function watchAllVideos(){
+document.querySelectorAll("video").forEach(function(v){
+if(v.dataset.vfix)return;
+v.dataset.vfix=1;
+v.playsInline=true;
+v.preload="auto";
+v.loop=true;
+vObserver.observe(v);
+});
+}
+setInterval(watchAllVideos,600);
+watchAllVideos();
+document.addEventListener("visibilitychange",function(){
+if(document.hidden){
+document.querySelectorAll("video,audio").forEach(function(m){
+if(!m.paused)m.pause();
+});
+currentVideo=null;
+}
+});
+</script>
