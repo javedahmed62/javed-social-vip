@@ -14,7 +14,7 @@ header{position:sticky;top:0;background:#fff;display:flex;justify-content:space-
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:5}
 nav button{flex:1;background:none;border:0;padding:8px 0;font-size:12px;color:#555}
 .dp{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#f6e27a;flex:0 0 auto}
-.bigdp{width:132px;height:132px;border-radius:50%;object-fit:cover;border:5px solid #fff;margin:-62px 0 0 12px;background:#f6e27a;position:relative}
+.bigdp{width:132px;height:132px;border-radius:50%;object-fit:cover;border:5px solid #fff;background:#f6e27a}
 .cover{width:100%;height:190px;object-fit:cover;background:linear-gradient(135deg,#f6e27a,#b8860b)}
 .media{width:100%;max-height:540px;object-fit:contain;background:#000;border-radius:12px;margin-top:8px}
 .row{display:flex;gap:10px;align-items:center}.sheet{position:fixed;inset:0;background:#fff;z-index:9;overflow:auto;padding:14px}
@@ -26,6 +26,8 @@ nav button{flex:1;background:none;border:0;padding:8px 0;font-size:12px;color:#5
 .bar{height:12px;background:#e4e6eb;border-radius:8px;margin:4px 0 12px}.bar i{display:block;height:100%;background:#1877f2;border-radius:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f7f8fa;border-radius:14px;padding:16px;text-align:center}
 .stat b{font-size:24px;color:#1877f2;display:block}
+.cam{position:absolute;width:38px;height:38px;border-radius:50%;background:#e4e6eb;border:2px solid #fff;font-size:18px}
+#toast{position:fixed;left:16px;right:16px;bottom:76px;background:#242526;color:#fff;padding:14px;border-radius:12px;z-index:20;text-align:center}
 #login{background:linear-gradient(180deg,#fff8e7,#f6e27a,#e8c766);min-height:100vh;padding:20px 12px;text-align:center}
 </style></head><body>
 <div id="login"><div class="card" style="max-width:430px;margin:26px auto;border:2px solid #d4af37;border-radius:26px;box-shadow:0 12px 35px #78550059">
@@ -46,10 +48,10 @@ nav button{flex:1;background:none;border:0;padding:8px 0;font-size:12px;color:#5
 <button onclick="friends()">👥<br>Friends</button><button onclick="profile()">👤<br>Profile</button>
 <button onclick="menu()">☰<br>Menu</button></nav></div>
 <div id="menu1" class="sheet hide"><button class="hbtn" onclick="hide('menu1')">←</button><h2 style="display:inline"> Create</h2>
-<button class="item" onclick="pick('reel')">🎬 Reel, gallery se seedha</button>
-<button class="item" onclick="pick('photo')">🖼️ Photo, gallery se</button>
-<button class="item" onclick="pick('video')">🎥 Video, gallery se</button>
-<button class="item" onclick="pick('story')">⭕ Story, gallery se</button>
+<button class="item" onclick="pick('reel')">🎬 Reel</button>
+<button class="item" onclick="pick('photo')">🖼️ Photo</button>
+<button class="item" onclick="pick('video')">🎥 Video</button>
+<button class="item" onclick="pick('story')">⭕ Story</button>
 <button class="item" onclick="pick('cam')">📷 Camera Photo</button>
 <button class="item" onclick="pick('camv')">📹 Camera Video</button></div>
 <div id="up" class="sheet hide"><button class="hbtn" onclick="hide('up')">←</button><h2 style="display:inline" id="upT"> Create reel</h2>
@@ -67,35 +69,38 @@ nav button{flex:1;background:none;border:0;padding:8px 0;font-size:12px;color:#5
 <label class="item"><input type="checkbox" style="width:auto"> 🤖 AI label</label>
 <label class="item">🗓️ Schedule<input type="datetime-local"></label>
 <button class="btn" onclick="publish()">Share now</button></div>
+<div id="toast" class="hide"></div>
 <input type="file" id="fp" class="hide">
 <script>
 let me=localStorage.jsName||'Javed Ahmed',dp=localStorage.jsDp||'',cover=localStorage.jsCover||'';
 let posts=JSON.parse(localStorage.jsPosts||'[]'),stories=[],pend=null;
 const $=i=>document.getElementById(i),show=i=>$(i).classList.remove('hide'),hide=i=>$(i).classList.add('hide');
+function toast(t){$('toast').textContent=t;show('toast');setTimeout(()=>hide('toast'),2200)}
 function enter(){me=$('nm').value||'Javed Ahmed';localStorage.jsName=me;hide('login');show('app');home()}
 function dpImg(c){return dp?'<img class="'+c+'" src="'+dp+'">':'<div class="'+c+'" style="display:flex;align-items:center;justify-content:center;font-weight:bold;color:#b8860b">JA</div>'}
 function save(){try{localStorage.jsPosts=JSON.stringify(posts.map(p=>({cap:p.cap,loc:p.loc,mus:p.mus,img:p.img||'',likes:p.likes||0,com:p.com||0})))}catch(e){}}
 function postHtml(p,i){let m=p.url?'<video class="media" src="'+p.url+'" controls playsinline></video>':p.img?'<img class="media" src="'+p.img+'">':'';
-return '<div class="card"><div class="row">'+dpImg('dp')+'<div style="flex:1"><b>'+me+'</b> <span style="color:#1877f2">✔</span><br><small>🌍 Public '+(p.loc?'· 📍'+p.loc:'')+'</small></div><button class="hbtn" onclick="posts.splice('+i+',1);save();home()">⋯</button></div><p style="margin-top:8px">'+(p.cap||'')+'</p>'+m+(p.mus?'<p>🎵 '+p.mus+'</p>':'')+'<small>👍 '+(p.likes||0)+' · 💬 '+(p.com||0)+'</small><div class="actions"><button onclick="posts['+i+'].likes=(posts['+i+'].likes||0)+1;save();home()">👍 Like</button><button onclick="let c=prompt(\'Comment likho\');if(c){posts['+i+'].com=(posts['+i+'].com||0)+1;save();home()}">💬 Comment</button><button onclick="alert(\'Share ho gaya ✔\')">↗ Share</button></div></div>'}
+return '<div class="card"><div class="row">'+dpImg('dp')+'<div style="flex:1"><b>'+me+'</b> <span style="color:#1877f2">✔</span><br><small>🌍 Public '+(p.loc?'· 📍'+p.loc:'')+'</small></div><button class="hbtn" onclick="posts.splice('+i+',1);save();home();toast(\'Delete ho gaya\')">⋯</button></div><p style="margin-top:8px">'+(p.cap||'')+'</p>'+m+(p.mus?'<p>🎵 '+p.mus+'</p>':'')+'<small>👍 '+(p.likes||0)+' · 💬 '+(p.com||0)+'</small><div class="actions"><button onclick="posts['+i+'].likes=(posts['+i+'].likes||0)+1;save();home()">👍 Like</button><button onclick="comBox('+i+')">💬 Comment</button><button onclick="toast(\'Share ho gaya ✔\')">↗ Share</button></div><div id="cb'+i+'"></div></div>'}
+function comBox(i){$('cb'+i).innerHTML='<div class="row"><input id="ci'+i+'" placeholder="Comment likho..." style="flex:1"><button class="btn" style="width:auto;padding:12px 18px" onclick="if(document.getElementById(\'ci'+i+'\').value){posts['+i+'].com=(posts['+i+'].com||0)+1;save();home();toast(\'Comment lag gaya ✔\')}">➤</button></div>'}
 function home(){$('main').innerHTML='<div class="card"><div class="storyRow"><div class="story" onclick="pick(\'story\')">'+(dp?'<img src="'+dp+'">':'')+'<div class="plus">＋</div><b>Create story</b></div>'+stories.map(s=>'<div class="story">'+(s.url?'<video src="'+s.url+'" muted playsinline></video>':'<img src="'+s.img+'">')+'<b>'+me+'</b></div>').join('')+'</div></div><div class="card"><div class="row">'+dpImg('dp')+'<button class="btn2" style="border-radius:24px;text-align:left" onclick="pick(\'photo\')">What\'s on your mind?</button></div><div class="actions"><button onclick="pick(\'photo\')">🖼️ Photo</button><button onclick="pick(\'reel\')">🎬 Reel</button><button onclick="pick(\'video\')">🎥 Video</button></div></div>'+(posts.length?posts.map(postHtml).join(''):'<div class="card">Abhi kuch nahi, ＋ se reel lagao</div>');scrollTo(0,0)}
-function reels(){let r=posts.filter(p=>p.url);$('main').innerHTML=r.length?r.map(p=>postHtml(p,posts.indexOf(p))).join(''):'<div class="card">Reel nahi, ＋ phir Reel gallery se lagao</div>'}
+function reels(){let r=posts.filter(p=>p.url);$('main').innerHTML=r.length?r.map(p=>postHtml(p,posts.indexOf(p))).join(''):'<div class="card">Reel nahi, ＋ phir Reel lagao</div>'}
 function friends(){$('main').innerHTML='<div class="card"><h2>Friends</h2><p style="margin:10px 0">Followers <b>0</b> · Following <b>0</b></p><div class="row">'+dpImg('dp')+'<div><b>'+me+'</b><br><small>Tumhara apna account</small></div></div></div>'}
-function profile(){$('main').innerHTML='<div class="card" style="padding:0;overflow:hidden"><div style="position:relative">'+(cover?'<img class="cover" src="'+cover+'">':'<div class="cover"></div>')+'<button class="hbtn" style="position:absolute;right:12px;bottom:12px" onclick="pick(\'cover\')">📷</button></div><div style="padding:0 14px 14px"><div class="row">'+dpImg('bigdp')+'<button class="hbtn" style="margin-top:24px" onclick="pick(\'dp\')">📷</button></div><h1>'+me+' <span style="color:#1877f2">✔</span></h1><p>👑 VIP Professional</p><p><b>'+posts.length+'</b> posts · <b>0</b> followers · <b>0</b> following</p><button class="btn gold" onclick="dash()">📊 Professional Dashboard 👑</button><button class="btn" onclick="pick(\'dp\')">🖼️ Profile pic gallery se lagao</button><button class="btn2" onclick="pick(\'cover\')">Cover background gallery se lagao</button><h3 style="margin-top:10px">About</h3><p>📍 Lives in Quetta</p><p>👑 Javed Social VIP</p><div class="actions"><button onclick="profile()">Posts</button><button onclick="reels()">Reels</button><button onclick="friends()">Friends</button></div></div></div>'+posts.map(postHtml).join('');scrollTo(0,0)}
+function profile(){$('main').innerHTML='<div class="card" style="padding:0;overflow:hidden"><div style="position:relative">'+(cover?'<img class="cover" src="'+cover+'">':'<div class="cover"></div>')+'<button class="cam" style="right:12px;bottom:12px" onclick="pick(\'cover\')">📷</button></div><div style="padding:0 14px 14px"><div style="position:relative;width:132px;margin-top:-62px">'+dpImg('bigdp')+'<button class="cam" style="right:0;bottom:6px" onclick="pick(\'dp\')">📷</button></div><h1 style="margin-top:8px">'+me+' <span style="color:#1877f2">✔</span></h1><p>👑 VIP Professional</p><p><b>'+posts.length+'</b> posts · <b>0</b> followers · <b>0</b> following</p><button class="btn gold" onclick="dash()">📊 Professional Dashboard 👑</button><h3 style="margin-top:10px">About</h3><p>📍 Lives in Quetta</p><p>👑 Javed Social VIP</p><div class="actions"><button onclick="profile()">Posts</button><button onclick="reels()">Reels</button><button onclick="friends()">Friends</button></div></div></div>'+posts.map(postHtml).join('');scrollTo(0,0)}
 function menu(){$('main').innerHTML='<div class="card"><h2>Menu</h2><button class="item" onclick="profile()">👤 Profile</button><button class="item" onclick="reels()">🎬 Reels</button><button class="item" onclick="pick(\'story\')">⭕ Story lagao</button><button class="item" onclick="location.reload()">🚪 Log out</button></div>'}
 function dash(){let L=posts.reduce((a,p)=>a+(p.likes||0),0),C=posts.reduce((a,p)=>a+(p.com||0),0);
 $('main').innerHTML='<div class="card"><h2>📊 Professional Dashboard 👑</h2><div class="grid" style="margin-top:12px"><div class="stat"><b>'+posts.length+'</b>Content</div><div class="stat"><b>'+L+'</b>Likes</div><div class="stat"><b>'+C+'</b>Comments</div><div class="stat"><b>0</b>Followers</div></div></div><div class="card"><h3>Content analysis</h3>'+(posts.map(p=>'<p style="margin:9px 0"><b>'+(p.cap||'Reel')+'</b><br><small>👍 '+(p.likes||0)+' · 💬 '+(p.com||0)+'</small></p>').join('')||'<p>Content nahi, pehle reel lagao</p>')+'</div><div class="card"><h3>Retention</h3><p>0-3 second</p><div class="bar"><i style="width:80%"></i></div><p>Beech tak</p><div class="bar"><i style="width:55%"></i></div><p>End tak</p><div class="bar"><i style="width:35%"></i></div></div><div class="card"><h3>Views by country</h3><p>Pakistan</p><div class="bar"><i style="width:70%"></i></div><p>USA</p><div class="bar"><i style="width:20%"></i></div><p>UAE</p><div class="bar"><i style="width:10%"></i></div></div><div class="card"><h3>Audience</h3><p>Tumhare pas '+posts.length+' content hai aur '+L+' likes hain. Reel ke pehle 2 second mazboot rakho, title aur video ek jaisa rakho, roz ek hi time par upload karo. Is se retention, views aur followers barhenge.</p><button class="btn" onclick="profile()">← Profile par wapas</button></div>';scrollTo(0,0)}
-function notif(){alert(posts.length?'🔔 '+posts.length+' content par 👍 '+posts.reduce((a,p)=>a+(p.likes||0),0)+' likes':'🔔 Notification nahi')}
+function notif(){$('main').innerHTML='<div class="card"><h2>🔔 Notifications</h2>'+(posts.length?'<p style="margin-top:12px">👍 Tumhare '+posts.length+' content par '+posts.reduce((a,p)=>a+(p.likes||0),0)+' likes hain</p><p style="margin-top:8px">💬 '+posts.reduce((a,p)=>a+(p.com||0),0)+' comments hain</p>':'<p style="margin-top:12px">Notification nahi</p>')+'</div>';scrollTo(0,0)}
 function pick(t){hide('menu1');let f=$('fp');f.value='';
 f.accept=(t=='photo'||t=='dp'||t=='cover'||t=='cam')?'image/*':(t=='reel'||t=='video'||t=='camv')?'video/*':'image/*,video/*';
 if(t=='cam'||t=='camv')f.setAttribute('capture','environment');else f.removeAttribute('capture');
 f.onchange=function(){let file=f.files[0];if(!file)return;
-if(t=='dp'||t=='cover'){let r=new FileReader();r.onload=function(){let img=new Image();img.onload=function(){let c=document.createElement('canvas');c.width=t=='cover'?1000:500;c.height=t=='cover'?560:500;let s=Math.max(c.width/img.width,c.height/img.height);c.getContext('2d').drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);let d=c.toDataURL('image/jpeg',.8);if(t=='dp'){dp=d;localStorage.jsDp=d}else{cover=d;localStorage.jsCover=d}profile()};img.src=r.result};r.readAsDataURL(file);return}
+if(t=='dp'||t=='cover'){let r=new FileReader();r.onload=function(){let img=new Image();img.onload=function(){let c=document.createElement('canvas');c.width=t=='cover'?1000:500;c.height=t=='cover'?560:500;let s=Math.max(c.width/img.width,c.height/img.height);c.getContext('2d').drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);let d=c.toDataURL('image/jpeg',.8);if(t=='dp'){dp=d;localStorage.jsDp=d}else{cover=d;localStorage.jsCover=d}profile();toast('Lag gayi ✔')};img.src=r.result};r.readAsDataURL(file);return}
 pend={t:t,file:file,url:URL.createObjectURL(file)};
-if(t=='story'){stories.unshift(file.type.startsWith('video')?{url:pend.url}:{img:pend.url});home();return}
+if(t=='story'){stories.unshift(file.type.startsWith('video')?{url:pend.url}:{img:pend.url});home();toast('Story lag gayi ✔');return}
 $('upT').textContent=' '+(t=='reel'?'Create reel':'Upload');
 $('prev').innerHTML=file.type.startsWith('video')?'<video class="media" src="'+pend.url+'" controls playsinline></video>':'<img class="media" src="'+pend.url+'">';
 $('detDp').innerHTML=dpImg('dp');$('detName').textContent=me;show('up')};f.click()}
 function publish(){let p={cap:$('cap').value,loc:$('loc').value,mus:$('mus').value,likes:0,com:0};
-if(pend.file.type.startsWith('video')){p.url=pend.url;posts.unshift(p);if($('toStory').checked)stories.unshift({url:pend.url});save();hide('det');reels()}
-else{let r=new FileReader();r.onload=function(){p.img=r.result;posts.unshift(p);save();hide('det');home()};r.readAsDataURL(pend.file)}}
+if(pend.file.type.startsWith('video')){p.url=pend.url;posts.unshift(p);if($('toStory').checked)stories.unshift({url:pend.url});save();hide('det');reels();toast('Reel lag gayi ✔')}
+else{let r=new FileReader();r.onload=function(){p.img=r.result;posts.unshift(p);save();hide('det');home();toast('Photo lag gayi ✔')};r.readAsDataURL(pend.file)}}
 </script></body></html>
