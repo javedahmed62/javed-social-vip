@@ -1,4 +1,18 @@
 <script>
+/* OLD LOGIN HATAO - Create ke baad purana login scene na aye */
+setInterval(function(){
+if(!sessionStorage.getItem("jv_logged"))return;
+document.querySelectorAll("input[type=password]").forEach(function(i){
+if(i.closest("#loginTop2"))return;
+let b=i;
+for(let n=0;n<8&&b.parentElement;n++){
+b=b.parentElement;
+if(getComputedStyle(b).position==="fixed"){b.remove();break}
+}
+});
+},500);
+</script>
+<script>
 /* SMART BUTTON - Name likha ho to account bane, khaali ho to login ho */
 setInterval(function(){
 window.createTop2=window.loginTop2=function(){
