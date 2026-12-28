@@ -1,4 +1,28 @@
 <script>
+/* ONE LOGIN - purana login loop khatam */
+setInterval(function(){
+if(!sessionStorage.getItem("jv_logged"))return;
+let name=localStorage.getItem("jv_name")||"";
+window.me=name;window.user=name;window.currentUser=name;
+window.loggedUser=name;window.myName=name;
+try{
+localStorage.setItem("me",name);
+localStorage.setItem("user",name);
+localStorage.setItem("currentUser",name);
+localStorage.setItem("loggedIn","1");
+}catch(e){}
+document.querySelectorAll("input[type=password]").forEach(function(i){
+if(i.closest("#loginTop2"))return;
+let b=i;
+while(b.parentElement&&b.parentElement!==document.body)b=b.parentElement;
+if(b&&b.id!=="main")b.remove();
+else if(b&&b.id==="main"&&typeof home==="function"&&!window._homeCalled){
+window._homeCalled=1;home();
+}
+});
+},500);
+</script>
+<script>
 /* OLD LOGIN HATAO - Create ke baad purana login scene na aye */
 setInterval(function(){
 if(!sessionStorage.getItem("jv_logged"))return;
