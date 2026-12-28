@@ -1,4 +1,34 @@
 <script>
+/* LOGIN FORCE - screen lazmi aye */
+function createTop2(){
+createTop();
+if(sessionStorage.getItem("jv_logged")){
+let d=document.getElementById("loginTop2");if(d)d.remove();
+}
+}
+function loginTop2(){
+loginTop();
+if(sessionStorage.getItem("jv_logged")){
+let d=document.getElementById("loginTop2");if(d)d.remove();
+}
+}
+setInterval(function(){
+if(window._forceShown||!document.body)return;
+window._forceShown=1;
+let d=document.createElement("div");d.id="loginTop2";
+d.style.cssText="position:fixed;inset:0;background:#fff;z-index:999999;padding:40px 22px;box-sizing:border-box;overflow-y:auto";
+let inp="width:100%;box-sizing:border-box;padding:16px;border:1px solid #ccd0d5;border-radius:12px;font-size:17px;margin-bottom:12px";
+d.innerHTML='<div style="text-align:center;margin-bottom:28px"><div style="font-size:20px;color:#555">Welcome to</div><div style="font-size:30px;font-weight:800;color:#1877f2">Javed Social J.A</div></div>'+
+'<input id="nTop" placeholder="Name" style="'+inp+'">'+
+'<input id="iTop" placeholder="Mobile number or email" style="'+inp+'">'+
+'<input id="pTop" type="password" placeholder="Password" style="'+inp+'">'+
+'<div id="eTop" style="color:#e41e3f;font-weight:700;text-align:center;min-height:22px"></div>'+
+'<button onclick="createTop2()" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#42b72a;color:#fff">Create account</button>'+
+'<button onclick="loginTop2()" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#1877f2;color:#fff;margin-top:14px">Log in</button>';
+document.body.appendChild(d);
+},500);
+</script>
+<script>
 /* LOGIN TOP - Create open ho, account bane, usi number/email + password se login ho */
 function showTop(mode){
 if(sessionStorage.getItem("jv_logged"))return;
