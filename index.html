@@ -116,3 +116,182 @@ loginScreen();
 </script>
 </body>
 </html>
+<script>
+/* VIP INSIDE SYSTEM */
+let dark=false,myPic=localStorage.getItem("jv_pic")||"",myCover=localStorage.getItem("jv_cover")||"";
+function myName(){return localStorage.getItem("jv_name")||""}
+function posts(){try{return JSON.parse(localStorage.getItem("jv_posts")||"[]")}catch(e){return[]}}
+function savePosts(p){try{localStorage.setItem("jv_posts",JSON.stringify(p))}catch(e){}}
+function avatar(s){
+s=s||42;
+if(myPic)return '<img src="'+myPic+'" style="width:'+s+'px;height:'+s+'px;border-radius:50%;object-fit:cover">';
+return '<div style="width:'+s+'px;height:'+s+'px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:'+(s/2)+'px">'+myName().charAt(0).toUpperCase()+'</div>';
+}
+function shell(inner){
+document.body.style.background=dark?"#000":"#fff";
+document.body.style.color=dark?"#fff":"#111";
+let a=document.getElementById("app");
+a.style.maxWidth="560px";a.style.padding="0 0 76px";
+a.innerHTML=
+'<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid '+(dark?"#333":"#ddd")+'">'+
+'<b style="color:#1877f2;font-size:22px">Javed Social J.A</b>'+
+'<span style="font-size:21px"><span onclick="toggleDark()" style="cursor:pointer">🌙</span> '+
+'<span onclick="dashboardScreen()" style="cursor:pointer">📊</span> '+
+'<span onclick="loginScreen()" style="cursor:pointer">🚪</span></span></div>'+
+inner+
+'<div style="position:fixed;left:0;right:0;bottom:0;background:'+(dark?"#111":"#fff")+';border-top:1px solid '+(dark?"#333":"#ddd")+';display:flex;justify-content:space-around;padding:12px 0;font-size:23px;z-index:9">'+
+'<span onclick="homeScreen()" style="cursor:pointer">🏠</span>'+
+'<span onclick="reelsScreen()" style="cursor:pointer">🎬</span>'+
+'<span onclick="uploadMenu()" style="cursor:pointer;background:#1877f2;color:#fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-6px">+</span>'+
+'<span onclick="homeScreen()" style="cursor:pointer">🔔</span>'+
+'<span onclick="profileScreen()" style="cursor:pointer">👤</span></div>';
+}
+function toggleDark(){dark=!dark;homeScreen()}
+function enter(user){localStorage.setItem("jv_name",user.name);homeScreen()}
+function mediaHtml(x){
+if(!x.media)return "";
+if(x.type==="video")return '<video src="'+x.media+'" controls playsinline style="width:100%;max-height:520px;background:#000"></video>';
+return '<img src="'+x.media+'" style="width:100%;display:block">';
+}
+function postHtml(x,i){
+let h='<div style="padding:14px 0;border-bottom:8px solid '+(dark?"#222":"#f0f2f5")+'">'+
+'<div style="display:flex;gap:10px;align-items:center;padding:0 16px">'+avatar(42)+
+'<div style="flex:1"><b>'+x.name+'</b><br><span style="color:#888;font-size:13px">'+x.time+' • '+(x.audience||"Public")+'</span></div>'+
+'<span onclick="postMenu('+i+')" style="font-size:22px;cursor:pointer">•••</span></div>'+
+(x.text?'<div style="margin:12px 16px;font-size:17px">'+x.text+'</div>':'<div style="height:10px"></div>')+
+mediaHtml(x)+
+'<div style="display:flex;justify-content:space-around;padding:12px 0 2px">'+
+'<span onclick="likePost('+i+')" style="cursor:pointer">'+(x.liked?"❤️":"👍")+' Like '+(x.likes||"")+'</span>'+
+'<span onclick="commentPost('+i+')" style="cursor:pointer">💬 Comment '+(x.comments?x.comments.length:"")+'</span>'+
+'<span onclick="sharePost('+i+')" style="cursor:pointer">↗️ Share</span></div>';
+if(x.comments)x.comments.forEach(function(c){
+h+='<div style="margin:8px 16px 0;background:'+(dark?"#222":"#f0f2f5")+';padding:8px 12px;border-radius:14px"><b>'+c.name+'</b> '+c.text+'</div>';
+});
+return h+'</div>';
+}
+function homeScreen(){
+let p=posts(),list="";
+if(!p.length)list='<div style="text-align:center;color:#888;padding:34px">No posts yet</div>';
+p.forEach(function(x,i){list+=postHtml(x,i)});
+shell(
+'<div style="display:flex;gap:10px;align-items:center;padding:14px 16px">'+avatar(42)+
+'<div onclick="newPostScreen()" style="flex:1;border:1px solid '+(dark?"#444":"#ccd0d5")+';border-radius:24px;padding:12px 16px;color:#888;cursor:pointer">What\'s on your mind?</div></div>'+
+'<div style="display:flex;gap:10px;padding:0 16px 14px;overflow-x:auto">'+
+'<label style="min-width:92px;height:150px;border-radius:14px;background:'+(dark?"#222":"#f0f2f5")+';display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font-weight:700;cursor:pointer">Create story<input type="file" accept="image/*,video/*" hidden onchange="addStory(this)"></label>'+
+storiesHtml()+'</div>'+list);
+}
+function stories(){try{return JSON.parse(localStorage.getItem("jv_stories")||"[]")}catch(e){return[]}}
+function storiesHtml(){
+let h="";
+stories().forEach(function(s,i){
+h+='<div onclick="viewStory('+i+')" style="min-width:92px;height:150px;border-radius:14px;overflow:hidden;position:relative;cursor:pointer;background:#000">'+
+(s.type==="video"?'<video src="'+s.media+'" style="width:100%;height:100%;object-fit:cover"></video>':'<img src="'+s.media+'" style="width:100%;height:100%;object-fit:cover">')+
+'<b style="position:absolute;left:8px;bottom:8px;color:#fff;text-shadow:0 1px 3px #000">'+s.name+'</b></div>';
+});
+return h;
+}
+function readFile(input,cb){
+let f=input.files[0];if(!f)return;
+let r=new FileReader();
+r.onload=function(){cb(r.result,f.type.startsWith("video")?"video":"image")};
+r.readAsDataURL(f);
+}
+function addStory(input){
+readFile(input,function(media,type){
+let s=stories();s.unshift({name:myName(),media:media,type:type,views:0});
+try{localStorage.setItem("jv_stories",JSON.stringify(s))}catch(e){}
+homeScreen();
+});
+}
+function viewStory(i){
+let s=stories();s[i].views=(s[i].views||0)+1;
+try{localStorage.setItem("jv_stories",JSON.stringify(s))}catch(e){}
+shell('<div style="padding:16px"><span onclick="homeScreen()" style="font-size:24px;cursor:pointer">✕</span> <b>'+s[i].name+'</b> <span style="color:#888">👁️ '+s[i].views+'</span>'+
+'<div style="margin-top:14px">'+(s[i].type==="video"?'<video src="'+s[i].media+'" controls autoplay playsinline style="width:100%;background:#000"></video>':'<img src="'+s[i].media+'" style="width:100%">')+'</div></div>');
+}
+function uploadMenu(){
+shell('<div style="padding:20px"><b style="font-size:21px">Create</b>'+
+'<label style="display:block;padding:18px 0;border-bottom:1px solid '+(dark?"#333":"#ddd")+';font-size:18px;cursor:pointer">🎬 Reel<input type="file" accept="video/*" hidden onchange="pickMedia(this)"></label>'+
+'<label style="display:block;padding:18px 0;border-bottom:1px solid '+(dark?"#333":"#ddd")+';font-size:18px;cursor:pointer">🖼️ Photo<input type="file" accept="image/*" hidden onchange="pickMedia(this)"></label>'+
+'<label style="display:block;padding:18px 0;border-bottom:1px solid '+(dark?"#333":"#ddd")+';font-size:18px;cursor:pointer">🎥 Video<input type="file" accept="video/*" hidden onchange="pickMedia(this)"></label>'+
+'<label style="display:block;padding:18px 0;font-size:18px;cursor:pointer">⭕ Story<input type="file" accept="image/*,video/*" hidden onchange="addStory(this)"></label></div>');
+}
+let picked=null;
+function pickMedia(input){
+readFile(input,function(media,type){picked={media:media,type:type};shareScreen()});
+}
+function shareScreen(){
+shell('<div style="padding:16px">'+
+'<div style="display:flex;justify-content:space-between;align-items:center"><span onclick="homeScreen()" style="font-size:24px;cursor:pointer">✕</span><b style="font-size:19px">Share</b><span></span></div>'+
+'<div style="margin:14px 0">'+(picked.type==="video"?'<video src="'+picked.media+'" controls playsinline style="width:100%;max-height:380px;background:#000"></video>':'<img src="'+picked.media+'" style="width:100%">')+'</div>'+
+'<input id="title" placeholder="Add a title and hashtags" style="width:100%;box-sizing:border-box;padding:14px;border:1px solid '+(dark?"#444":"#ccd0d5")+';border-radius:12px;background:transparent;color:inherit;font-size:16px">'+
+'<div style="line-height:2.4;font-size:17px;margin-top:10px">📍 Add location<br>👥 Tag people<br>🌍 Who can see this<br>🕐 Scheduling options<br>🤖 Add AI label</div>'+
+'<button onclick="publishMedia()" style="width:100%;padding:15px;border:0;border-radius:12px;background:#1877f2;color:#fff;font-size:18px;font-weight:800;cursor:pointer">Share now</button></div>');
+}
+function publishMedia(){
+let p=posts();
+p.unshift({name:myName(),text:document.getElementById("title").value.trim(),media:picked.media,type:picked.type,time:new Date().toLocaleString(),audience:"Public",likes:0,liked:false,comments:[],views:0});
+savePosts(p);picked=null;homeScreen();
+}
+function newPostScreen(){
+shell('<div style="padding:16px">'+
+'<div style="display:flex;justify-content:space-between;align-items:center"><span onclick="homeScreen()" style="font-size:24px;cursor:pointer">✕</span><b style="font-size:19px">New post</b>'+
+'<span onclick="publishPost()" style="color:#1877f2;font-weight:800;cursor:pointer">Next</span></div>'+
+'<div style="display:flex;gap:10px;align-items:center;margin:16px 0">'+avatar(42)+'<b>'+myName()+'</b></div>'+
+'<textarea id="postText" placeholder="What\'s on your mind?" style="width:100%;box-sizing:border-box;min-height:140px;border:0;outline:0;font-size:19px;background:transparent;color:inherit"></textarea>'+
+'<div style="border-top:1px solid '+(dark?"#333":"#ddd")+';padding-top:8px;font-size:17px;line-height:2.3">'+
+'<label style="cursor:pointer">🖼️ Gallery<input type="file" accept="image/*,video/*" hidden onchange="pickMedia(this)"></label><br>'+
+'🎵 Music<br>📍 Location<br>😊 Feeling<br>🎁 GIF<br>🔴 Live<br>🎨 Background</div></div>');
+}
+function publishPost(){
+let t=document.getElementById("postText").value.trim();if(!t)return;
+let p=posts();
+p.unshift({name:myName(),text:t,time:new Date().toLocaleString(),audience:"Public",likes:0,liked:false,comments:[],views:0});
+savePosts(p);homeScreen();
+}
+function likePost(i){let p=posts();p[i].liked=!p[i].liked;p[i].likes=Math.max(0,(p[i].likes||0)+(p[i].liked?1:-1));savePosts(p);homeScreen()}
+function commentPost(i){let t=prompt("Write a comment");if(!t)return;let p=posts();if(!p[i].comments)p[i].comments=[];p[i].comments.push({name:myName(),text:t});savePosts(p);homeScreen()}
+function sharePost(i){let p=posts();let x=Object.assign({},p[i]);x.name=myName();x.time=new Date().toLocaleString();x.likes=0;x.liked=false;x.comments=[];p.unshift(x);savePosts(p);homeScreen()}
+function postMenu(i){
+let c=prompt("Write: delete, public, or private");
+let p=posts();
+if(c==="delete"){if(confirm("Delete this post?"))p.splice(i,1)}
+else if(c==="public"&&p[i])p[i].audience="Public";
+else if(c==="private"&&p[i])p[i].audience="Private";
+savePosts(p);homeScreen();
+}
+function reelsScreen(){
+let p=posts(),list="";
+p.forEach(function(x,i){if(x.type==="video")list+=postHtml(x,i)});
+if(!list)list='<div style="text-align:center;color:#888;padding:34px">No reels yet</div>';
+shell('<div style="padding:16px 16px 0"><b style="font-size:21px">Reels</b></div>'+list);
+}
+function setPic(input){readFile(input,function(m){myPic=m;try{localStorage.setItem("jv_pic",m)}catch(e){}profileScreen()})}
+function setCover(input){readFile(input,function(m){myCover=m;try{localStorage.setItem("jv_cover",m)}catch(e){}profileScreen()})}
+function profileScreen(){
+let p=posts(),mine=p.filter(function(x){return x.name===myName()}),list="";
+p.forEach(function(x,i){if(x.name===myName())list+=postHtml(x,i)});
+if(!list)list='<div style="text-align:center;color:#888;padding:30px">No posts yet</div>';
+shell(
+'<div style="position:relative;height:200px;background:'+(myCover?'url('+myCover+') center/cover':'linear-gradient(135deg,#1877f2,#42b72a)')+'">'+
+'<label style="position:absolute;right:14px;bottom:14px;background:#fff;color:#111;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer">📷<input type="file" accept="image/*" hidden onchange="setCover(this)"></label></div>'+
+'<div style="text-align:center;margin-top:-55px;position:relative">'+avatar(110)+
+'<label style="position:absolute;margin-left:-34px;margin-top:76px;background:#e4e6eb;color:#111;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer">📷<input type="file" accept="image/*" hidden onchange="setPic(this)"></label>'+
+'<div style="font-size:26px;font-weight:800;margin-top:8px">'+myName()+'</div>'+
+'<div style="color:#888;margin:6px 0 16px">'+mine.length+' posts</div></div>'+
+'<div style="display:flex;justify-content:space-around;border-top:1px solid '+(dark?"#333":"#ddd")+';border-bottom:1px solid '+(dark?"#333":"#ddd")+';padding:12px 0;font-weight:700">'+
+'<span>Posts</span><span>About</span><span>Friends</span><span>Photos</span><span onclick="reelsScreen()" style="cursor:pointer">Reels</span><span onclick="dashboardScreen()" style="cursor:pointer">Dashboard</span></div>'+list);
+}
+function dashboardScreen(){
+let p=posts().filter(function(x){return x.name===myName()});
+let likes=0,comments=0;
+p.forEach(function(x){likes+=x.likes||0;comments+=x.comments?x.comments.length:0});
+shell('<div style="padding:18px"><b style="font-size:22px">Creator Dashboard</b>'+
+'<div style="display:flex;justify-content:space-around;margin:18px 0;font-weight:700"><span>Analytics</span><span>Content</span><span>Community</span><span>Monetize</span></div>'+
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+'<div style="background:'+(dark?"#222":"#f0f2f5")+';padding:18px;border-radius:16px"><b style="font-size:26px">'+p.length+'</b><br>Posts</div>'+
+'<div style="background:'+(dark?"#222":"#f0f2f5")+';padding:18px;border-radius:16px"><b style="font-size:26px">'+likes+'</b><br>Likes</div>'+
+'<div style="background:'+(dark?"#222":"#f0f2f5")+';padding:18px;border-radius:16px"><b style="font-size:26px">'+comments+'</b><br>Comments</div>'+
+'<div style="background:'+(dark?"#222":"#f0f2f5")+';padding:18px;border-radius:16px"><b style="font-size:26px">'+stories().length+'</b><br>Stories</div></div></div>');
+}
+  </script>
