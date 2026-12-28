@@ -501,4 +501,124 @@ closeS("det");player.pause();
 pend&&pend.file.type.startsWith("video")?reels():home();
 }
 if(me)enter();
-</script></body></html>
+</script></body></html><script>
+/* SIRF FIX - baaki code same */
+let st2=document.createElement("style");
+st2.textContent=".mini{position:fixed;right:14px;top:120px;background:#fff;color:#111;border-radius:14px;box-shadow:0 4px 24px #0005;z-index:50;padding:8px;min-width:190px}.mini button{display:block;width:100%;text-align:left;padding:13px;border:0;background:none;font-size:16px}.srow{display:flex;gap:10px;overflow-x:auto}";
+document.head.appendChild(st2);
+
+/* 1: Dot menu chhota side mein */
+function postMenu(id){
+let old=document.getElementById("mini");if(old)old.remove();
+let p=findP(id),d=document.createElement("div");
+d.id="mini";d.className="mini";
+d.innerHTML=`<button onclick="togglePriv('${id}');mini.remove()">${p.aud=="Private"?"🌍 Public karo":"🔒 Private karo"}</button>
+<button onclick="delP('${id}');mini.remove()">🗑️ Delete</button>
+<button onclick="mini.remove()">✕ Band karo</button>`;
+document.body.appendChild(d);
+}
+
+/* 2: Video chalegi */
+document.addEventListener("click",e=>{
+if(e.target.tagName=="VIDEO"){
+e.target.setAttribute("playsinline","");
+if(e.target.paused)e.target.play().catch(()=>{});
+}
+},true);
+let oldPublish=publish;
+publish=function(){
+oldPublish();
+setTimeout(()=>{
+document.querySelectorAll("video").forEach(v=>{
+v.setAttribute("playsinline","");v.preload="auto";v.load();
+});
+},300);
+};
+
+/* 3: Dashboard asal wala */
+function realCountry(){
+let tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
+if(tz.includes("Karachi"))return "Pakistan";
+return tz.split("/")[1]||country();
+}
+country=realCountry;
+dash=function(){
+let L=0,C=0,S=0,V=0,TV=0,V28=0,d28=Date.now()-28*864e5,ct={};
+posts.forEach(p=>{
+L+=p.likes||0;C+=(p.comments||[]).length;S+=p.shares||0;TV+=p.views||0;
+if(p.blob&&p.blob.type.startsWith("video"))V++;
+(p.viewDates||[]).forEach(t=>{if(t>=d28)V28++});
+for(let c in(p.countries||{}))ct[c]=(ct[c]||0)+p.countries[c];
+});
+let eng=TV?Math.min(100,Math.round((L+C+S)/TV*100)):0;
+let h=`<div class="card"><h2>📊 Professional Dashboard 👑</h2>
+<p>👁️ Total views <b>${TV}</b></p>
+<p>📅 28 din views <b>${V28}</b></p>
+<p>Content ${posts.length} · Videos ${V} · Likes ${L} · Comments ${C} · Shares ${S}</p>
+${bar("Engagement",eng)}
+<h3>Country, jahan se dekha gaya</h3>`;
+let k=Object.keys(ct);
+h+=k.length?k.map(c=>`<p>🌍 ${esc(c)} · ${ct[c]} views · ${TV?Math.round(ct[c]/TV*100):0}%</p>${bar(c,TV?Math.round(ct[c]/TV*100):0)}`).join("")
+:"<p>Abhi kisi ne video nahi dekhi, is liye country khali hai. Jo dekhega, usi ki country auto ayegi.</p>";
+h+="<h3>Video Performance</h3>"+(posts.length?posts.map((p,i)=>{
+let v=(p.viewDates||[]).filter(t=>t>=d28).length;
+return `<p>🎬 ${esc(p.title||p.cap||"Video "+(i+1))}<br>
+<small>Views ${p.views||0} · 28 din ${v} · Likes ${p.likes||0} · Comments ${(p.comments||[]).length}</small></p>
+${bar("Views",TV?Math.round((p.views||0)/TV*100):0)}`;
+}).join(""):"<p>Video lagao, performance yahan ayegi</p>");
+h+='<button class="btn" onclick="profile()">← Profile</button></div>';
+main.innerHTML=h;
+};
+
+/* 4: Stories jitni marzi, ek khane mein, 👁️ dekha */
+let oldHome=home;
+home=function(){
+oldHome();
+let first=main.querySelector(".card");
+if(first){
+let boxes=stories.map((s,i)=>`<div class="story" onclick="openStoryAt(${i})">
+${s.blob.type.startsWith("video")?`<video src="${s.url}"></video>`:`<img src="${s.url}">`}
+<span>${esc(me)}<br>👁️ ${(s.viewers||[]).length}</span></div>`).join("");
+first.innerHTML=`<div class="srow">
+<div class="story" onclick="pick('story')">${dp?`<img src="${dp}">`:""}<span>＋ Story</span></div>
+${boxes}</div>`;
+}
+};
+function openStoryAt(i){si=i;openS("storyV");showStory()}
+let oldShow=showStory;
+showStory=function(){
+oldShow();
+let s=stories[si];if(!s)return;
+s.viewers=s.viewers||[];
+if(!s.viewers.includes(me)){s.viewers.push(me);saveS(s)}
+let old=document.getElementById("sSeen");if(old)old.remove();
+let d=document.createElement("div");d.id="sSeen";
+d.style.cssText="padding:12px;font-size:17px";
+d.innerHTML=`👁️ ${s.viewers.length} ne dekha<br><small>${s.viewers.map(esc).join(", ")}</small>`;
+storyV.appendChild(d);
+};
+
+/* 5: Create account alag, phir bahar aa kar Login */
+let cBtn=[...document.querySelectorAll("#login button")].find(b=>b.textContent.includes("Create"));
+if(cBtn)cBtn.onclick=function(){
+login.innerHTML=`<div style="font-size:54px;font-weight:900;color:#b8860b">JA 👑</div>
+<h1>Create Account</h1>
+<input id="cName" placeholder="Name">
+<input id="cId" placeholder="Number / Email">
+<div class="pw"><input id="cPass" type="password" placeholder="Password">
+<button onclick="let p=cPass;p.type=p.type=='password'?'text':'password'">👁️</button></div>
+<button class="btn" onclick="makeAccount()">Create Account</button>
+<button class="btn2" style="width:100%" onclick="location.reload()">← Wapas Login</button>
+<p id="cMsg"></p>`;
+};
+function makeAccount(){
+let id=cId.value.trim()||cName.value.trim(),p=cPass.value;
+if(!id||!p)return cMsg.textContent="Name/number aur password likho";
+let u=users();
+if(u[id])return cMsg.textContent="Ye account pehle hai, wapas ja kar Login karo";
+u[id]=p;localStorage.jsUsers=JSON.stringify(u);
+alert("Account ban gaya, ab Login karo");
+location.reload();
+}
+if(me)home();
+</script>
