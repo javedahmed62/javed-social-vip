@@ -1,210 +1,38 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Javed Social VIP</title><style>
-*{box-sizing:border-box;margin:0;font-family:Arial}body{background:#f0f2f5;padding-bottom:64px;color:#111}
-.hide{display:none!important}.card{background:#fff;margin:10px;padding:14px;border-radius:16px;box-shadow:0 1px 5px #0002}
-.btn{background:#1877f2;color:#fff;width:100%;padding:14px;border:0;border-radius:11px;font-weight:bold;margin:6px 0;font-size:16px}
-.gold{background:linear-gradient(135deg,#f6e27a,#b8860b);color:#3a2a00}
-.btn2{background:#e4e6eb;width:100%;padding:12px;border:0;border-radius:11px;font-weight:bold;margin:6px 0;color:#111}
-input,textarea{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:11px;background:#fff;color:#111}
-header{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:7px 10px;box-shadow:0 1px 5px #0002;z-index:5}
-.badge{background:#fff8e7;border:2px solid #d4af37;border-radius:12px;padding:0 10px 3px;text-align:center;line-height:1}
-.ja{font-family:Georgia;font-size:26px;font-weight:bold;color:#b8860b}
-.hbtn{width:42px;height:42px;border-radius:50%;background:#e4e6eb;border:0;font-size:19px;margin-left:5px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:5}
-nav button{flex:1;background:none;border:0;padding:8px 0;font-size:12px;color:#555}
-.dp{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#f6e27a;flex:0 0 auto}
-.bigdp{width:132px;height:132px;border-radius:50%;object-fit:cover;border:5px solid #d4af37;background:#f6e27a}
-.cover{width:100%;height:200px;object-fit:cover;background:linear-gradient(135deg,#f6e27a,#b8860b)}
-.media{width:100%;max-height:540px;object-fit:contain;background:#000;border-radius:12px;margin-top:8px}
-.row{display:flex;gap:10px;align-items:center}.sheet{position:fixed;inset:0;background:#fff;z-index:9;overflow:auto;padding:14px;color:#111}
-.item{width:100%;background:none;border:0;border-bottom:1px solid #eee;text-align:left;padding:16px 4px;font-size:16px;color:inherit}
-.storyRow{display:flex;gap:10px;overflow-x:auto}.story{width:94px;height:152px;border-radius:16px;flex:0 0 auto;position:relative;overflow:hidden;background:linear-gradient(135deg,#f6e27a,#b8860b);color:#fff}
-.story img,.story video{width:100%;height:100%;object-fit:cover}.story b{position:absolute;bottom:7px;left:7px;font-size:12px}
-.plus{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:#1877f2;border:3px solid #fff;font-size:24px;text-align:center;line-height:31px}
-.actions{display:flex;border-top:1px solid #eee;margin-top:8px}.actions button{flex:1;background:none;border:0;padding:11px;font-weight:bold;color:#555}
-.cam{position:absolute;width:38px;height:38px;border-radius:50%;background:#e4e6eb;border:2px solid #fff;font-size:18px}
-.hl{width:72px;text-align:center;flex:0 0 auto;font-size:12px}.hl div{width:68px;height:68px;border-radius:50%;border:3px solid #d4af37;display:flex;align-items:center;justify-content:center;font-size:28px;background:#fff8e7;margin:auto}
-.chip{background:#e7f3ff;color:#1877f2;border-radius:18px;padding:7px 13px;margin:4px;font-weight:bold;border:0}
-#toast{position:fixed;left:16px;right:16px;bottom:76px;background:#242526;color:#fff;padding:14px;border-radius:12px;z-index:30;text-align:center}
-#login{background:linear-gradient(180deg,#fff8e7,#f6e27a,#e8c766);min-height:100vh;padding:20px 12px;text-align:center}
-#up{background:#000;color:#fff;padding:0}#prev{position:relative;height:calc(100vh - 150px);overflow:hidden}
-#prev video,#prev img{width:100%;height:100%;object-fit:contain}
-#ovl{position:absolute;left:0;right:70px;bottom:80px;text-align:center;color:#fff;font-size:30px;font-weight:bold;text-shadow:0 2px 8px #000;z-index:2}
-.side{position:absolute;right:12px;top:100px;display:flex;flex-direction:column;gap:16px;text-align:center;font-size:11px;z-index:3}
-.side button{width:46px;height:46px;border-radius:50%;background:#0009;color:#fff;border:0;font-size:20px}
-#tool{position:fixed;left:0;right:0;bottom:0;background:#fff;color:#111;z-index:25;border-radius:22px 22px 0 0;padding:16px;max-height:75vh;overflow:auto;box-shadow:0 -4px 24px #0005}
-body.dark{background:#18191a;color:#e4e6eb}body.dark .card,body.dark header,body.dark nav,body.dark .sheet,body.dark #tool{background:#242526;color:#e4e6eb}
-body.dark .btn2,body.dark .hbtn{background:#3a3b3c;color:#e4e6eb}
-body.dark input,body.dark textarea{background:#3a3b3c;color:#e4e6eb;border-color:#555}
-body.dark nav button,body.dark .actions button{color:#b0b3b8}body.dark .item{border-color:#3a3b3c}
-</style></head><body>
-
-<div id="login"><div class="card" style="max-width:430px;margin:26px auto;border:2px solid #d4af37;border-radius:26px">
-<div style="font-size:34px">👑</div><div style="font-family:Georgia;font-size:64px;font-weight:bold;color:#b8860b;line-height:1">JA</div>
-<h1 style="color:#5c4300">Javed Social</h1><p>👑 <b style="color:#b8860b">VIP Professional</b> 👑</p>
-<input id="nm" value="Javed Ahmed"><input id="pw" type="password" placeholder="Password">
-<button class="btn gold" onclick="enter()">👑 Login karo</button>
-<button class="btn2" onclick="showPw()">👁️ Show / Hide password</button>
-</div></div>
-
-<div id="app" class="hide">
-<header><div class="row"><div class="badge"><div>👑</div><div class="ja">JA</div></div>
-<b style="color:#b8860b;font-size:19px">Javed Social</b></div>
-<span><button class="hbtn" onclick="darkMode()">🌙</button><button class="hbtn" onclick="dash()">📊</button><button class="hbtn" onclick="showEl('create')">＋</button><button class="hbtn" onclick="notif()">🔔</button></span></header>
-<main id="main"></main>
-<nav><button onclick="home()">🏠<br>Home</button><button onclick="reels()">🎬<br>Reels</button><button onclick="friends()">👥<br>Friends</button><button onclick="profile()">👤<br>Profile</button><button onclick="menu()">☰<br>Menu</button></nav>
-</div>
-
-<div id="create" class="sheet hide"><button class="hbtn" onclick="hideEl('create')">←</button><h2 style="display:inline"> Create</h2>
-<button class="item" onclick="pick('reel')">🎬 Reel</button>
-<button class="item" onclick="pick('photo')">🖼️ Photo</button>
-<button class="item" onclick="pick('video')">🎥 Video</button>
-<button class="item" onclick="pick('story')">⭕ Story</button></div>
-
-<div id="up" class="sheet hide">
-<div style="display:flex;justify-content:space-between;align-items:center;padding:12px">
-<button class="hbtn" onclick="hideEl('up')">←</button><h2>Create reel</h2><span style="width:42px"></span></div>
-<div id="prev"></div><div id="ovl"></div>
-<div class="side">
-<span><button onclick="toolText()">Aa</button><br>Text</span>
-<span><button onclick="toolMusic()">🎵</button><br>Music</span>
-<span><button onclick="toolSticker()">😊</button><br>Sticker</span>
-<span><button onclick="toolEffect()">✨</button><br>Effects</span></div>
-<div style="padding:10px 14px"><button class="btn" onclick="hideEl('up');showEl('det')">Next</button></div></div>
-
-<div id="det" class="sheet hide"><button class="hbtn" onclick="hideEl('det');showEl('up')">←</button><h2 style="display:inline"> New reel</h2>
-<div class="row" style="margin-top:10px"><span id="detDp"></span><div><b id="detName"></b> <span style="color:#1877f2">✔</span><br>
-<button class="btn2" style="width:auto;padding:5px 14px" id="aud" onclick="audToggle()">🌍 Public</button></div></div>
-<textarea id="cap" rows="4" placeholder="Describe your reel..."></textarea>
-<div><button class="chip" onclick="addTag('#vip')">#vip</button><button class="chip" onclick="addTag('#viral')">#viral</button><button class="chip" onclick="addTag('#reels')">#reels</button></div>
-<button class="item" onclick="toolLocation()">📍 <span id="locT">Add location</span> ›</button>
-<button class="item" onclick="toolMusic()">🎵 <span id="musT">Add music</span> ›</button>
-<button class="item" onclick="toolCustom('feel','😊 Feeling likho')">😊 <span id="feelT">Feeling / Activity</span> ›</button>
-<button class="item" onclick="toolCustom('tag','👥 Naam likho')">👥 <span id="tagT">Tag people</span> ›</button>
-<label class="item"><input type="checkbox" id="toStory" style="width:auto"> ⭕ Share to story</label>
-<label class="item"><input type="checkbox" style="width:auto"> 🤖 AI label</label>
-<button class="btn" onclick="publish()">Share now</button></div>
-
-<div id="tool" class="hide"></div><div id="toast" class="hide"></div>
-<input type="file" id="fp" class="hide"><audio id="player"></audio>
-
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Javed Social VIP</title>
+<style>*{box-sizing:border-box;margin:0;font-family:Arial}body{background:#f0f2f5;padding-bottom:64px}.hide{display:none!important}.card{background:#fff;margin:10px;padding:14px;border-radius:16px;box-shadow:0 1px 5px #0002}.btn{background:#1877f2;color:#fff;width:100%;padding:14px;border:0;border-radius:11px;font-weight:bold;margin:6px 0}.gold{background:linear-gradient(135deg,#f6e27a,#b8860b);color:#3a2a00}.btn2{background:#e4e6eb;width:100%;padding:12px;border:0;border-radius:11px;font-weight:bold;margin:6px 0}input,textarea{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:11px}header{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;z-index:5}.ja{font-family:Georgia;font-size:28px;font-weight:bold;color:#b8860b}.hbtn{width:42px;height:42px;border-radius:50%;background:#e4e6eb;border:0;font-size:19px;margin-left:5px}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:5}nav button{flex:1;background:none;border:0;padding:8px 0;font-size:12px;color:#555}.dp{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#f6e27a}.bigdp{width:132px;height:132px;border-radius:50%;object-fit:cover;border:5px solid #d4af37;background:#f6e27a}.cover{width:100%;height:200px;object-fit:cover;background:linear-gradient(135deg,#f6e27a,#b8860b)}.media{width:100%;max-height:540px;object-fit:contain;background:#000;border-radius:12px;margin-top:8px}.row{display:flex;gap:10px;align-items:center}.sheet{position:fixed;inset:0;background:#fff;z-index:9;overflow:auto;padding:14px}.item{width:100%;background:none;border:0;border-bottom:1px solid #eee;text-align:left;padding:16px 4px;font-size:16px}.storyRow{display:flex;gap:10px;overflow-x:auto}.story{width:94px;height:152px;border-radius:16px;flex:0 0 auto;position:relative;overflow:hidden;background:linear-gradient(135deg,#f6e27a,#b8860b);color:#fff}.story img,.story video{width:100%;height:100%;object-fit:cover}.story b{position:absolute;bottom:7px;left:7px;font-size:12px}.plus{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:36px;height:36px;border-radius:50%;background:#1877f2;border:3px solid #fff;font-size:24px;text-align:center;line-height:31px}.actions{display:flex;border-top:1px solid #eee;margin-top:8px}.actions button{flex:1;background:none;border:0;padding:11px;font-weight:bold;color:#555}.cam{position:absolute;width:38px;height:38px;border-radius:50%;background:#e4e6eb;border:2px solid #fff}#login{background:linear-gradient(180deg,#fff8e7,#f6e27a,#e8c766);min-height:100vh;padding:20px 12px;text-align:center}#up{background:#000;color:#fff;padding:0}#prev{height:calc(100vh - 150px)}#prev video,#prev img{width:100%;height:100%;object-fit:contain}#ovl{position:absolute;left:0;right:70px;bottom:90px;text-align:center;color:#fff;font-size:30px;font-weight:bold;text-shadow:0 2px 8px #000}.side{position:absolute;right:12px;top:110px;display:flex;flex-direction:column;gap:14px;text-align:center;font-size:11px}.side button{width:46px;height:46px;border-radius:50%;background:#0009;color:#fff;border:0;font-size:20px}#tool{position:fixed;left:0;right:0;bottom:0;background:#fff;z-index:25;border-radius:22px 22px 0 0;padding:16px;max-height:75vh;overflow:auto}body.dark{background:#18191a;color:#e4e6eb}body.dark .card,body.dark header,body.dark nav,body.dark .sheet,body.dark #tool{background:#242526;color:#e4e6eb}</style></head><body>
+<div id="login"><div class="card" style="max-width:430px;margin:26px auto;border:2px solid #d4af37;border-radius:26px"><div style="font-size:34px">👑</div><div class="ja" style="font-size:64px">JA</div><h1>Javed Social</h1><p>👑 <b style="color:#b8860b">VIP Professional</b> 👑</p><input id="nm" value="Javed Ahmed"><input id="pw" type="password" placeholder="Password"><button class="btn gold" onclick="enter()">👑 Login karo</button><button class="btn2" onclick="var p=document.getElementById('pw');p.type=p.type=='password'?'text':'password'">👁️ Show / Hide</button></div></div>
+<div id="app" class="hide"><header><div class="row"><span class="ja">👑 JA</span><b style="color:#b8860b">Javed Social</b></div><span><button class="hbtn" onclick="document.body.classList.toggle('dark')">🌙</button><button class="hbtn" onclick="dash()">📊</button><button class="hbtn" onclick="showEl('create')">＋</button><button class="hbtn" onclick="notif()">🔔</button></span></header><main id="main"></main>
+<nav><button onclick="home()">🏠<br>Home</button><button onclick="reels()">🎬<br>Reels</button><button onclick="friends()">👥<br>Friends</button><button onclick="profile()">👤<br>Profile</button><button onclick="menu()">☰<br>Menu</button></nav></div>
+<div id="create" class="sheet hide"><button class="hbtn" onclick="hideEl('create')">←</button><h2 style="display:inline"> Create</h2><button class="item" onclick="pick('reel')">🎬 Reel</button><button class="item" onclick="pick('photo')">🖼️ Photo</button><button class="item" onclick="pick('video')">🎥 Video</button><button class="item" onclick="pick('story')">⭕ Story</button></div>
+<div id="up" class="sheet hide"><div style="display:flex;justify-content:space-between;padding:12px"><button class="hbtn" onclick="hideEl('up')">←</button><h2>Create reel</h2><span style="width:42px"></span></div><div id="prev"></div><div id="ovl"></div><div class="side"><span><button onclick="toolText()">Aa</button><br>Text</span><span><button onclick="toolMusic()">🎵</button><br>Music</span><span><button onclick="toolSticker()">😊</button><br>Sticker</span><span><button onclick="toolEffect()">✨</button><br>Effects</span></div><div style="padding:10px"><button class="btn" onclick="hideEl('up');showEl('det')">Next</button></div></div>
+<div id="det" class="sheet hide"><button class="hbtn" onclick="hideEl('det');showEl('up')">←</button><h2 style="display:inline"> New reel</h2><textarea id="cap" rows="4" placeholder="Describe your reel..."></textarea><button class="item" onclick="toolLocation()">📍 <span id="locT">Add location</span> ›</button><button class="item" onclick="toolMusic()">🎵 <span id="musT">Add music</span> ›</button><button class="item" onclick="toolCustom('feel')">😊 <span id="feelT">Feeling</span> ›</button><button class="item" onclick="toolCustom('tag')">👥 <span id="tagT">Tag people</span> ›</button><label class="item"><input type="checkbox" id="toStory" style="width:auto"> Share to story</label><button class="btn" onclick="publish()">Share now</button></div>
+<div id="tool" class="hide"></div><input type="file" id="fp" class="hide"><audio id="player"></audio>
 <script>
-var me="Javed Ahmed",dp="",cover="",posts=[],stories=[],pend=null,fx=0;
-var sel={loc:"",mus:"",feel:"",tag:""};
-try{dp=localStorage.getItem("jsDp")||"";cover=localStorage.getItem("jsCover")||"";posts=JSON.parse(localStorage.getItem("jsPosts")||"[]")}catch(e){posts=[]}
-function el(id){return document.getElementById(id)}
-function showEl(id){el(id).classList.remove("hide")}
-function hideEl(id){el(id).classList.add("hide")}
-function toast(t){el("toast").textContent=t;showEl("toast");setTimeout(function(){hideEl("toast")},2200)}
-function showPw(){var p=el("pw");p.type=p.type==="password"?"text":"password"}
-function enter(){me=el("nm").value||"Javed Ahmed";hideEl("login");showEl("app");home()}
-function darkMode(){document.body.classList.toggle("dark");toast(document.body.classList.contains("dark")?"🌙 Dark mode on":"☀️ Light mode on")}
-function audToggle(){var a=el("aud");a.textContent=a.textContent.indexOf("Public")>=0?"🔒 Private":"🌍 Public"}
-function addTag(t){el("cap").value=(el("cap").value+" "+t).trim()}
-function dpImg(c){if(dp)return '<img class="'+c+'" src="'+dp+'">';return '<div class="'+c+'" style="display:flex;align-items:center;justify-content:center;font-weight:bold;color:#b8860b">JA</div>'}
+var me="Javed Ahmed",dp=localStorage.getItem("jsDp")||"",cover=localStorage.getItem("jsCover")||"",posts=[],stories=[],pend=null,fx=0,sel={loc:"",mus:""};
+try{posts=JSON.parse(localStorage.getItem("jsPosts")||"[]")}catch(e){}
+function el(i){return document.getElementById(i)} function showEl(i){el(i).classList.remove("hide")} function hideEl(i){el(i).classList.add("hide")}
+function enter(){me=el("nm").value||me;hideEl("login");showEl("app");home()}
+function dpImg(c){return dp?'<img class="'+c+'" src="'+dp+'">':'<div class="'+c+'" style="display:flex;align-items:center;justify-content:center;font-weight:bold;color:#b8860b">JA</div>'}
 function save(){try{localStorage.setItem("jsPosts",JSON.stringify(posts.map(function(p){return{cap:p.cap,loc:p.loc,mus:p.mus,img:p.img||"",likes:p.likes||0,com:p.com||0}})))}catch(e){}}
-function postHtml(p,i){
-var m="";
-if(p.url)m='<video class="media" src="'+p.url+'" controls playsinline></video>';
-else if(p.img)m='<img class="media" src="'+p.img+'">';
-return '<div class="card"><div class="row">'+dpImg("dp")+'<div style="flex:1"><b>'+me+'</b> <span style="color:#1877f2">✔</span><br><small>🌍 Public '+(p.loc?"· 📍 "+p.loc:"")+'</small></div><button class="hbtn" onclick="delPost('+i+')">⋯</button></div><p style="margin-top:8px">'+(p.cap||"")+'</p>'+m+(p.mus?'<p>🎵 '+p.mus+'</p>':"")+'<small>👍 '+(p.likes||0)+' · 💬 '+(p.com||0)+'</small><div class="actions"><button onclick="likePost('+i+')">👍 Like</button><button onclick="comPost('+i+')">💬 Comment</button><button onclick="toast(\'Share ho gaya ✔\')">↗ Share</button></div></div>';
-}
-function delPost(i){posts.splice(i,1);save();home();toast("Delete ho gaya")}
-function likePost(i){posts[i].likes=(posts[i].likes||0)+1;save();home()}
-function comPost(i){posts[i].com=(posts[i].com||0)+1;save();home();toast("Comment lag gaya ✔")}
-function home(){
-var s='<div class="card"><div class="storyRow"><div class="story" onclick="pick(\'story\')">'+(dp?'<img src="'+dp+'">':"")+'<div class="plus">＋</div><b>Create story</b></div>';
-stories.forEach(function(x){s+='<div class="story">'+(x.url?'<video src="'+x.url+'" muted playsinline></video>':'<img src="'+x.img+'">')+'<b>'+me+'</b></div>'});
-s+='</div></div><div class="card"><div class="row">'+dpImg("dp")+'<button class="btn2" style="border-radius:24px;text-align:left" onclick="pick(\'photo\')">What is on your mind?</button></div><div class="actions"><button onclick="pick(\'photo\')">🖼️ Photo</button><button onclick="pick(\'reel\')">🎬 Reel</button><button onclick="pick(\'video\')">🎥 Video</button></div></div>';
-s+=posts.length?posts.map(postHtml).join(""):'<div class="card">Abhi kuch nahi, ＋ se reel lagao</div>';
-el("main").innerHTML=s;window.scrollTo(0,0);
-}
-function reels(){var r=posts.filter(function(p){return p.url});el("main").innerHTML=r.length?r.map(function(p){return postHtml(p,posts.indexOf(p))}).join(""):'<div class="card">Reel nahi, ＋ phir Reel lagao</div>'}
-function friends(){el("main").innerHTML='<div class="card"><h2>Friends</h2><p style="margin:10px 0">Followers <b>0</b> · Following <b>0</b></p><div class="row">'+dpImg("dp")+'<div><b>'+me+'</b><br><small>Tumhara apna account</small></div></div></div>'}
-function profile(){
-var h='<div class="card" style="padding:0;overflow:hidden"><div style="position:relative">'+(cover?'<img class="cover" src="'+cover+'">':'<div class="cover"></div>')+'<button class="cam" style="right:12px;bottom:12px" onclick="pick(\'cover\')">📷</button></div>';
-h+='<div style="padding:0 14px 14px"><div style="position:relative;width:132px;margin:-62px auto 0">'+dpImg("bigdp")+'<button class="cam" style="right:0;bottom:6px" onclick="pick(\'dp\')">📷</button></div>';
-h+='<h1 style="text-align:center;margin-top:8px">'+me+' <span style="color:#1877f2">✔</span></h1><p style="text-align:center">👑 VIP Professional</p>';
-h+='<div class="row" style="justify-content:space-around;text-align:center;margin:12px 0"><span><b>'+posts.length+'</b><br><small>Posts</small></span><span><b>0</b><br><small>Followers</small></span><span><b>0</b><br><small>Following</small></span></div>';
-h+='<div class="row"><button class="btn" style="flex:1" onclick="pick(\'story\')">＋ Add story</button><button class="btn2" style="flex:1" onclick="toast(\'Edit profile jald ayega\')">✏️ Edit profile</button></div>';
-h+='<button class="btn gold" onclick="dash()">📊 Professional Dashboard 👑</button>';
-h+='<div class="storyRow" style="margin:10px 0"><div class="hl"><div>👑</div>VIP</div><div class="hl"><div>🏍️</div>Bike</div><div class="hl"><div>🎬</div>Reels</div></div>';
-h+='<h3>About</h3><p>📍 Lives in Quetta</p><p>💼 Javed Social VIP</p>';
-h+='<div class="actions"><button onclick="profile()">All</button><button onclick="reels()">Reels</button><button onclick="friends()">Friends</button></div></div></div>';
-h+=posts.map(postHtml).join("");
-el("main").innerHTML=h;window.scrollTo(0,0);
-}
-function menu(){el("main").innerHTML='<div class="card"><h2>Menu</h2><button class="item" onclick="profile()">👤 Profile</button><button class="item" onclick="reels()">🎬 Reels</button><button class="item" onclick="pick(\'story\')">⭕ Story lagao</button><button class="item" onclick="darkMode()">🌙 Dark / Light mode</button><button class="item" onclick="location.reload()">🚪 Log out</button></div>'}
-function dash(){var L=0,C=0;posts.forEach(function(p){L+=p.likes||0;C+=p.com||0});
-el("main").innerHTML='<div class="card"><h2>📊 Professional Dashboard 👑</h2><p style="margin-top:12px">Content <b>'+posts.length+'</b> · Likes <b>'+L+'</b> · Comments <b>'+C+'</b> · Followers <b>0</b></p><button class="btn" onclick="profile()">← Profile par wapas</button></div>'}
-function notif(){el("main").innerHTML='<div class="card"><h2>🔔 Notifications</h2><p style="margin-top:12px">'+(posts.length?"Tumhare "+posts.length+" content hain":"Notification nahi")+'</p></div>'}
+function postHtml(p,i){var m=p.url?'<video class="media" src="'+p.url+'" controls playsinline></video>':p.img?'<img class="media" src="'+p.img+'">':"";return '<div class="card"><div class="row">'+dpImg("dp")+'<div style="flex:1"><b>'+me+'</b> ✔<br><small>🌍 Public '+(p.loc?"· 📍 "+p.loc:"")+'</small></div><button class="hbtn" onclick="posts.splice('+i+',1);save();home()">⋯</button></div><p>'+(p.cap||"")+'</p>'+m+(p.mus?'<p>🎵 '+p.mus+'</p>':"")+'<small>👍 '+(p.likes||0)+' 💬 '+(p.com||0)+'</small><div class="actions"><button onclick="posts['+i+'].likes=(posts['+i+'].likes||0)+1;save();home()">👍 Like</button><button onclick="posts['+i+'].com=(posts['+i+'].com||0)+1;save();home()">💬 Comment</button><button>↗ Share</button></div></div>'}
+function home(){var s='<div class="card"><div class="storyRow"><div class="story" onclick="pick(\'story\')">'+(dp?'<img src="'+dp+'">':"")+'<div class="plus">＋</div><b>Create story</b></div>';stories.forEach(function(x){s+='<div class="story">'+(x.url?'<video src="'+x.url+'" muted></video>':'<img src="'+x.img+'">')+'<b>'+me+'</b></div>'});s+='</div></div><div class="card"><div class="row">'+dpImg("dp")+'<button class="btn2" onclick="pick(\'photo\')">What is on your mind?</button></div><div class="actions"><button onclick="pick(\'photo\')">🖼️ Photo</button><button onclick="pick(\'reel\')">🎬 Reel</button><button onclick="pick(\'video\')">🎥 Video</button></div></div>';el("main").innerHTML=s+(posts.length?posts.map(postHtml).join(""):'<div class="card">＋ se reel lagao</div>')}
+function reels(){var r=posts.filter(function(p){return p.url});el("main").innerHTML=r.length?r.map(function(p){return postHtml(p,posts.indexOf(p))}).join(""):'<div class="card">Reel nahi</div>'}
+function friends(){el("main").innerHTML='<div class="card"><h2>Friends</h2><p>Followers 0 · Following 0</p></div>'}
+function profile(){el("main").innerHTML='<div class="card" style="padding:0;overflow:hidden"><div style="position:relative">'+(cover?'<img class="cover" src="'+cover+'">':'<div class="cover"></div>')+'<button class="cam" style="right:12px;bottom:12px" onclick="pick(\'cover\')">📷</button></div><div style="padding:0 14px 14px"><div style="position:relative;width:132px;margin:-62px auto 0">'+dpImg("bigdp")+'<button class="cam" style="right:0;bottom:6px" onclick="pick(\'dp\')">📷</button></div><h1 style="text-align:center">'+me+' ✔</h1><p style="text-align:center">👑 VIP Professional</p><div class="row" style="justify-content:space-around;margin:12px"><span><b>'+posts.length+'</b><br>Posts</span><span><b>0</b><br>Followers</span><span><b>0</b><br>Following</span></div><div class="row"><button class="btn" onclick="pick(\'story\')">＋ Add story</button><button class="btn2">✏️ Edit profile</button></div><button class="btn gold" onclick="dash()">📊 Professional Dashboard 👑</button><h3>About</h3><p>📍 Lives in Quetta</p><p>💼 Javed Social VIP</p><div class="actions"><button onclick="profile()">All</button><button onclick="reels()">Reels</button><button onclick="friends()">Friends</button></div></div></div>'+posts.map(postHtml).join("")}
+function menu(){el("main").innerHTML='<div class="card"><h2>Menu</h2><button class="item" onclick="profile()">👤 Profile</button><button class="item" onclick="reels()">🎬 Reels</button><button class="item" onclick="document.body.classList.toggle(\'dark\')">🌙 Dark mode</button><button class="item" onclick="location.reload()">🚪 Log out</button></div>'}
+function dash(){el("main").innerHTML='<div class="card"><h2>📊 Dashboard 👑</h2><p>Content '+posts.length+'</p><button class="btn" onclick="profile()">Profile</button></div>'}
+function notif(){el("main").innerHTML='<div class="card"><h2>🔔 Notifications</h2><p>'+posts.length+' content</p></div>'}
 function openTool(h){el("tool").innerHTML=h+'<button class="btn2" onclick="hideEl(\'tool\')">Band karo</button>';showEl("tool")}
-function toolText(){openTool('<h3>Aa Video par text</h3><input id="tt" placeholder="Text likho..."><button class="btn" onclick="setText()">Text lagao</button>')}
-function setText(){el("ovl").textContent=el("tt").value;hideEl("tool")}
-function toolSticker(){var e=["😍","🔥","👑","😂","❤️","👍","😮","⭐"];window._stk=e;var h='<h3>😊 Sticker chuno</h3><div style="font-size:42px;text-align:center">';e.forEach(function(x,i){h+='<span onclick="setSticker('+i+')">'+x+'</span> '});openTool(h+'</div>')}
-function setSticker(i){el("ovl").textContent=window._stk[i]+" "+el("ovl").textContent;hideEl("tool")}
-function toolEffect(){fx=(fx+1)%5;var f=["none","sepia(.7)","grayscale(1)","saturate(2)","hue-rotate(90deg)"];if(el("prev").firstChild)el("prev").firstChild.style.filter=f[fx];toast("✨ Effect lag gaya")}
-function toolCustom(k,title){window._key=k;openTool('<h3>'+title+'</h3><input id="customIn" placeholder="Apni marzi se likho..."><button class="btn" onclick="setCustom()">Lagao</button>')}
-function setCustom(){var k=window._key;sel[k]=el("customIn").value;el(k+"T").textContent=sel[k];hideEl("tool")}
-function toolLocation(){
-openTool('<h3>📍 Location</h3><button class="btn" onclick="autoLocation()">📍 Meri location auto lagao</button><input id="locQ" placeholder="🔍 Location search karo..."><button class="btn2" onclick="searchLocation()">Search karo</button><div id="locRes"></div>');
-}
-function autoLocation(){
-el("locRes").innerHTML="<p>Location dhoond raha hai...</p>";
-if(!navigator.geolocation){el("locRes").innerHTML="<p>Location on karo mobile se</p>";return}
-navigator.geolocation.getCurrentPosition(function(pos){
-var la=pos.coords.latitude,lo=pos.coords.longitude;
-fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+la+"&lon="+lo)
-.then(function(r){return r.json()})
-.then(function(d){var name=d.display_name||(la+", "+lo);sel.loc=name;el("locT").textContent=name;hideEl("tool");toast("📍 Location lag gayi")})
-.catch(function(){sel.loc=la.toFixed(4)+", "+lo.toFixed(4);el("locT").textContent=sel.loc;hideEl("tool")});
-},function(){el("locRes").innerHTML="<p>Location ki ijazat do, phir dobara dabao</p>"});
-}
-function searchLocation(){
-var q=el("locQ").value;if(!q)return;
-el("locRes").innerHTML="<p>Dhoond raha hai...</p>";
-fetch("https://nominatim.openstreetmap.org/search?format=json&limit=8&q="+encodeURIComponent(q))
-.then(function(r){return r.json()})
-.then(function(list){
-window._locs=list;var h="";
-list.forEach(function(x,i){h+='<button class="item" onclick="setLocation('+i+')">📍 '+x.display_name+'</button>'});
-el("locRes").innerHTML=h||"<p>Nahi mili, doosra naam likho</p>";
-})
-.catch(function(){el("locRes").innerHTML="<p>Internet check karo</p>"});
-}
-function setLocation(i){sel.loc=window._locs[i].display_name;el("locT").textContent=sel.loc;hideEl("tool");toast("📍 Location lag gayi")}
-function toolMusic(){
-openTool('<h3>🎵 Music</h3><input id="musQ" placeholder="🔍 Gana search karo..."><button class="btn" onclick="searchMusic()">Search karo</button><div id="musRes"><p>Jo gana chahiye wo likho, wohi ayega</p></div>');
-}
-function searchMusic(){
-var q=el("musQ").value;if(!q)return;
-el("musRes").innerHTML="<p>Dhoond raha hai...</p>";
-fetch("https://itunes.apple.com/search?media=music&limit=10&term="+encodeURIComponent(q))
-.then(function(r){return r.json()})
-.then(function(d){
-window._songs=d.results;var h="";
-d.results.forEach(function(x,i){h+='<button class="item" onclick="setMusic('+i+')">🎵 '+x.trackName+'<br><small>'+x.artistName+'</small> ▶</button>'});
-el("musRes").innerHTML=h||"<p>Nahi mila, doosra naam likho</p>";
-})
-.catch(function(){el("musRes").innerHTML="<p>Internet check karo</p>"});
-}
-function setMusic(i){
-var x=window._songs[i];sel.mus=x.trackName+" - "+x.artistName;el("musT").textContent=sel.mus;
-if(x.previewUrl){el("player").src=x.previewUrl;el("player").play()}
-hideEl("tool");toast("🎵 Music lag gaya, baj raha hai");
-}
-function pick(t){
-hideEl("create");var f=el("fp");f.value="";
-f.accept=(t==="photo"||t==="dp"||t==="cover")?"image/*":(t==="reel"||t==="video")?"video/*":"image/*,video/*";
-f.onchange=function(){
-var file=f.files[0];if(!file)return;
-if(t==="dp"||t==="cover"){
-var r=new FileReader();
-r.onload=function(){if(t==="dp"){dp=r.result;try{localStorage.setItem("jsDp",dp)}catch(e){}}else{cover=r.result;try{localStorage.setItem("jsCover",cover)}catch(e){}}profile();toast("Lag gayi ✔")};
-r.readAsDataURL(file);return;
-}
-pend={file:file,url:URL.createObjectURL(file)};el("ovl").textContent="";
-if(t==="story"){stories.unshift(file.type.indexOf("video")===0?{url:pend.url}:{img:pend.url});home();toast("Story lag gayi ✔");return}
-el("prev").innerHTML=file.type.indexOf("video")===0?'<video src="'+pend.url+'" controls playsinline></video>':'<img src="'+pend.url+'">';
-el("detDp").innerHTML=dpI
+function toolText(){openTool('<h3>Text</h3><input id="tt"><button class="btn" onclick="el(\'ovl\').textContent=el(\'tt\').value;hideEl(\'tool\')">Lagao</button>')}
+function toolSticker(){openTool('<h3>Sticker</h3><div style="font-size:42px;text-align:center"><span onclick="el(\'ovl\').textContent=\'👑 \'+el(\'ovl\').textContent;hideEl(\'tool\')">👑</span> <span onclick="el(\'ovl\').textContent=\'🔥 \'+el(\'ovl\').textContent;hideEl(\'tool\')">🔥</span> <span onclick="el(\'ovl\').textContent=\'😍 \'+el(\'ovl\').textContent;hideEl(\'tool\')">😍</span></div>')}
+function toolEffect(){fx=(fx+1)%5;var f=["none","sepia(.7)","grayscale(1)","saturate(2)","hue-rotate(90deg)"];if(el("prev").firstChild)el("prev").firstChild.style.filter=f[fx]}
+function toolCustom(k){window._k=k;openTool('<h3>Apni marzi se likho</h3><input id="ci"><button class="btn" onclick="el(window._k+\'T\').textContent=el(\'ci\').value;hideEl(\'tool\')">Lagao</button>')}
+function toolLocation(){openTool('<h3>📍 Location</h3><button class="btn" onclick="autoLoc()">📍 Meri location auto</button><input id="lq" placeholder="Location search karo"><button class="btn2" onclick="searchLoc()">Search</button><div id="lr"></div>')}
+function autoLoc(){navigator.geolocation.getCurrentPosition(function(p){fetch("https://nominatim.openstreetmap.org/reverse?format=json&lat="+p.coords.latitude+"&lon="+p.coords.longitude).then(function(r){return r.json()}).then(function(d){sel.loc=d.display_name;el("locT").textContent=sel.loc;hideEl("tool")})},function(){el("lr").textContent="Location ki ijazat do"})}
+function searchLoc(){fetch("https://nominatim.openstreetmap.org/search?format=json&limit=8&q="+encodeURIComponent(el("lq").value)).then(function(r){return r.json()}).then(function(list){window._locs=list;el("lr").innerHTML=list.map(function(x,i){return '<button class="item" onclick="sel.loc=window._locs['+i+'].display_name;el(\'locT\').textContent=sel.loc;hideEl(\'tool\')">📍 '+x.display_name+'</button>'}).join("")})}
+function toolMusic(){openTool('<h3>🎵 Music</h3><input id="mq" placeholder="Gana search karo"><button class="btn" onclick="searchMus()">Search</button><div id="mr"></div>')}
+function searchMus(){fetch("https://itunes.apple.com/search?media=music&limit=10&term="+encodeURIComponent(el("mq").value)).then(function(r){return r.json()}).then(function(d){window._songs=d.results;el("mr").innerHTML=d.results.map(function(x,i){return '<button class="item" onclick="setMus('+i+')">🎵 '+x.trackName+'<br><small>'+x.artistName+'</small></button>'}).join("")})}
+function setMus(i){var x=window._songs[i];sel.mus=x.trackName+" - "+x.artistName;el("musT").textContent=sel.mus;if(x.previewUrl){el("player").src=x.previewUrl;el("player").play()}hideEl("tool")}
+function pick(t){hideEl("create");var f=el("fp");f.value="";f.accept=(t=="photo"||t=="dp"||t=="cover")?"image/*":(t=="reel"||t=="video")?"video/*":"image/*,video/*";f.onchange=function(){var file=f.files[0];if(!file)return;if(t=="dp"||t=="cover"){var r=new FileReader();r.onload=function(){if(t=="dp"){dp=r.result;localStorage.setItem("jsDp",dp)}else{cover=r.result;localStorage.setItem("jsCover",cover)}profile()};r.readAsDataURL(file);return}pend={file:file,url:URL.createObjectURL(file)};el("ovl").textContent="";if(t=="story"){stories.unshift(file.type.indexOf("video")==0?{url:pend.url}:{img:pend.url});home();return}el("prev").innerHTML=file.type.indexOf("video")==0?'<video src="'+pend.url+'" controls playsinline></video>':'<img src="'+pend.url+'">';showEl("up")};f.click()}
+function publish(){var p={cap:(el("cap").value+" "+el("ovl").textContent).trim(),loc:sel.loc,mus:sel.mus,likes:0,com:0};if(pend.file.type.indexOf("video")==0){p.url=pend.url;posts.unshift(p);if(el("toStory").checked)stories.unshift({url:pend.url});save();hideEl("det");reels()}else{var r=new FileReader();r.onload=function(){p.img=r.result;posts.unshift(p);save();hideEl("det");home()};r.readAsDataURL(pend.file)}}
+</script></body></html>
