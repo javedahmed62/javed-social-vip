@@ -1670,3 +1670,17 @@ setTimeout(showMyVideosOnHome,80);
 };
 setTimeout(showMyVideosOnHome,300);
 </script>
+<script>
+/* BOTTOM 5 BUTTON FIX */
+bottomTap=function(x,y){
+if(document.getElementById("uBox")||document.getElementById("cBox"))return false;
+if(y<window.innerHeight-95)return false;
+let ratio=x/window.innerWidth;
+if(ratio<0.20)homeScreen();
+else if(ratio<0.40)goVideo();
+else if(ratio<0.60)uploadMenu();
+else if(ratio<0.80)notificationsScreen();
+else menuScreen();
+return true;
+};
+</script>
