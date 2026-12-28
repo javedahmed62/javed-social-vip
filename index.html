@@ -1606,3 +1606,67 @@ if(!hasVideo)videoTabScreen();
 }
 });
 </script>
+<script>
+/* PROFILE RIGHT + NOTIFICATION + VIDEO SHOW FIX */
+function notificationsScreen(){
+let rows="";
+myPosts().forEach(function(x){
+(x.comments||[]).forEach(function(c){
+rows+='<div style="display:flex;gap:12px;padding:15px 4px;border-bottom:1px solid #8883"><span style="font-size:28px">💬</span><div><b>'+(c.name||"Someone")+'</b> commented on your post<br><span style="color:#888">'+(c.text||c)+'</span></div></div>';
+});
+if(x.likes>0){
+rows+='<div style="display:flex;gap:12px;padding:15px 4px;border-bottom:1px solid #8883"><span style="font-size:28px">👍</span><div><b>'+x.likes+' like'+(x.likes>1?"s":"")+'</b> on your post<br><span style="color:#888">'+(x.text||"")+'</span></div></div>';
+}
+if(x.shares>0){
+rows+='<div style="display:flex;gap:12px;padding:15px 4px;border-bottom:1px solid #8883"><span style="font-size:28px">↗️</span><div><b>'+x.shares+' share'+(x.shares>1?"s":"")+'</b> on your post<br><span style="color:#888">'+(x.text||"")+'</span></div></div>';
+}
+});
+if(!rows)rows='<div style="text-align:center;color:#888;padding:44px 20px;font-size:18px">No notifications yet</div>';
+shell('<div style="padding:18px;padding-bottom:100px"><b style="font-size:26px">Notifications</b><div style="height:14px"></div>'+rows+'</div>');
+}
+function bottomTap(x,y){
+if(document.getElementById("uBox")||document.getElementById("cBox"))return false;
+if(y<window.innerHeight-95)return false;
+let ratio=x/window.innerWidth;
+if(ratio<0.16)homeScreen();
+else if(ratio<0.33)goVideo();
+else if(ratio<0.50)uploadMenu();
+else if(ratio<0.66)notificationsScreen();
+else if(ratio<0.83)menuScreen();
+else profileScreen();
+return true;
+}
+window.addEventListener("touchstart",function(e){
+let t=e.touches[0];
+if(bottomTap(t.clientX,t.clientY)){
+e.preventDefault();
+e.stopPropagation();
+e.stopImmediatePropagation();
+}
+},{capture:true,passive:false});
+function showMyVideosOnHome(){
+if(document.getElementById("homeVideosFix"))return;
+let vids=myPosts().filter(function(x){return x.type==="video"&&x.media});
+if(!vids.length)return;
+let h="";
+vids.forEach(function(x){
+h+='<div style="margin-bottom:20px;border-bottom:1px solid #8883;padding-bottom:14px">'+
+'<div style="display:flex;gap:10px;align-items:center;padding:0 4px 10px">'+avatar(42)+
+'<div><b>'+x.name+'</b><br><span style="color:#888;font-size:14px">'+x.time+' · 🌍 '+(x.audience||"Public")+'</span></div></div>'+
+(x.text?'<div style="padding:0 4px 10px;font-size:17px">'+x.text+'</div>':"")+
+'<video src="'+x.media+'" controls playsinline style="width:100%;max-height:560px;background:#000;display:block;border-radius:12px"></video>'+
+'<div style="display:flex;justify-content:space-around;padding-top:12px;font-weight:700"><span>👍 Like '+(x.likes||0)+'</span><span>💬 Comment '+((x.comments||[]).length)+'</span><span>↗️ Share '+(x.shares||0)+'</span></div></div>';
+});
+let d=document.createElement("div");
+d.id="homeVideosFix";
+d.style.cssText="padding:16px;padding-bottom:100px";
+d.innerHTML=h;
+document.body.appendChild(d);
+}
+let oldHomeScreen2=homeScreen;
+homeScreen=function(){
+oldHomeScreen2();
+setTimeout(showMyVideosOnHome,80);
+};
+setTimeout(showMyVideosOnHome,300);
+</script>
