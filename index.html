@@ -1,3 +1,60 @@
+<script>
+/* LOGIN TOP - Create open ho, account bane, usi number/email + password se login ho */
+function showTop(mode){
+if(sessionStorage.getItem("jv_logged"))return;
+let d=document.getElementById("loginTop");
+if(!d){d=document.createElement("div");d.id="loginTop";document.body.appendChild(d)}
+d.style.cssText="position:fixed;inset:0;background:#fff;z-index:99999;padding:40px 22px;box-sizing:border-box;overflow-y:auto";
+let inp="width:100%;box-sizing:border-box;padding:16px;border:1px solid #ccd0d5;border-radius:12px;font-size:17px;margin-bottom:12px";
+let head='<div style="text-align:center;margin-bottom:28px"><div style="font-size:20px;color:#555">Welcome to</div><div style="font-size:30px;font-weight:800;color:#1877f2">Javed Social J.A</div></div>';
+if(mode==="create"){
+d.innerHTML=head+
+'<input id="nTop" placeholder="Name" style="'+inp+'">'+
+'<input id="iTop" placeholder="Mobile number or email" style="'+inp+'">'+
+'<input id="pTop" type="password" placeholder="Password" style="'+inp+'">'+
+'<div id="eTop" style="color:#e41e3f;font-weight:700;text-align:center;min-height:22px"></div>'+
+'<button onclick="createTop()" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#42b72a;color:#fff">Sign up</button>'+
+'<button onclick="showTop(\'login\')" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#e7f3ff;color:#1877f2;margin-top:14px">Log in</button>';
+}else{
+d.innerHTML=head+
+'<input id="iTop" placeholder="Mobile number or email" style="'+inp+'">'+
+'<input id="pTop" type="password" placeholder="Password" style="'+inp+'">'+
+'<div id="eTop" style="color:#e41e3f;font-weight:700;text-align:center;min-height:22px"></div>'+
+'<button onclick="loginTop()" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#1877f2;color:#fff">Log in</button>'+
+'<button onclick="showTop(\'create\')" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#42b72a;color:#fff;margin-top:14px">Create new account</button>';
+}
+}
+function accTop(){try{return JSON.parse(localStorage.getItem("jv_acc18")||"{}")}catch(e){return{}}}
+function enterTop(name){
+window.me=name;
+try{localStorage.setItem("jv_name",name);sessionStorage.setItem("jv_logged","1")}catch(e){}
+let d=document.getElementById("loginTop");if(d)d.remove();
+if(typeof home==="function")home();
+}
+function createTop(){
+let name=document.getElementById("nTop").value.trim();
+let id=document.getElementById("iTop").value.trim().toLowerCase();
+let pass=document.getElementById("pTop").value;
+let err=document.getElementById("eTop");
+if(!name){err.textContent="Write your name";return}
+if(!id){err.textContent="Write mobile number or email";return}
+if(pass.length<4){err.textContent="Password is too short";return}
+let a=accTop();a[id]={name:name,pass:pass};
+try{localStorage.setItem("jv_acc18",JSON.stringify(a))}
+catch(e){localStorage.removeItem("jv_cover");localStorage.setItem("jv_acc18",JSON.stringify(a))}
+enterTop(name);
+}
+function loginTop(){
+let id=document.getElementById("iTop").value.trim().toLowerCase();
+let pass=document.getElementById("pTop").value;
+let u=accTop()[id];
+if(!u||u.pass!==pass){document.getElementById("eTop").textContent="Wrong number/email or password";return}
+enterTop(u.name);
+}
+setInterval(function(){
+if(!sessionStorage.getItem("jv_logged")&&document.body&&!document.getElementById("loginTop"))showTop("login");
+},500);
+  </script>
 <!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
