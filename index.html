@@ -2454,3 +2454,101 @@ new MutationObserver(function(){applyCover14()})
 .observe(document.body,{childList:true,subtree:true});
 setInterval(applyCover14,1500);
 </script>
+<script>
+/* FIX 15 - Create system lazmi aye, Welcome to Javed Social J.A */
+function head15(){
+let name="";try{name=localStorage.getItem("jv_name")||""}catch(e){}
+return `<div style="text-align:center;margin-bottom:30px">
+<div style="font-size:20px;color:#555">Welcome to</div>
+<div style="font-size:30px;font-weight:800;color:#1877f2">Javed Social J.A</div>
+${name?`<div style="font-size:19px;font-weight:700;margin-top:6px">${name}</div>`:""}
+</div>`;
+}
+loginScreen14=function(){
+let old=document.getElementById("login14");if(old)old.remove();
+let d=document.createElement("div");
+d.id="login14";
+d.style.cssText="position:fixed;inset:0;background:#fff;z-index:30000;overflow-y:auto;padding:40px 22px;box-sizing:border-box";
+d.innerHTML=head15()+`
+<input id="liId" placeholder="Mobile number or email" style="${inp14}">
+<div style="position:relative">
+<input id="liPass" type="password" placeholder="Password" style="${inp14};padding-right:52px">
+<span onclick="let i=document.getElementById('liPass');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁️':'🙈'"
+style="position:absolute;right:16px;top:15px;font-size:20px;cursor:pointer">👁️</span></div>
+<div id="liErr" style="color:#e41e3f;font-weight:700;text-align:center;min-height:22px;margin-bottom:8px"></div>
+<div style="text-align:left;margin-bottom:14px">
+<span onclick="forgot14()" style="color:#1877f2;cursor:pointer;font-size:15px">Forgot password?</span></div>
+<button onclick="doLogin14()" style="${btn14};background:#1877f2;color:#fff">Log in</button>
+<button onclick="createScreen14()" style="${btn14};background:#e7f3ff;color:#1877f2;margin-top:14px">Create account</button>`;
+document.body.appendChild(d);
+};
+createScreen14=function(){
+let d=document.getElementById("login14");
+if(!d){loginScreen14();d=document.getElementById("login14")}
+d.innerHTML=head15()+`
+<input id="crName" placeholder="Name" style="${inp14}">
+<input id="crNumber" placeholder="Mobile number" style="${inp14}">
+<input id="crEmail" placeholder="Email" style="${inp14}">
+<div style="position:relative">
+<input id="crPass" type="password" placeholder="Password (8 digits)" style="${inp14};padding-right:52px">
+<span onclick="let i=document.getElementById('crPass');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁️':'🙈'"
+style="position:absolute;right:16px;top:15px;font-size:20px;cursor:pointer">👁️</span></div>
+<div id="crErr" style="color:#e41e3f;font-weight:700;text-align:center;min-height:22px;margin-bottom:8px"></div>
+<button onclick="doCreate14()" style="${btn14};background:#1877f2;color:#fff">Create account</button>
+<button onclick="loginScreen14()" style="${btn14};background:#e7f3ff;color:#1877f2;margin-top:14px">Log in</button>`;
+};
+doCreate14=function(){
+let name=document.getElementById("crName").value.trim();
+let number=document.getElementById("crNumber").value.trim();
+let email=document.getElementById("crEmail").value.trim().toLowerCase();
+let pass=document.getElementById("crPass").value;
+let err=document.getElementById("crErr");
+if(!name){err.textContent="Write your name";return}
+if(!number){err.textContent="Write your mobile number";return}
+if(!email||!email.includes("@")){err.textContent="Write correct email";return}
+if(pass.length<8){err.textContent="Password must be 8 digits";return}
+let a=acc14();
+let user={name:name,number:number,email:email,pass:pass};
+a[number]=user;a[email]=user;
+try{localStorage.setItem("jv_accounts2",JSON.stringify(a))}
+catch(e){
+try{localStorage.removeItem("jv_cover")}catch(x){}
+try{localStorage.setItem("jv_accounts2",JSON.stringify(a))}
+catch(e2){err.textContent="Failed, try again";return}
+}
+try{localStorage.setItem("jv_name",name)}catch(e){}
+loginScreen14();
+document.getElementById("liId").value=number;
+let le=document.getElementById("liErr");
+le.style.color="#31a24c";
+le.textContent="Account created. Now log in.";
+};
+doLogin14=function(){
+let id=document.getElementById("liId").value.trim();
+let pass=document.getElementById("liPass").value;
+let err=document.getElementById("liErr");
+err.style.color="#e41e3f";
+let a=acc14();
+let user=a[id]||a[id.toLowerCase()];
+if(!user||user.pass!==pass){
+err.textContent="Wrong number/email or password";return;
+}
+window.me=user.name;
+try{localStorage.setItem("jv_name",user.name)}catch(e){}
+try{sessionStorage.setItem("jv_logged","1")}catch(e){}
+document.getElementById("login14").remove();
+document.querySelectorAll("input[type=password]").forEach(i=>{
+let box=i;
+for(let n=0;n<6&&box.parentElement;n++){box=box.parentElement;
+if(getComputedStyle(box).position==="fixed"){box.remove();break}}
+});
+if(typeof home==="function")home();
+};
+/* Login kiye baghair andar wala scene nahi ayega, yehi screen rahegi */
+function forceLogin15(){
+let logged="";try{logged=sessionStorage.getItem("jv_logged")||""}catch(e){}
+if(!logged&&!document.getElementById("login14"))loginScreen14();
+}
+setInterval(forceLogin15,700);
+forceLogin15();
+</script>
