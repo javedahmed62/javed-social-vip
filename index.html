@@ -113,3 +113,38 @@ if(pend.file.type.indexOf("video")==0){p.url=pend.url;posts.unshift(p);if(el("to
 else{var r=new FileReader();r.onload=function(){p.img=r.result;posts.unshift(p);if(el("toStory").checked){stories.push({img:r.result,likes:0});saveStories()}save();hideEl("det");home()};r.readAsDataURL(pend.file)}}
 if(me&&myId){hideEl("login");showEl("app");home()}
 </script></body></html>                    
+<script>
+document.addEventListener("click",function(e){
+var b=e.target.closest("button,a");if(!b)return;
+var t=(b.textContent||"").trim().toLowerCase();
+var isLogin=t=="login"||t=="log in";
+var isCreate=t.indexOf("create")>-1;
+var isForgot=t.indexOf("forgot")>-1;
+if(!isLogin&&!isCreate&&!isForgot)return;
+e.preventDefault();e.stopPropagation();
+var pass=document.querySelector('input[type="password"]');
+var ins=document.querySelectorAll("input"),idBox=null;
+for(var i=0;i<ins.length;i++){if(ins[i]!==pass&&ins[i].type!=="file"&&ins[i].offsetParent!==null){idBox=ins[i];break}}
+var id=idBox?idBox.value.trim():"",p=pass?pass.value:"";
+var sId=localStorage.getItem("jsLoginId")||"";
+var sPass=localStorage.getItem("jsLoginPass")||"";
+if(isCreate){
+if(!id||!p){alert("Pehle number / email / naam aur password likho");return}
+localStorage.setItem("jsLoginId",id);
+localStorage.setItem("jsLoginPass",p);
+alert("Account ban gaya. Ab Login dabao");return;
+}
+if(isForgot){
+if(id&&id===sId)alert("Tumhara password ye hai: "+sPass);
+else alert("Pehle wahi number / email / naam likho jo account banate waqt likha tha");
+return;
+}
+if(!sId){alert("Pehle Create account dabao");return}
+if(id!==sId||p!==sPass){alert("Number ya password ghalat hai");return}
+try{me=id;myId=id}catch(x){}
+try{LSet("jsMeName",id);LSet("jsMyId",id)}catch(x){}
+var lg=document.getElementById("login");if(lg)lg.style.display="none";
+var app=document.getElementById("app");if(app)app.style.display="block";
+try{home()}catch(x){}
+},true);
+</script>
