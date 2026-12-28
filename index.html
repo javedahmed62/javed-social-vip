@@ -1683,3 +1683,112 @@ chat.scrollTop=chat.scrollHeight;
 };
 if(me)profile();
 </script>
+<script>
+/* FIX 9 - No text under circles, full bot chat, cover right tap, English */
+
+/* Remove the text under the circles for good */
+setInterval(function(){
+document.querySelectorAll("small,div,span,p").forEach(function(el){
+if(el.children.length===0){
+let t=el.textContent.trim();
+if(t==="Tap kar ke set karo"||t==="Type kar k set karo"||
+t==="Type kar ke set karo")el.remove();
+}
+});
+},400);
+
+/* Cover right side: tap where the icons are shown */
+document.addEventListener("click",function(e){
+if(e.target.closest("#coverMenu")||e.target.closest("#botFull"))return;
+if(!main.textContent.includes("Current vibe"))return;
+let w=window.innerWidth,x=e.clientX,y=e.clientY;
+if(y>30&&y<190&&x>w-170){
+e.preventDefault();e.stopPropagation();
+if(x>w-60)coverMenu();
+else if(x>w-115)coverMenu();
+else editP();
+}
+if(y>30&&y<190&&x<70){
+e.preventDefault();e.stopPropagation();coverMenu();
+}
+},true);
+
+/* Bot: tap to open full chat */
+assistantBot=function(p){
+let eng=(p.likes||0)+(p.comments||[]).length+(p.shares||0);
+let v=p.views||0,rate=v?Math.round(eng/v*100):0;
+let msg=!v?"This video has no views yet. Share it, then I will tell you the real performance."
+:eng===0?"This video got "+v+" views but engagement is still 0. Put a question in the title, like Who Won, so people comment."
+:rate>=5?"This is doing great. "+v+" views with "+eng+" engagement, that is "+rate+"%. Make the next video the same way."
+:"This video got "+v+" views and "+eng+" engagement, that is "+rate+"%. Put a strong scene in the first 2 seconds so people stop and watch.";
+window._botMsg=msg;
+return `<div onclick="openBotChat('${p.id}')" style="border:1px solid #e5e0ff;background:#faf8ff;border-radius:16px;padding:16px;margin:16px 0;cursor:pointer">
+<p style="margin:0"><span style="color:#7b61ff;font-size:20px">✦</span>
+<b> Creator assistant</b></p>
+<p style="margin:10px 0">${msg}</p>
+<p style="margin:0;color:#1877f2"><b>Tap to chat</b></p>
+</div>`;
+};
+openBotChat=function(id){
+let old=document.getElementById("botFull");
+if(old)old.remove();
+let d=document.createElement("div");
+d.id="botFull";
+d.style.cssText="position:fixed;inset:0;background:#fff;z-index:10000;display:flex;flex-direction:column";
+d.innerHTML=`
+<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #eee">
+<span style="font-size:28px;cursor:pointer" onclick="document.getElementById('botFull').remove()">‹</span>
+<div style="width:42px;height:42px;border-radius:50%;background:#7b61ff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px">✦</div>
+<div><b style="font-size:18px">Creator assistant</b><br>
+<small style="color:#31a24c">● Active now</small></div>
+</div>
+<div id="botChat" style="flex:1;overflow-y:auto;padding:16px;background:#fff">
+<div style="background:#f0f2f5;border-radius:18px 18px 18px 4px;padding:12px 16px;margin:0 60px 10px 0">${window._botMsg||"Ask me anything about this video's performance."}</div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:12px;border-top:1px solid #eee;background:#fff">
+<input id="botQ" placeholder="Message..."
+style="flex:1;padding:16px 18px;font-size:17px;border:0;background:#f0f2f5;border-radius:99px;outline:none"
+onkeydown="if(event.key==='Enter')askBot('${id}')">
+<button onclick="askBot('${id}')"
+style="width:48px;height:48px;border-radius:50%;border:0;background:#1877f2;color:#fff;font-size:20px;flex:none">➤</button>
+</div>`;
+document.body.appendChild(d);
+document.getElementById("botQ").focus();
+};
+askBot=function(id){
+let p=findP(id);if(!p)return;
+let inp=document.getElementById("botQ");
+let qRaw=inp.value.trim();if(!qRaw)return;
+inp.value="";
+let chat=document.getElementById("botChat");
+chat.innerHTML+=`<div style="background:#1877f2;color:#fff;border-radius:18px 18px 4px 18px;padding:12px 16px;margin:0 0 10px 60px;text-align:right">${esc(qRaw)}</div>`;
+let q=qRaw.toLowerCase();
+let eng=(p.likes||0)+(p.comments||[]).length+(p.shares||0);
+let v=p.views||0,rate=v?Math.round(eng/v*100):0;
+let countries=Object.entries(p.viewCountries||{}).sort((a,b)=>b[1]-a[1]);
+let ans="";
+if(q.includes("view"))ans="This video has "+v+" views so far.";
+else if(q.includes("engag")||q.includes("like")||q.includes("comment"))
+ans="Engagement is "+eng+". Likes "+(p.likes||0)+", comments "+(p.comments||[]).length+", shares "+(p.shares||0)+". That is "+rate+"% of views.";
+else if(q.includes("country")||q.includes("where"))
+ans=countries.length?"Most views came from "+countries[0][0]+", "+countries[0][1]+" times. All countries are in the Countries box below.":"No country data yet. When someone really watches, their country will show here.";
+else if(q.includes("when")||q.includes("time")||q.includes("next"))
+ans="This video was posted at "+new Date(p.time).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+" and got "+v+" views. Post the next one at the same time, then I will tell you which time works better.";
+else if(q.includes("earn")||q.includes("money")||q.includes("dollar"))
+ans="Earnings are $0.00 right now. When monetization turns on, the real money will show here.";
+else if(q.includes("follow"))ans="This video brought 0 follows so far.";
+else if(q.includes("gender")||q.includes("men")||q.includes("women"))
+ans="No gender data yet. When someone really watches, their data will show in Demographics.";
+else if(q.includes("hello")||q.includes("hi")||q.includes("salam"))
+ans="Hello! Ask me anything about this video, views, engagement, countries, whatever you want.";
+else if(q.includes("performance")||q.includes("good")||q.includes("how"))
+ans=v?("Here is the performance: "+v+" views, "+eng+" engagement, that is "+rate+"%. "+(rate>=5?"This is doing great, make the next video the same way.":"Put a strong scene in the first 2 seconds so people stop and watch.")):"No views yet, so I cannot tell the performance. Share the video, then ask me again.";
+else ans="I cannot answer that from this video's numbers. Ask me about views, engagement, countries, earnings, or the best time for the next video. Right now this video has "+v+" views and "+eng+" engagement.";
+setTimeout(function(){
+chat.innerHTML+=`<div style="background:#f0f2f5;border-radius:18px 18px 18px 4px;padding:12px 16px;margin:0 60px 10px 0">${ans}</div>`;
+chat.scrollTop=chat.scrollHeight;
+},500);
+chat.scrollTop=chat.scrollHeight;
+};
+if(me)profile();
+</script>
