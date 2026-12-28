@@ -1124,3 +1124,195 @@ e.onclick=function(ev){ev.stopPropagation();o[1]()};
 }
 setInterval(wireComposer,700);
 </script>
+<script>
+/* CREATE POST FULL + PLUS FIX + PROFILE ICON FIX */
+let cMusic="",cFeeling="",cMedia=null,cType="",cText="";
+let cMusicList=[
+"Mountain Ride Beat","Kawasaki Sound","Village Life","Desert Wind",
+"Night Drive","Snow Peak","River Flow","City Lights",
+"Happy Morning","Sad Piano","Action Race","Calm Guitar",
+"Drum Beat","Bass Boost","Rain Sound","Ocean Waves",
+"Helicopter Ride","Snow Mountain","Village Mud","Race Day"
+];
+function cClose(){
+let p=document.getElementById("cBox");
+if(p)p.remove();
+let v=document.getElementById("cLiveCam");
+if(v&&v.srcObject)v.srcObject.getTracks().forEach(function(t){t.stop()});
+}
+function cPop(html){
+cClose();
+let d=document.createElement("div");
+d.id="cBox";
+d.style.cssText="position:fixed;inset:0;background:"+(typeof dark!=="undefined"&&dark?"#000":"#fff")+";color:"+(typeof dark!=="undefined"&&dark?"#fff":"#111")+";z-index:999999;overflow:auto";
+d.innerHTML=html;
+document.body.appendChild(d);
+}
+function cHead(title,back){
+return '<div style="display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid #8883;position:sticky;top:0;background:inherit">'+
+'<span onclick="'+back+'" style="font-size:26px;cursor:pointer">←</span>'+
+'<b style="font-size:20px">'+title+'</b>'+
+'<span onclick="cPost()" style="color:#1877f2;font-weight:800;font-size:18px;cursor:pointer">Post</span></div>';
+}
+function createPostScreen(){
+cPop(cHead("Create post","cClose()")+
+'<div style="padding:16px">'+
+'<div style="display:flex;gap:12px;align-items:center">'+avatar(48)+
+'<div><b style="font-size:18px">'+myName()+'</b><br><span style="background:#e4e6eb;color:#111;padding:3px 10px;border-radius:8px;font-size:14px;font-weight:700">🌍 Public</span></div></div>'+
+'<textarea id="cTextArea" placeholder="What\'s on your mind?" style="width:100%;box-sizing:border-box;height:130px;border:0;outline:0;background:transparent;color:inherit;font-size:22px;margin-top:18px;resize:none">'+cText+'</textarea>'+
+(cMedia?(cType==="video"
+?'<video src="'+cMedia+'" controls playsinline style="width:100%;max-height:320px;border-radius:14px;background:#000"></video>'
+:'<img src="'+cMedia+'" style="width:100%;max-height:320px;object-fit:cover;border-radius:14px">'):"")+
+(cMusic?'<div style="margin-top:14px;font-size:17px">🎵 <b>'+cMusic+'</b></div>':"")+
+(cFeeling?'<div style="margin-top:8px;font-size:17px">'+cFeeling+'</div>':"")+
+'<div style="border:1px solid #8884;border-radius:14px;margin-top:20px;overflow:hidden">'+
+cOption("🖼️","Photo / video","cGallery()","#45bd62")+
+cOption("🎵","Music","cMusicScreen()","#e84393")+
+cOption("😊","Feeling","cFeelingScreen()","#f7b928")+
+cOption("🔴","Live video","cLiveScreen()","#e41e3f")+
+cOption("📍","Check in","cCheckIn()","#f5533d")+
+cOption("👥","Tag people","cTag()","#1877f2")+
+'</div></div>');
+let t=document.getElementById("cTextArea");
+t.oninput=function(){cText=t.value};
+}
+function cOption(icon,label,fn){
+return '<div onclick="'+fn+'" style="display:flex;gap:16px;align-items:center;padding:17px 16px;border-bottom:1px solid #8883;font-size:18px;font-weight:600;cursor:pointer"><span style="font-size:26px">'+icon+'</span>'+label+'</div>';
+}
+function cGallery(){
+cPop(cHead("Gallery","createPostScreen()")+
+'<div style="padding:18px"><div id="cGalPreview" style="text-align:center;color:#888;padding-bottom:16px">'+(cMedia?"Selected ✓":"Choose photo or video")+'</div>'+
+'<label style="display:block;text-align:center;padding:20px;border:2px dashed #1877f2;border-radius:14px;color:#1877f2;font-weight:800;font-size:19px;cursor:pointer">🖼️ Choose from gallery<input type="file" accept="image/*,video/*" style="display:none" onchange="cPickGallery(this)"></label>'+
+'<button onclick="createPostScreen()" style="width:100%;margin-top:16px;padding:15px;border:0;border-radius:12px;background:#1877f2;color:#fff;font-size:18px;font-weight:800;cursor:pointer">Done</button></div>');
+}
+function cPickGallery(inp){
+let f=inp.files&&inp.files[0];
+if(!f)return;
+cType=f.type.indexOf("video")===0?"video":"image";
+let r=new FileReader();
+r.onload=function(){
+cMedia=r.result;
+let p=document.getElementById("cGalPreview");
+if(p)p.innerHTML=cType==="video"
+?'<video src="'+cMedia+'" controls playsinline style="width:100%;max-height:340px;border-radius:14px;background:#000"></video>'
+:'<img src="'+cMedia+'" style="width:100%;max-height:340px;object-fit:cover;border-radius:14px">';
+};
+r.readAsDataURL(f);
+}
+function cMusicScreen(){
+let rows="";
+cMusicList.forEach(function(m){
+rows+='<div class="cMusicRow" data-name="'+m.toLowerCase()+'" onclick="cPickMusic(\''+m+'\')" style="display:flex;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid #8883;cursor:pointer"><span style="width:50px;height:50px;border-radius:12px;background:#e7f3ff;display:flex;align-items:center;justify-content:center;font-size:25px">🎵</span><b style="font-size:17px">'+m+'</b>'+(cMusic===m?'<span style="margin-left:auto;color:#1877f2;font-size:22px;font-weight:800">✓</span>':"")+'</div>';
+});
+cPop(cHead("Music","createPostScreen()")+
+'<div style="padding:16px"><input placeholder="Search music" oninput="cFilterMusic(this.value)" style="width:100%;box-sizing:border-box;padding:15px;border:1px solid #ccd0d5;border-radius:12px;font-size:17px;background:transparent;color:inherit">'+
+'<div id="cMusicRows">'+rows+'</div>'+
+'<button onclick="createPostScreen()" style="width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#1877f2;color:#fff;font-size:18px;font-weight:800;cursor:pointer">Done</button></div>');
+}
+function cFilterMusic(q){
+q=q.trim().toLowerCase();
+let any=false;
+document.querySelectorAll(".cMusicRow").forEach(function(r){
+let show=r.dataset.name.indexOf(q)>-1;
+r.style.display=show?"flex":"none";
+if(show)any=true;
+});
+let old=document.getElementById("cNoMusic");
+if(old)old.remove();
+if(!any){
+let d=document.createElement("div");
+d.id="cNoMusic";
+d.style.cssText="text-align:center;color:#888;padding:26px;font-size:17px";
+d.innerText="No music found";
+document.getElementById("cMusicRows").appendChild(d);
+}
+}
+function cPickMusic(m){
+cMusic=m;
+createPostScreen();
+}
+function cFeelingScreen(){
+let feels=["😊 Happy","😍 Loved","😎 Cool","🥳 Excited","😌 Blessed","😢 Sad","😡 Angry","🤔 Thinking","😴 Tired","🙏 Thankful"];
+let h="";
+feels.forEach(function(f){
+h+='<div onclick="cPickFeeling(\''+f+'\')" style="padding:16px 4px;border-bottom:1px solid #8883;font-size:19px;cursor:pointer">'+f+'</div>';
+});
+cPop(cHead("Feeling","createPostScreen()")+'<div style="padding:16px">'+h+'</div>');
+}
+function cPickFeeling(f){
+cFeeling="— feeling "+f;
+createPostScreen();
+}
+function cLiveScreen(){
+cPop(cHead("Live video","cClose()")+
+'<div style="padding:16px"><video id="cLiveCam" autoplay playsinline muted style="width:100%;height:420px;object-fit:cover;background:#000;border-radius:16px"></video>'+
+'<button id="cLiveBtn" onclick="cStartLive()" style="width:100%;margin-top:16px;padding:16px;border:0;border-radius:12px;background:#e41e3f;color:#fff;font-size:19px;font-weight:800;cursor:pointer">🔴 Go live</button></div>');
+}
+function cStartLive(){
+let v=document.getElementById("cLiveCam"),b=document.getElementById("cLiveBtn");
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){b.innerText="Camera not available";return}
+navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(s){
+v.srcObject=s;
+b.innerText="🔴 Live — tap to end";
+b.onclick=function(){cClose()};
+}).catch(function(){b.innerText="Allow camera first"});
+}
+function cCheckIn(){
+let place=prompt("Check in — place name");
+if(place){cText=(cText?cText+" ":"")+"📍 "+place;createPostScreen()}
+}
+function cTag(){
+let name=prompt("Tag people — name");
+if(name){cText=(cText?cText+" ":"")+"with "+name;createPostScreen()}
+}
+function cPost(){
+let t=document.getElementById("cTextArea");
+if(t)cText=t.value.trim();
+let text=cText;
+if(cFeeling)text=(text?text+" ":"")+cFeeling;
+if(cMusic)text=(text?text+" ":"")+"🎵 "+cMusic;
+if(!text&&!cMedia){createPostScreen();return}
+let p=posts();
+p.unshift({name:myName(),text:text,media:cMedia||"",type:cMedia?cType:"text",time:"Just now",audience:"Public",likes:0,shares:0,views:0,views3:0,comments:[]});
+savePosts(p);
+cMusic="";cFeeling="";cMedia=null;cType="";cText="";
+cClose();
+if(typeof homeScreen==="function")homeScreen();else location.reload();
+}
+document.addEventListener("click",function(e){
+if(document.getElementById("cBox"))return;
+let el=e.target;
+for(let i=0;i<5&&el;i++){
+let txt=(el.innerText||el.placeholder||"").trim();
+let low=txt.toLowerCase();
+if(low.indexOf("what's on your mind")===0){
+e.preventDefault();e.stopPropagation();
+createPostScreen();
+return;
+}
+if(txt==="+"||txt==="＋"){
+e.preventDefault();e.stopPropagation();
+if(typeof uploadMenu==="function")uploadMenu();
+else createPostScreen();
+return;
+}
+if(el.tagName==="IMG"){
+let r=el.getBoundingClientRect();
+let mind=null;
+document.querySelectorAll("div,span,input").forEach(function(x){
+let t=(x.innerText||x.placeholder||"").trim().toLowerCase();
+if(t.indexOf("what's on your mind")===0)mind=x;
+});
+if(mind){
+let mr=mind.getBoundingClientRect();
+if(Math.abs(r.top-mr.top)<45&&r.right<=mr.left+8&&r.width<75&&r.height<75){
+e.preventDefault();e.stopPropagation();
+profileScreen();
+return;
+}
+}
+}
+el=el.parentElement;
+}
+},true);
+</script>
