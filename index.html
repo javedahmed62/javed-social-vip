@@ -962,3 +962,165 @@ circle(weekComments,g[2],"Comments","#e84393",2)+
 '</div></div></div>');
 }
 </script>
+<script>
+/* WHATS ON YOUR MIND OPTIONS + PROFILE ICON */
+let selMusic="",selFeeling="",selMedia=null,selType="";
+let musicList=[
+"Mountain Ride Beat","Kawasaki Sound","Village Life","Desert Wind",
+"Night Drive","Snow Peak","River Flow","City Lights",
+"Happy Morning","Sad Piano","Action Race","Calm Guitar",
+"Drum Beat","Bass Boost","Rain Sound","Ocean Waves"
+];
+function findText(txt){
+let all=document.querySelectorAll("div,span,button,input");
+for(let i=0;i<all.length;i++){
+let t=(all[i].placeholder||all[i].innerText||"").trim();
+if(t.toLowerCase().indexOf(txt.toLowerCase())===0)return all[i];
+}
+return null;
+}
+function composerText(){
+let e=findText("What's on your mind");
+if(e&&e.tagName==="INPUT")return e.value.trim();
+return "";
+}
+function closePop(){
+let p=document.getElementById("popBox");
+if(p)p.remove();
+}
+function pop(html){
+closePop();
+let d=document.createElement("div");
+d.id="popBox";
+d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center";
+d.innerHTML='<div style="background:'+(typeof dark!=="undefined"&&dark?"#111":"#fff")+';color:'+(typeof dark!=="undefined"&&dark?"#fff":"#111")+';width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px;box-sizing:border-box">'+html+'</div>';
+d.onclick=function(e){if(e.target===d)closePop()};
+document.body.appendChild(d);
+}
+function popHead(title){
+return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><b style="font-size:21px">'+title+'</b><span onclick="closePop()" style="font-size:26px;cursor:pointer">✕</span></div>';
+}
+function musicScreen(){
+let rows="";
+musicList.forEach(function(m){
+rows+='<div class="musicRow" data-name="'+m.toLowerCase()+'" onclick="pickMusic(\''+m+'\')" style="display:flex;gap:14px;align-items:center;padding:14px 6px;border-bottom:1px solid #8883;cursor:pointer"><span style="width:48px;height:48px;border-radius:12px;background:#e7f3ff;display:flex;align-items:center;justify-content:center;font-size:24px">🎵</span><b style="font-size:17px">'+m+'</b>'+(selMusic===m?'<span style="margin-left:auto;color:#1877f2;font-weight:800">✓</span>':"")+'</div>';
+});
+pop(popHead("Music")+
+'<input id="musicSearch" placeholder="Search music" oninput="filterMusic(this.value)" style="width:100%;box-sizing:border-box;padding:14px;border:1px solid #ccd0d5;border-radius:12px;font-size:16px;margin-bottom:8px">'+
+rows+
+(selMusic?'<div style="margin-top:16px">🎵 <b>'+selMusic+'</b></div>':"")+
+'<button onclick="postWithOptions()" style="width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#1877f2;color:#fff;font-size:18px;font-weight:800;cursor:pointer">Post</button>');
+}
+function filterMusic(q){
+q=q.toLowerCase();
+document.querySelectorAll(".musicRow").forEach(function(r){
+r.style.display=r.dataset.name.indexOf(q)>-1?"flex":"none";
+});
+}
+function pickMusic(m){
+selMusic=m;
+musicScreen();
+}
+function galleryScreen(){
+pop(popHead("Gallery")+
+'<div id="galPreview" style="text-align:center;color:#888;padding:10px 0 16px">'+(selMedia?"Selected ✓":"Choose photo or video")+'</div>'+
+'<label style="display:block;text-align:center;padding:16px;border:2px dashed #1877f2;border-radius:14px;color:#1877f2;font-weight:800;font-size:18px;cursor:pointer">🖼️ Choose from gallery<input type="file" accept="image/*,video/*" style="display:none" onchange="pickGallery(this)"></label>'+
+'<button onclick="musicScreen()" style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:#e7f3ff;color:#1877f2;font-size:17px;font-weight:800;cursor:pointer">🎵 Add music</button>'+
+'<button onclick="postWithOptions()" style="width:100%;margin-top:12px;padding:15px;border:0;border-radius:12px;background:#1877f2;color:#fff;font-size:18px;font-weight:800;cursor:pointer">Post</button>');
+}
+function pickGallery(inp){
+let f=inp.files&&inp.files[0];
+if(!f)return;
+selType=f.type.indexOf("video")===0?"video":"image";
+let r=new FileReader();
+r.onload=function(){
+selMedia=r.result;
+let p=document.getElementById("galPreview");
+if(p)p.innerHTML=selType==="video"
+?'<video src="'+selMedia+'" controls playsinline style="width:100%;max-height:320px;border-radius:14px;background:#000"></video>'
+:'<img src="'+selMedia+'" style="width:100%;max-height:320px;object-fit:cover;border-radius:14px">';
+};
+r.readAsDataURL(f);
+}
+function feelingScreen(){
+let feels=["😊 Happy","😍 Loved","😎 Cool","🥳 Excited","😌 Blessed","😢 Sad","😡 Angry","🤔 Thinking","😴 Tired","🙏 Thankful"];
+let h="";
+feels.forEach(function(f){
+h+='<div onclick="pickFeeling(\''+f+'\')" style="padding:15px 6px;border-bottom:1px solid #8883;font-size:18px;cursor:pointer">'+f+(selFeeling===f?' <span style="color:#1877f2;font-weight:800">✓</span>':"")+'</div>';
+});
+pop(popHead("Feeling")+h+
+'<button onclick="postWithOptions()" style="width:100%;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#1877f2;color:#fff;font-size:18px;font-weight:800;cursor:pointer">Post</button>');
+}
+function pickFeeling(f){
+selFeeling=f;
+feelingScreen();
+}
+function liveScreen(){
+pop(popHead("Live")+
+'<video id="liveCam" autoplay playsinline muted style="width:100%;height:340px;object-fit:cover;background:#000;border-radius:16px"></video>'+
+'<button id="liveBtn" onclick="startLive()" style="width:100%;margin-top:16px;padding:15px;border:0;border-radius:12px;background:#e41e3f;color:#fff;font-size:18px;font-weight:800;cursor:pointer">🔴 Go live</button>');
+}
+function startLive(){
+let v=document.getElementById("liveCam"),b=document.getElementById("liveBtn");
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+b.innerText="Camera not available";
+return;
+}
+navigator.mediaDevices.getUserMedia({video:true,audio:true}).then(function(s){
+v.srcObject=s;
+b.innerText="🔴 Live";
+b.onclick=function(){
+s.getTracks().forEach(function(t){t.stop()});
+closePop();
+};
+}).catch(function(){b.innerText="Allow camera first"});
+}
+function postWithOptions(){
+let text=composerText();
+if(selFeeling)text=(text?text+" ":"")+"— feeling "+selFeeling;
+if(selMusic)text=(text?text+" ":"")+"🎵 "+selMusic;
+if(!text&&!selMedia){closePop();return}
+let p=posts();
+p.unshift({
+name:myName(),text:text,media:selMedia||"",type:selMedia?selType:"text",
+time:"Just now",audience:"Public",likes:0,shares:0,views:0,views3:0,comments:[]
+});
+savePosts(p);
+selMusic="";selFeeling="";selMedia=null;selType="";
+closePop();
+if(typeof homeScreen==="function")homeScreen();
+else location.reload();
+}
+function wireComposer(){
+let mind=findText("What's on your mind");
+if(mind){
+let row=mind.parentElement;
+if(row){
+let kids=row.children;
+for(let i=0;i<kids.length;i++){
+if(kids[i]!==mind&&!kids[i].dataset.wired){
+kids[i].dataset.wired="1";
+kids[i].style.cursor="pointer";
+kids[i].onclick=function(){profileScreen()};
+}
+}
+}
+}
+let opts=[
+["music",musicScreen],["gallery",galleryScreen],["photo",galleryScreen],
+["feeling",feelingScreen],["live",liveScreen]
+];
+document.querySelectorAll("div,span,button").forEach(function(e){
+if(e.children.length>2||e.dataset.wired)return;
+let t=(e.innerText||"").trim().toLowerCase();
+opts.forEach(function(o){
+if(t===o[0]||t.indexOf(o[0])===0&&t.length<22){
+e.dataset.wired="1";
+e.style.cursor="pointer";
+e.onclick=function(ev){ev.stopPropagation();o[1]()};
+}
+});
+});
+}
+setInterval(wireComposer,700);
+</script>
