@@ -1,4 +1,20 @@
 <script>
+/* WHITE SCREEN FIX - andar wala scene wapas lao */
+setInterval(function(){
+if(!sessionStorage.getItem("jv_logged"))return;
+let name=localStorage.getItem("jv_name")||"";
+window.me=name;window.user=name;window.currentUser=name;
+let m=document.getElementById("main");
+if(!m){
+m=document.createElement("div");m.id="main";
+document.body.appendChild(m);
+}
+if(m&&!m.innerHTML.trim()&&typeof home==="function"){
+try{home()}catch(e){}
+}
+},1000);
+</script>
+<script>
 /* ONE LOGIN - purana login loop khatam */
 setInterval(function(){
 if(!sessionStorage.getItem("jv_logged"))return;
