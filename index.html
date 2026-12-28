@@ -1,262 +1,218 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8">
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Javed Social VIP</title><style>
-*{box-sizing:border-box;font-family:-apple-system,Helvetica,Arial}
-body{margin:0;background:#f0f2f5;padding-bottom:86px;color:#050505}
-header{background:#fff;padding:10px 14px 6px;display:flex;gap:9px;align-items:center;position:sticky;top:0;z-index:50}
-.logo{color:#1877f2;font-size:26px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}
-.search{flex:1;min-width:0;background:#f0f2f5;border:0;border-radius:20px;padding:10px 14px;font-size:15px;outline:none}
-.icon{width:40px;height:40px;flex:none;border-radius:50%;background:#e4e6eb;text-align:center;line-height:40px;cursor:pointer;font-size:19px;font-weight:bold}
-.topNav{display:flex;background:#fff;border-bottom:1px solid #ddd;position:sticky;top:56px;z-index:49;box-shadow:0 1px 4px #0001}
-.topNav button{flex:1;background:#fff;color:#65676b;padding:9px 2px 7px;border-radius:0;font-weight:bold;font-size:11px;margin:0;line-height:1.15}
-.topNav button b{display:block;font-size:21px;font-weight:normal}
-.card{background:#fff;margin:10px;padding:14px;box-shadow:0 1px 3px #0002;border-radius:14px}
-input,textarea,select{width:100%;padding:14px;margin:6px 0;border:1px solid #ccd0d5;border-radius:10px;font-size:16px;background:#fff;outline:none}
-input:focus,textarea:focus{border-color:#1877f2}
-button{background:#1877f2;color:#fff;border:0;padding:13px;border-radius:10px;width:100%;font-size:16px;font-weight:bold;margin:5px 0;cursor:pointer}
-button:active{opacity:.85}
-.grey{background:#e4e6eb;color:#050505}.red{background:#e41e3f}.green{background:#42b72a}
-.hide{display:none!important}.small{color:#65676b;font-size:13px}
-.dp{width:44px;height:44px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:10px;background:#e4e6eb}
-.media{width:calc(100% + 28px);max-height:540px;object-fit:cover;margin:10px -14px;background:#000}
-.row{display:flex;border-top:1px solid #e4e6eb;margin-top:10px;padding-top:4px}
-.row button{flex:1;background:#fff;color:#65676b;border-radius:8px;font-size:14px;padding:10px 2px;margin:0}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd;z-index:9999;padding-bottom:14px;box-shadow:0 -2px 12px #0002}
-nav button{flex:1;background:#fff;color:#65676b;border-radius:0;margin:0;padding:8px 0 2px;font-size:22px;line-height:1.1}
-nav button span{display:block;font-size:11px;font-weight:bold}
-nav button.on{color:#1877f2;border-top:3px solid #1877f2;background:#e7f3ff}
-#loginBox{position:fixed;inset:0;background:linear-gradient(#fff,#e7f3ff);z-index:99999;padding:16px;overflow:auto}
-.biglogo{color:#1877f2;font-size:40px;font-weight:800;text-align:center;margin:36px 0 4px;letter-spacing:-1px}
-.tag{text-align:center;color:#65676b;margin-bottom:18px;font-size:16px}
-.loginCard{background:#fff;border-radius:16px;padding:20px;box-shadow:0 8px 28px #0002;max-width:420px;margin:auto}
-.passWrap{position:relative}.passWrap input{padding-right:64px}
-.showBtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:#1877f2;font-weight:bold;font-size:14px;cursor:pointer;background:#fff;padding:4px}
-.link{text-align:center;color:#1877f2;font-weight:bold;padding:11px;cursor:pointer}
-.line{display:flex;align-items:center;gap:10px;color:#65676b;margin:12px 0}
-.line:before,.line:after{content:"";flex:1;border-top:1px solid #ddd}
-.mind{flex:1;border:1px solid #ddd;border-radius:24px;padding:12px 16px;color:#65676b;cursor:pointer;background:#fff}
-.stories{display:flex;gap:9px;overflow-x:auto;padding:12px 10px 4px}
-.story{min-width:104px;height:176px;border-radius:14px;background:#ddd;position:relative;overflow:hidden;cursor:pointer;box-shadow:0 1px 4px #0003}
-.story img{width:100%;height:100%;object-fit:cover}
-.story span{position:absolute;bottom:8px;left:8px;right:8px;color:#fff;font-weight:bold;font-size:13px;text-shadow:0 1px 4px #000}
-.fbrow{display:flex;border-top:1px solid #e4e6eb;margin-top:10px;padding-top:4px}
-.fbrow div{flex:1;text-align:center;padding:10px 0;font-weight:bold;color:#65676b;cursor:pointer;font-size:14px}
-.cover{width:100%;height:200px;object-fit:cover;background:linear-gradient(#1877f2,#42b72a);display:block}
-.bigdp{width:150px;height:150px;border-radius:50%;object-fit:cover;display:block;margin:-64px auto 0;border:5px solid #fff;background:#e4e6eb;box-shadow:0 2px 8px #0003}
-.cam{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border-radius:50%;background:#e4e6eb;text-align:center;line-height:38px;cursor:pointer;box-shadow:0 1px 4px #0003}
-.dpcam{position:relative;width:150px;margin:auto}.dpcam .cam{right:4px;bottom:8px}
-.ff{display:flex;justify-content:center;gap:38px;margin:8px 0}.ff div{text-align:center;cursor:pointer}.ff b{font-size:18px}
-.tabs{display:flex;border-top:1px solid #e4e6eb;margin-top:12px}
-.tabs div{flex:1;text-align:center;padding:12px;font-weight:bold;color:#65676b;cursor:pointer}
-.tabs div.on{color:#1877f2;border-bottom:3px solid #1877f2}
-.info{padding:7px 2px;font-size:15px}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
-.grid img{width:100%;height:124px;object-fit:cover;background:#ddd;border-radius:8px}
-.stat{display:flex;gap:9px}.stat div{flex:1;background:#f0f2f5;border-radius:14px;text-align:center;padding:16px 4px;font-size:13px;color:#65676b}
-.stat b{font-size:22px;color:#1877f2;display:block}
-.pageHead{background:#fff;padding:14px;font-size:20px;font-weight:bold;box-shadow:0 1px 3px #ddd;margin-bottom:4px}
-.back{color:#1877f2;cursor:pointer;margin-right:12px}
-.dots{float:right;font-size:22px;font-weight:bold;color:#65676b;cursor:pointer;padding:0 8px}
-.menuPop{border:1px solid #ddd;border-radius:12px;padding:6px;margin:8px 0;box-shadow:0 6px 20px #0002;background:#fff}
-.menuPop div{padding:12px;font-weight:bold;cursor:pointer;border-radius:8px}
-#cropBox{position:fixed;inset:0;background:#fff;z-index:100000;padding:16px;overflow:auto}
-#cropWrap{width:300px;height:300px;margin:20px auto;overflow:hidden;border-radius:50%;background:#222;position:relative}
-#cropWrap.rect{border-radius:14px;width:100%;height:200px}
-#cropImg{position:absolute;left:50%;top:50%;max-width:none}
-#modal{position:fixed;inset:0;background:#0009;z-index:100001;display:flex;align-items:center;justify-content:center;padding:22px}
-#modalCard{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:360px;box-shadow:0 10px 34px #0004}
-#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#242526;color:#fff;padding:12px 20px;border-radius:24px;z-index:100002;white-space:nowrap;box-shadow:0 4px 16px #0004}
-.cmtRow{display:flex;gap:6px}.cmtRow input{flex:1;border-radius:22px;background:#f0f2f5;border:0}
-.cmtRow button{width:auto;border-radius:22px;padding:10px 18px}
-#preview{width:100%;border-radius:12px;margin-top:8px}
+<title>Javed Social VIP</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial}
+body{background:#f0f2f5;padding-bottom:65px}
+.hide{display:none!important}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px}
+.btn{background:#1877f2;color:#fff;width:100%;padding:13px;border:0;border-radius:10px;font-weight:bold;margin:6px 0}
+.btn2{background:#e4e6eb;width:100%;padding:12px;border:0;border-radius:10px;font-weight:bold;margin:6px 0}
+.card{background:#fff;margin:10px;padding:14px;border-radius:14px;box-shadow:0 1px 4px #0002}
+.badge{display:inline-block;background:#fff8e7;border:2px solid #d4af37;border-radius:14px;padding:2px 12px;text-align:center}
+.ja{font-family:Georgia;font-size:32px;font-weight:bold;color:#b8860b}
+header{position:sticky;top:0;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px;z-index:5}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd}
+nav button{flex:1;background:none;border:0;padding:9px;font-size:12px}
+nav span{display:block;font-size:21px}
+.dp{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#ddd}
+.bigdp{width:130px;height:130px;border-radius:50%;object-fit:cover;border:5px solid #fff;margin:-60px 0 0 12px;background:#ddd;position:relative}
+.cover{width:100%;height:180px;object-fit:cover;background:linear-gradient(#f6e27a,#b8860b)}
+.media{width:100%;max-height:520px;object-fit:contain;background:#000;border-radius:10px;margin-top:8px}
+.row{display:flex;gap:10px;align-items:center}
+.actions{display:flex;border-top:1px solid #eee;margin-top:8px}
+.actions button{flex:1;background:none;border:0;padding:11px;font-weight:bold}
+.sheet{position:fixed;inset:0;background:#fff;z-index:9;overflow:auto;padding:14px}
+.item{width:100%;background:none;border:0;border-bottom:1px solid #eee;text-align:left;padding:16px 4px;font-size:16px}
+.tabs{display:flex}.tabs button{flex:1;background:none;border:0;padding:12px;font-weight:bold}
+.bar{height:12px;background:#e4e6eb;border-radius:8px}.bar i{display:block;height:100%;background:#1877f2;border-radius:8px}
 </style></head><body>
 
-<div id="loginBox"><div class="biglogo">Javed Social VIP</div>
-<div class="tag">Doston ke sath connect karo</div>
-<div class="loginCard">
-<div id="formLogin">
-<input id="liId" placeholder="Name, Email ya Mobile number">
-<div class="passWrap"><input id="liPass" type="password" placeholder="Password">
-<span class="showBtn" onclick="togglePass('liPass',this)">Show</span></div>
-<button type="button" onclick="doLogin()">Log In</button>
-<div class="link" onclick="showForm('Forgot')">Forgot password?</div>
-<div class="line">ya</div>
-<button type="button" class="green" onclick="showForm('Signup')">Create new account</button></div>
-<div id="formSignup" class="hide"><h3 style="margin:0">Create account</h3>
-<p class="small">Jaldi aur asaan hai</p>
-<input id="suName" placeholder="Full name">
-<input id="suMobile" placeholder="Mobile number">
-<input id="suEmail" placeholder="Email address">
-<div class="passWrap"><input id="suPass" type="password" placeholder="New password">
-<span class="showBtn" onclick="togglePass('suPass',this)">Show</span></div>
-<button type="button" class="green" onclick="doSignup()">Sign Up</button>
-<div class="link" onclick="showForm('Login')">Pehle se account hai? Log In</div></div>
-<div id="formForgot" class="hide"><h3 style="margin:0">Forgot password</h3>
-<p class="small">Name, Email ya Mobile likho, phir naya password lagao</p>
-<input id="foId" placeholder="Name, Email ya Mobile number">
-<div class="passWrap"><input id="foPass" type="password" placeholder="Naya password">
-<span class="showBtn" onclick="togglePass('foPass',this)">Show</span></div>
-<button type="button" onclick="doForgot()">Password badlo</button>
-<div class="link" onclick="showForm('Login')">Wapas Log In</div></div>
-<p id="lMsg" style="color:red;font-weight:bold;text-align:center"></p>
-<p class="small" style="text-align:center">v212</p>
-</div></div>
+<div id="auth" class="card" style="max-width:430px;margin:25px auto;text-align:center">
+<div class="badge"><div style="font-size:28px">👑</div><div class="ja" style="font-size:56px">JA</div></div>
+<h1 style="color:#5c4300">Javed Social</h1><p>VIP Professional</p>
+<div id="loginBox">
+<input id="liId" placeholder="Mobile number or email">
+<input id="liPass" type="password" placeholder="Password">
+<button class="btn2" onclick="showPass('liPass')">Show / Hide password</button>
+<button class="btn" onclick="login()">Log in</button>
+<button class="btn2" onclick="swap('forgotBox')">Forgot password?</button>
+<button class="btn" style="background:#42b72a" onclick="swap('signupBox')">Create new account</button></div>
+<div id="signupBox" class="hide">
+<input id="suName" placeholder="Full name"><input id="suEmail" placeholder="Email">
+<input id="suMobile" placeholder="Mobile number"><input id="suPass" type="password" placeholder="New password">
+<button class="btn" style="background:#42b72a" onclick="signup()">Sign up</button>
+<button class="btn2" onclick="swap('loginBox')">Back</button></div>
+<div id="forgotBox" class="hide">
+<input id="fpId" placeholder="Mobile or email"><input id="fpPass" type="password" placeholder="New password">
+<button class="btn" onclick="forgot()">Set new password</button>
+<button class="btn2" onclick="swap('loginBox')">Back</button></div></div>
 
-<script>
-function getU(){try{return JSON.parse(localStorage.getItem('jv_users')||'{}')}catch(e){return{}}}
-function setU(u){localStorage.setItem('jv_users',JSON.stringify(u))}
-function lmsg(t){document.getElementById('lMsg').innerText=t}
-function showForm(f){['Login','Signup','Forgot'].forEach(function(x){
-document.getElementById('form'+x).classList.toggle('hide',x!==f)});lmsg('')}
-function togglePass(id,el){var i=document.getElementById(id);
-if(i.type==='password'){i.type='text';el.innerText='Hide'}
-else{i.type='password';el.innerText='Show'}}
-function findUser(id){id=(id||'').trim().toLowerCase();if(!id)return '';
-var users=getU();for(var n in users){var u=users[n];
-if(n.toLowerCase()===id||(u.email||'').toLowerCase()===id||(u.mobile||'')===id)return n}return ''}
-function enter(name){localStorage.setItem('jv_session',name);
-document.getElementById('loginBox').style.display='none';
-if(window.startApp)window.startApp()}
-function doLogin(){var id=document.getElementById('liId').value;
-var p=document.getElementById('liPass').value;var n=findUser(id);var users=getU();
-if(!id.trim()||!p)return lmsg('Name/Email/Mobile aur Password likho');
-if(!n)return lmsg('Account nahi hai, Create new account dabao');
-if(users[n].pass!==p)return lmsg('Password ghalat hai');lmsg('');enter(n)}
-function doSignup(){var n=document.getElementById('suName').value.trim();
-var m=document.getElementById('suMobile').value.trim();
-var e=document.getElementById('suEmail').value.trim();
-var p=document.getElementById('suPass').value;var users=getU();
-if(!n||!m||!e||!p)return lmsg('Name, Mobile, Email, Password sab likho');
-if(e.indexOf('@')<1)return lmsg('Email sahi likho');
-if(users[n])return lmsg('Ye name pehle se hai, Log In karo');
-if(findUser(e)||findUser(m))return lmsg('Ye Email ya Mobile pehle se hai');
-users[n]={pass:p,mobile:m,email:e,dp:'',cover:''};setU(users);lmsg('');enter(n)}
-function doForgot(){var n=findUser(document.getElementById('foId').value);
-var p=document.getElementById('foPass').value;var users=getU();
-if(!n)return lmsg('Ye account nahi hai');
-if(!p)return lmsg('Naya password likho');
-users[n].pass=p;setU(users);showForm('Login');lmsg('Password badal gaya, ab Log In karo')}
-</script>
-
-<div id="modal" class="hide"><div id="modalCard"><h3 id="modalTitle"></h3>
-<p id="modalText" class="small"></p><button type="button" id="modalYes">Yes</button>
-<button type="button" class="grey" onclick="modal.classList.add('hide')">Cancel</button></div></div>
-<div id="toast" class="hide"></div>
-<div id="cropBox" class="hide"><h3 style="text-align:center">Photo sahi set karo</h3>
-<div id="cropWrap"><img id="cropImg"></div><p class="small" style="text-align:center">Zoom</p>
-<input type="range" id="zoom" min="100" max="300" value="100" oninput="zoomImg()">
-<p class="small" style="text-align:center">Upar / Neeche</p>
-<input type="range" id="moveY" min="-40" max="40" value="0" oninput="zoomImg()">
-<button type="button" onclick="saveCrop()">Save</button>
-<button type="button" class="grey" onclick="cropBox.classList.add('hide')">Cancel</button></div>
-
-<header><div class="logo">Javed Social</div>
-<input class="search" placeholder="🔍 Search" oninput="render(this.value)">
-<div class="icon" onclick="go('homeBox');openComposer()">＋</div>
-<div class="icon" onclick="go('notifBox')">🔔</div></header>
-<div class="topNav">
-<button type="button" onclick="go('homeBox')"><b>🏠</b>Home</button>
-<button type="button" onclick="go('videosBox')"><b>🎬</b>Reels</button>
-<button type="button" onclick="go('friendsBox')"><b>👥</b>Friends</button>
-<button type="button" onclick="go('profileBox')"><b>👤</b>Profile</button>
-<button type="button" onclick="go('menuBox')"><b>☰</b>Menu</button></div>
-
-<div id="homeBox"><div class="stories" id="stories"></div>
-<input type="file" id="storyFile" accept="image/*" class="hide" onchange="addStory(this)">
-<div class="card"><div style="display:flex;align-items:center"><img class="dp" id="myDp">
-<div class="mind" onclick="openComposer()">What's on your mind?</div></div>
-<textarea id="postText" class="hide" placeholder="Kuch likho..."></textarea>
-<img id="preview" class="hide">
-<video id="previewV" class="hide" controls style="width:100%;border-radius:12px;margin-top:8px"></video>
-<input type="file" id="photoFile" accept="image/*" class="hide" onchange="pick(this)">
-<input type="file" id="videoFile" accept="video/*" class="hide" onchange="pick(this)">
-<div class="fbrow"><div onclick="toast('Live jald aayega')">🔴 Live</div>
-<div onclick="photoFile.click()">🖼 Photo</div><div onclick="videoFile.click()">🎬 Video</div></div>
-<button type="button" id="postBtn" class="hide" onclick="addPost()">Post</button></div>
-<div id="feed"></div></div>
-
-<div id="videosBox" class="hide"><div class="pageHead">🎬 Reels</div><div id="videoFeed"></div></div>
-<div id="friendsBox" class="hide"><div class="pageHead">👥 Friends</div><div class="card" id="friendList"></div></div>
-<div id="notifBox" class="hide"><div class="pageHead"><span class="back" onclick="go('homeBox')">←</span>Notifications</div>
-<div class="card" style="text-align:center;padding:38px"><div style="font-size:46px">🔔</div><b>Koi new notification nahi</b></div></div>
-
-<div id="dashboardBox" class="hide">
-<div class="pageHead"><span class="back" onclick="go('profileBox')">←</span>📊 Professional Dashboard</div>
-<div class="card"><img class="dp" id="dashDp"><b id="dashName"></b><div class="small">Professional mode on hai</div></div>
-<div class="card"><div class="stat"><div><b id="dPosts">0</b>Posts</div><div><b id="dLikes">0</b>Likes</div><div><b id="dComments">0</b>Comments</div></div>
-<div class="stat" style="margin-top:9px"><div><b id="dPhotos">0</b>Photos</div><div><b id="dVideos">0</b>Videos</div><div><b id="dFriends">0</b>Friends</div></div></div></div>
-
-<div id="profileBox" class="hide">
-<div class="card" style="padding:0 0 14px;overflow:hidden">
-<div style="position:relative"><img id="coverImg" class="cover"><div class="cam" onclick="coverFile.click()">📷</div></div>
-<div class="dpcam"><img id="dpImg" class="bigdp"><div class="cam" onclick="dpFile.click()">📷</div></div>
-<h2 id="pName" style="text-align:center;margin:9px 0 2px"></h2>
-<div id="bioText" class="small" style="text-align:center"></div>
-<div class="ff"><div onclick="go('friendsBox')"><b id="friendCount">0</b><div class="small">Friends</div></div>
-<div onclick="go('friendsBox')"><b id="followCount">0</b><div class="small">Following</div></div>
-<div><b id="postCount">0</b><div class="small">Posts</div></div></div>
-<div style="padding:0 14px;display:flex;gap:9px">
-<button type="button" onclick="toggleEdit()">✏️ Edit profile</button>
-<button type="button" class="grey" onclick="go('dashboardBox')">📊 Dashboard</button></div>
-<div id="editBox" class="hide" style="padding:0 14px">
-<input id="eBio" placeholder="Bio"><input id="eWork" placeholder="Work / Kaam">
-<input id="eCollege" placeholder="College / School"><input id="eCity" placeholder="Address / City">
-<select id="eRelation"><option value="">Relation chuno</option><option>Single</option><option>Married</option><option>Engaged</option><option>In a relationship</option></select>
-<input id="eWeb" placeholder="Website / Link">
-<button type="button" onclick="saveProfile()">Save profile</button></div>
-<input type="file" id="coverFile" accept="image/*" class="hide" onchange="openCrop(this,'cover')">
-<input type="file" id="dpFile" accept="image/*" class="hide" onchange="openCrop(this,'dp')">
-<div class="tabs"><div id="t-posts" class="on" onclick="showTab('posts')">Posts</div>
-<div id="t-photos" onclick="showTab('photos')">Photos</div>
-<div id="t-videos" onclick="showTab('videos')">Videos</div></div></div>
-<div class="card"><h3 style="margin:0 0 6px">Intro</h3><div id="aboutList"></div>
-<button type="button" class="grey" onclick="toggleEdit(true)">✏️ About edit karo</button></div>
-<div id="tabPosts"></div>
-<div id="tabPhotos" class="hide"><div class="card"><h3>Photos</h3><div class="grid" id="photoGrid"></div></div></div>
-<div id="tabVideos" class="hide"><div id="profileVideos"></div></div></div>
-
-<div id="menuBox" class="hide"><div class="pageHead">☰ Menu</div><div class="card">
-<img class="dp" id="menuDp"><b id="mName"></b>
-<button type="button" class="grey" onclick="go('profileBox')">👤 Profile</button>
-<button type="button" class="grey" onclick="go('dashboardBox')">📊 Dashboard</button>
-<button type="button" class="grey" onclick="go('friendsBox')">👥 Friends</button>
-<button type="button" class="grey" onclick="go('notifBox')">🔔 Notifications</button>
-<button type="button" class="red" onclick="ask('Log out karna hai?','',doLogout)">Log out</button>
-<button type="button" class="grey" onclick="ask('Account delete karna hai?','Sab posts delete ho jayenge',delAccount)">Account Delete</button>
-</div></div>
-
+<div id="app" class="hide">
+<header><div class="row"><div class="badge"><div>👑</div><div class="ja">JA</div></div>
+<b style="color:#5c4300;font-size:20px">Javed Social</b></div>
+<div><button onclick="openSheet('createSheet')" style="font-size:22px">＋</button>
+<button onclick="alert('Notifications: post par like comment yahan ayega')" style="font-size:20px">🔔</button></div></header>
+<main id="main"></main>
 <nav>
-<button type="button" id="n-homeBox" class="on" onclick="go('homeBox')">🏠<span>Home</span></button>
-<button type="button" id="n-videosBox" onclick="go('videosBox')">🎬<span>Reels</span></button>
-<button type="button" id="n-friendsBox" onclick="go('friendsBox')">👥<span>Friends</span></button>
-<button type="button" id="n-profileBox" onclick="go('profileBox')">👤<span>Profile</span></button>
-<button type="button" id="n-menuBox" onclick="go('menuBox')">☰<span>Menu</span></button></nav>
+<button onclick="go('home')"><span>🏠</span>Home</button>
+<button onclick="go('reels')"><span>🎬</span>Reels</button>
+<button onclick="go('friends')"><span>👥</span>Friends</button>
+<button onclick="go('profile')"><span>👤</span>Profile</button>
+<button onclick="go('menu')"><span>☰</span>Menu</button></nav></div>
 
+<div id="createSheet" class="sheet hide"><button onclick="closeSheet('createSheet')">← Back</button><h2>Create</h2>
+<button class="item" onclick="closeSheet('createSheet');openSheet('postSheet')">📝 Text post</button>
+<button class="item" onclick="pick('photo')">🖼️ Photo, gallery se</button>
+<button class="item" onclick="pick('reel')">🎬 Reel, gallery se seedha</button>
+<button class="item" onclick="pick('video')">🎥 Video, gallery se</button>
+<button class="item" onclick="pick('story')">⭕ Story, gallery se</button>
+<button class="item" onclick="pick('camera')">📷 Camera</button></div>
+
+<div id="postSheet" class="sheet hide"><button onclick="closeSheet('postSheet')">← Back</button><h2>Create post</h2>
+<textarea id="postText" rows="6" placeholder="What's on your mind?"></textarea>
+<select id="postAud"><option>Public</option><option>Private</option></select>
+<button class="btn" onclick="publishText()">Post</button></div>
+
+<div id="adjustSheet" class="sheet hide"><button onclick="closeSheet('adjustSheet')">← Back</button><h2>Adjust karo</h2>
+<div id="adjustPreview"></div><p><b>Zoom</b></p>
+<input type="range" id="zoom" min="1" max="3" step="0.05" value="1" oninput="applyZoom()">
+<button class="btn" onclick="toDetails()">Next</button></div>
+
+<div id="detailSheet" class="sheet hide"><button onclick="closeSheet('detailSheet');openSheet('adjustSheet')">← Back</button><h2>Details</h2>
+<div id="detailPreview"></div>
+<input id="dTitle" placeholder="Title"><textarea id="dDesc" placeholder="Description"></textarea>
+<input id="dLoc" placeholder="Location"><input id="dTags" placeholder="Tags">
+<select id="dAud"><option>Public</option><option>Private</option></select>
+<label class="item"><input type="checkbox" id="dStory" style="width:auto"> Share to story</label>
+<button class="btn" onclick="publishMedia()">Publish</button></div>
+
+<div id="editSheet" class="sheet hide"><button onclick="closeSheet('editSheet')">← Back</button><h2>Edit profile</h2>
+<input id="eName" placeholder="Name"><input id="eBio" placeholder="Bio"><input id="eWork" placeholder="Work">
+<input id="eCollege" placeholder="College"><input id="eCity" placeholder="Lives in">
+<input id="eRel" placeholder="Relationship"><button class="btn" onclick="saveProfile()">Save</button></div>
+
+<div id="dashSheet" class="sheet hide"><button onclick="closeSheet('dashSheet')">← Back</button>
+<h2>Professional Dashboard</h2><div id="dash"></div></div>
+<div id="commentSheet" class="sheet hide"><button onclick="closeSheet('commentSheet')">← Back</button><h2>Comments</h2>
+<div id="comments"></div><input id="commentInput" placeholder="Write a comment">
+<button class="btn" onclick="addComment()">Comment</button></div>
+
+<input type="file" id="filePick" class="hide">
 <script>
-var users={},posts=[],storiesData=[],me='',selFile=null,cropKind='',cropSrc='';
-var PAGES=['homeBox','videosBox','friendsBox','profileBox','menuBox','dashboardBox','notifBox'];
-function $(id){return document.getElementById(id)}
-function loadData(){users=getU();
-try{posts=JSON.parse(localStorage.getItem('jv_posts')||'[]')}catch(e){posts=[]}
-try{storiesData=JSON.parse(localStorage.getItem('jv_stories')||'[]')}catch(e){storiesData=[]}
-posts.forEach(function(p){if(!p.likes)p.likes=[];if(!p.comments)p.comments=[];
-if(!p.text)p.text='';if(!p.id)p.id=Date.now()});
-me=localStorage.getItem('jv_session')||''}
-function save(){setU(users);localStorage.setItem('jv_posts',JSON.stringify(posts));
-localStorage.setItem('jv_stories',JSON.stringify(storiesData))}
-function toast(t){var e=$('toast');e.innerText=t;e.classList.remove('hide');
-setTimeout(function(){e.classList.add('hide')},2200)}
-function ask(title,text,fn){$('modalTitle').innerText=title;$('modalText').innerText=text||'';
-$('modal').classList.remove('hide');
-$('modalYes').onclick=function(){$('modal').classList.add('hide');fn()}}
-function doLogout(){localStorage.removeItem('jv_session');location.reload()}
-function delAccount(){delete users[me];posts=posts.filter(function(x){return x.by!==me});save();doLogout()}
-function go(id){PAGES.forEach(function(x){$(x).classList.add('hide')});
-['homeBox','videosBox','friendsBox','profileBox','menuBox'].forEach(function(x){$('n-'+x).classList.remove('on')});
-$(id).classList.remove('hide');
-var nav=id==='dashboardBox'?'profileBox':id==='notifBox'?'homeBox':id;
-$('n-'+nav).classList.add('on');window.scrollTo(0,0);
-try{render()}catch(e){}}
-function showTab(t){['posts','photos','videos'].forEach(function(x){
-$('tab'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('hide',x!==t);
-$('t-'+x).classList.toggle('on',x===t)});render()}
-function toggleEdit(open){if(open)$('editBox').classList.remove('hi
+let me,posts=[],stories=[],pending,commentId,tab='posts';
+const $=id=>document.getElementById(id),show=id=>$(id).classList.remove('hide'),hide=id=>$(id).classList.add('hide');
+const esc=s=>(s||'').replace(/</g,'&lt;');
+function swap(id){['loginBox','signupBox','forgotBox'].forEach(hide);show(id)}
+function showPass(id){let i=$(id);i.type=i.type=='password'?'text':'password'}
+function openSheet(id){show(id)}function closeSheet(id){hide(id)}
+let db;const ready=new Promise(r=>{let q=indexedDB.open('javedVIP',1);
+q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{db=q.result;r()}});
+const setKV=(k,v)=>new Promise(r=>{let t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=r});
+const getKV=k=>new Promise(r=>{let q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result)});
+async function saveAll(){await setKV('posts',posts);await setKV('stories',stories);await setKV('me',me)}
+const users=()=>JSON.parse(localStorage.jsUsers||'[]');
+async function signup(){let u={name:$('suName').value,email:$('suEmail').value,mobile:$('suMobile').value,pass:$('suPass').value,joined:new Date().toLocaleDateString()};
+if(!u.name||(!u.email&&!u.mobile)||!u.pass)return alert('Sab bharo');
+let a=users();a.push(u);localStorage.jsUsers=JSON.stringify(a);start(u)}
+function login(){let id=$('liId').value,p=$('liPass').value;
+let u=users().find(x=>(x.email==id||x.mobile==id)&&x.pass==p);
+u?start(u):alert('Mobile/email ya password ghalat')}
+function forgot(){let a=users(),u=a.find(x=>x.email==$('fpId').value||x.mobile==$('fpId').value);
+if(!u)return alert('Account nahi mila');u.pass=$('fpPass').value;localStorage.jsUsers=JSON.stringify(a);
+alert('Password change ho gaya');swap('loginBox')}
+async function start(u){me=u;await ready;posts=await getKV('posts')||[];stories=await getKV('stories')||[];
+let s=await getKV('me');if(s&&(s.email==me.email||s.mobile==me.mobile))me={...me,...s};
+hide('auth');show('app');go('home')}
+function dp(cls='dp'){return me.dp?`<img class="${cls}" src="${URL.createObjectURL(me.dp)}">`:`<div class="${cls}" style="display:flex;align-items:center;justify-content:center">👤</div>`}
+function media(p){if(!p.media)return'';let u=URL.createObjectURL(p.media);
+return p.media.type.startsWith('video')?`<video class="media" src="${u}" controls playsinline></video>`:`<img class="media" src="${u}">`}
+function postHtml(p){return `<div class="card"><div class="row">${dp()}<div style="flex:1"><b>${esc(me.name)}</b> ✔<br>
+<small>${p.time} ${p.aud=='Private'?'🔒':'🌍'} ${p.loc?'📍'+esc(p.loc):''}</small></div>
+<button onclick="delPost('${p.id}')">⋯</button></div>
+${p.title?`<h3>${esc(p.title)}</h3>`:''}<p>${esc(p.text||p.desc||'')}</p>${media(p)}
+<small>👍 ${p.likes||0} 💬 ${(p.comments||[]).length} ↗ ${p.shares||0}</small>
+<div class="actions"><button onclick="likePost('${p.id}')">👍 Like</button>
+<button onclick="openComments('${p.id}')">💬 Comment</button>
+<button onclick="sharePost('${p.id}')">↗ Share</button></div></div>`}
+function go(p){({home:renderHome,reels:renderReels,friends:renderFriends,profile:renderProfile,menu:renderMenu})[p]()}
+function renderHome(){$('main').innerHTML=`<div class="card"><button class="btn2" onclick="pick('story')">⭕ Create story, gallery se</button>
+<p>${stories.length} story lagi hui</p></div>
+<div class="card"><div class="row">${dp()}<button class="btn2" onclick="openSheet('postSheet')">What's on your mind?</button></div>
+<div class="actions"><button onclick="pick('photo')">🖼️ Photo</button>
+<button onclick="pick('reel')">🎬 Reel</button><button onclick="pick('video')">🎥 Video</button></div></div>
+${posts.length?posts.map(postHtml).join(''):'<div class="card">Abhi post nahi, ＋ se lagao</div>'}`}
+function renderReels(){let r=posts.filter(p=>p.media&&p.media.type.startsWith('video'));
+$('main').innerHTML=r.length?r.map(postHtml).join(''):'<div class="card">Reel nahi hai, ＋ phir Reel, gallery khulegi</div>'}
+function renderFriends(){$('main').innerHTML=`<div class="card"><h2>Friends</h2><p>Followers 0 · Following 0</p></div>`}
+function renderProfile(){let list=tab=='photos'?posts.filter(p=>p.media&&p.media.type.startsWith('image')):
+tab=='reels'?posts.filter(p=>p.media&&p.media.type.startsWith('video')):posts;
+$('main').innerHTML=`<div class="card" style="padding:0;overflow:hidden">
+${me.cover?`<img class="cover" src="${URL.createObjectURL(me.cover)}">`:'<div class="cover"></div>'}
+<div style="padding:0 14px 14px">${dp('bigdp')}
+<button onclick="pick('dp')">📷 Profile pic</button>
+<button class="btn2" onclick="pick('cover')">Change cover</button>
+<h1>${esc(me.name)} ✔</h1><p>${esc(me.bio||'')}</p>
+<p><b>${posts.length}</b> posts · <b>0</b> followers · <b>0</b> following</p>
+<button class="btn" onclick="openEdit()">Edit profile</button><h3>About</h3>
+${me.work?`<p>💼 Works at <b>${esc(me.work)}</b></p>`:''}
+${me.college?`<p>🎓 Studied at <b>${esc(me.college)}</b></p>`:''}
+${me.city?`<p>📍 Lives in <b>${esc(me.city)}</b></p>`:''}
+${me.rel?`<p>❤️ ${esc(me.rel)}</p>`:''}
+${me.email?`<p>✉️ ${esc(me.email)}</p>`:''}${me.mobile?`<p>📱 ${esc(me.mobile)}</p>`:''}
+<p>🗓️ Joined ${esc(me.joined||'')}</p>
+<div class="tabs">${['posts','photos','reels'].map(t=>`<button onclick="tab='${t}';renderProfile()">${t}</button>`).join('')}</div>
+</div></div>${list.length?list.map(postHtml).join(''):'<div class="card">Yahan abhi kuch nahi</div>'}`}
+function renderMenu(){$('main').innerHTML=`<div class="card"><h2>Menu</h2>
+<button class="item" onclick="dashboard()">📊 Professional Dashboard</button>
+<button class="item" onclick="go('profile')">👤 Profile</button>
+<button class="item" onclick="location.reload()">🚪 Log out</button></div>`}
+function dashboard(){openSheet('dashSheet');
+let likes=posts.reduce((a,p)=>a+(p.likes||0),0);
+$('dash').innerHTML=`<div class="card"><h3>Overview</h3><p>Content ${posts.length} · Likes ${likes}</p></div>
+<div class="card"><h3>Content analysis</h3>${posts.map(p=>`<p><b>${esc(p.title||p.text||p.type)}</b> 👍${p.likes||0} 💬${(p.comments||[]).length}</p>`).join('')||'Content nahi'}</div>
+<div class="card"><h3>Retention</h3><p>Shuru</p><div class="bar"><i style="width:80%"></i></div>
+<p>Beech</p><div class="bar"><i style="width:55%"></i></div><p>End</p><div class="bar"><i style="width:35%"></i></div></div>
+<div class="card"><h3>Country</h3><p>Pakistan</p><div class="bar"><i style="width:70%"></i></div>
+<p>USA</p><div class="bar"><i style="width:20%"></i></div></div>
+<div class="card"><h3>Audience</h3><p>Reel ke pehle 2 second mazboot rakho, roz ek time par upload karo, views aur retention barhega.</p></div>`}
+function pick(type){closeSheet('createSheet');let f=$('filePick');f.value='';
+f.accept=(type=='photo'||type=='dp'||type=='cover')?'image/*':(type=='reel'||type=='video')?'video/*':'image/*,video/*';
+type=='camera'?f.setAttribute('capture','environment'):f.removeAttribute('capture');
+f.onchange=()=>{if(!f.files[0])return;pending={type,file:f.files[0],zoom:1};
+let u=URL.createObjectURL(pending.file);
+$('adjustPreview').innerHTML=pending.file.type.startsWith('video')?
+`<video class="media" src="${u}" controls playsinline></video>`:`<img class="media" src="${u}">`;
+openSheet('adjustSheet')};f.click()}
+function applyZoom(){pending.zoom=$('zoom').value;$('adjustPreview').firstChild.style.transform=`scale(${pending.zoom})`}
+async function toDetails(){closeSheet('adjustSheet');
+if(pending.type=='dp'||pending.type=='cover'){me[pending.type]=pending.file;await saveAll();go('profile');return alert('Lag gayi ✔')}
+if(pending.type=='story'){stories.unshift({media:pending.file});await saveAll();go('home');return alert('Story lag gayi ✔')}
+let u=URL.createObjectURL(pending.file);
+$('detailPreview').innerHTML=pending.file.type.startsWith('video')?
+`<video class="media" src="${u}" controls></video>`:`<img class="media" src="${u}">`;
+openSheet('detailSheet')}
+async function publishMedia(){let p={id:Date.now()+'',type:pending.type,media:pending.file,
+title:$('dTitle').value,desc:$('dDesc').value,loc:$('dLoc').value,tags:$('dTags').value,
+aud:$('dAud').value,time:new Date().toLocaleString(),likes:0,shares:0,comments:[]};
+posts.unshift(p);if($('dStory').checked)stories.unshift({media:pending.file});
+await saveAll();closeSheet('detailSheet');go(p.type=='reel'?'reels':'home');alert('Publish ho gaya ✔')}
+async function publishText(){if(!$('postText').value.trim())return alert('Kuch likho');
+posts.unshift({id:Date.now()+'',type:'post',text:$('postText').value,aud:$('postAud').value,
+time:new Date().toLocaleString(),likes:0,shares:0,comments:[]});
+await saveAll();closeSheet('postSheet');go('home')}
+async function likePost(id){let p=posts.find(x=>x.id==id);p.likes=(p.likes||0)+1;await saveAll();renderHome()}
+async function sharePost(id){let p=posts.find(x=>x.id==id);p.shares=(p.shares||0)+1;await saveAll();alert('Share ho gaya')}
+async function delPost(id){if(confirm('Delete karun?')){posts=posts.filter(x=>x.id!=id);await saveAll();renderHome()}}
+function openComments(id){commentId=id;openSheet('commentSheet');renderComments()}
+function renderComments(){let p=posts.find(x=>x.id==commentId);
+$('comments').innerHTML=(p.comments||[]).map(c=>`<div class="card"><b>${esc(me.name)}</b><p>${esc(c)}</p></div>`).join('')||'Comment nahi'}
+async function addComment(){let p=posts.find(x=>x.id==commentId);p.comments.push($('commentInput').value);
+$('commentInput').value='';await saveAll();renderComments()}
+function openEdit(){$('eName').value=me.name||'';$('eBio').value=me.bio||'';$('eWork').value=me.work||'';
+$('eCollege').value=me.college||'';$('eCity').value=me.city||'';$('eRel').value=me.rel||'';openSheet('editSheet')}
+async function saveProfile(){me.name=$('eName').value;me.bio=$('eBio').value;me.work=$('eWork').value;
+me.college=$('eCollege').value;me.city=$('eCity').value;me.rel=$('eRel').value;
+await saveAll();closeSheet('editSheet');renderProfile()}
+</script></body></html>
