@@ -1,4 +1,17 @@
 <script>
+/* CHECK - saved account screen par dikhao */
+setInterval(function(){
+let e=document.getElementById("eTop");
+let i=document.getElementById("iTop");
+if(!e||!i||e.textContent)return;
+let a={};try{a=JSON.parse(localStorage.getItem("jv_acc18")||"{}")}catch(x){}
+let k=Object.keys(a)[0];
+e.style.color="#555";
+if(k){e.textContent="Saved account: "+k;i.value=k}
+else e.textContent="No account saved";
+},500);
+</script>
+<script>
 /* BUTTON FIX - purana code beech mein na aye */
 document.addEventListener("click",function(e){
 let b=e.target.closest("#loginTop2 button");
