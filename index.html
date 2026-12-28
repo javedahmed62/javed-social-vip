@@ -2575,3 +2575,125 @@ let logged="";try{logged=sessionStorage.getItem("jv_logged")||""}catch(e){}
 if(!logged&&!document.getElementById("login14"))loginScreen14();
 };
 </script>
+<script>
+/* FIX 17 - Facebook jaisa Create/Login */
+(function(){
+let old=document.getElementById("login14");if(old)old.remove();
+let inp="width:100%;box-sizing:border-box;padding:16px;border:1px solid #ccd0d5;border-radius:12px;font-size:17px;margin-bottom:12px;background:#fff;color:#111";
+function head(){
+let name="";try{name=localStorage.getItem("jv_name")||""}catch(e){}
+return `<div style="text-align:center;margin-bottom:28px">
+<div style="font-size:20px;color:#555">Welcome to</div>
+<div style="font-size:30px;font-weight:800;color:#1877f2">Javed Social J.A</div>
+${name?`<div style="font-size:19px;font-weight:700;margin-top:6px">${name}</div>`:""}</div>`;
+}
+function box(){
+let d=document.getElementById("login14");
+if(!d){
+d=document.createElement("div");d.id="login14";
+d.style.cssText="position:fixed;inset:0;background:#fff;z-index:30000;overflow-y:auto;padding:40px 22px;box-sizing:border-box";
+document.body.appendChild(d);
+}
+return d;
+}
+function enter(name){
+window.me=name;
+try{localStorage.setItem("jv_name",name)}catch(e){}
+try{sessionStorage.setItem("jv_logged","1")}catch(e){}
+let d=document.getElementById("login14");if(d)d.remove();
+document.querySelectorAll("input[type=password]").forEach(i=>{
+let b=i;for(let n=0;n<6&&b.parentElement;n++){b=b.parentElement;
+if(getComputedStyle(b).position==="fixed"){b.remove();break}}});
+if(typeof home==="function")home();
+}
+function saveAcc(id,user){
+let a={};try{a=JSON.parse(localStorage.getItem("jv_accounts2")||"{}")}catch(e){}
+a[id]=user;
+try{localStorage.setItem("jv_accounts2",JSON.stringify(a));return true}
+catch(e){
+try{localStorage.removeItem("jv_cover")}catch(x){}
+try{localStorage.setItem("jv_accounts2",JSON.stringify(a));return true}
+catch(e2){return false}
+}
+}
+function getAcc(id){
+let a={};try{a=JSON.parse(localStorage.getItem("jv_accounts2")||"{}")}catch(e){}
+return a[id]||a[id.toLowerCase()];
+}
+window.fbLogin=function(){
+let d=box();
+d.innerHTML=head()+`
+<input id="fbId" placeholder="Mobile number or email" style="${inp}">
+<div style="position:relative">
+<input id="fbPass" type="password" placeholder="Password" style="${inp};padding-right:52px">
+<span id="fbEye" style="position:absolute;right:16px;top:15px;font-size:20px">👁️</span></div>
+<div id="fbErr" style="color:#e41e3f;font-weight:700;text-align:center;min-height:22px;margin-bottom:8px"></div>
+<button id="fbLoginBtn" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#1877f2;color:#fff">Log in</button>
+<div style="text-align:center;margin:16px 0">
+<span id="fbForgot" style="color:#1877f2;font-size:15px">Forgot password?</span></div>
+<button id="fbCreateBtn" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#42b72a;color:#fff">Create new account</button>`;
+document.getElementById("fbEye").onclick=function(){
+let i=document.getElementById("fbPass");
+i.type=i.type==="password"?"text":"password";
+this.textContent=i.type==="password"?"👁️":"🙈";
+};
+document.getElementById("fbCreateBtn").onclick=window.fbCreate;
+document.getElementById("fbForgot").onclick=function(){
+let id=prompt("Mobile number or email");if(!id)return;
+let u=getAcc(id.trim());
+if(!u){alert("Wrong number/email");return}
+let np=prompt("New password (8 digits)");if(!np)return;
+if(np.length<8){alert("Password must be 8 digits");return}
+u.pass=np;saveAcc(id.trim().toLowerCase(),u);
+alert("Password changed. Now log in.");
+};
+document.getElementById("fbLoginBtn").onclick=function(){
+let id=document.getElementById("fbId").value.trim();
+let pass=document.getElementById("fbPass").value;
+let err=document.getElementById("fbErr");
+if(!id||!pass){err.textContent="Write number/email and password";return}
+let u=getAcc(id);
+if(!u||u.pass!==pass){err.textContent="Wrong number/email or password";return}
+enter(u.name);
+};
+};
+window.fbCreate=function(){
+let d=box();
+d.innerHTML=head()+`
+<input id="fbName" placeholder="Name" style="${inp}">
+<input id="fbNewId" placeholder="Mobile number or email" style="${inp}">
+<div style="position:relative">
+<input id="fbNewPass" type="password" placeholder="Password (8 digits)" style="${inp};padding-right:52px">
+<span id="fbEye2" style="position:absolute;right:16px;top:15px;font-size:20px">👁️</span></div>
+<div id="fbErr2" style="color:#e41e3f;font-weight:700;text-align:center;min-height:22px;margin-bottom:8px"></div>
+<button id="fbSignBtn" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#42b72a;color:#fff">Sign up</button>
+<button id="fbBackBtn" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#e7f3ff;color:#1877f2;margin-top:14px">Already have an account</button>`;
+document.getElementById("fbEye2").onclick=function(){
+let i=document.getElementById("fbNewPass");
+i.type=i.type==="password"?"text":"password";
+this.textContent=i.type==="password"?"👁️":"🙈";
+};
+document.getElementById("fbBackBtn").onclick=window.fbLogin;
+document.getElementById("fbSignBtn").onclick=function(){
+let name=document.getElementById("fbName").value.trim();
+let id=document.getElementById("fbNewId").value.trim();
+let pass=document.getElementById("fbNewPass").value;
+let err=document.getElementById("fbErr2");
+if(!name){err.textContent="Write your name";return}
+if(!id){err.textContent="Write mobile number or email";return}
+if(pass.length<8){err.textContent="Password must be 8 digits";return}
+let user={name:name,number:id,email:id,pass:pass};
+if(!saveAcc(id.toLowerCase(),user)){err.textContent="Failed, try again";return}
+enter(name);
+};
+};
+loginScreen14=function(){
+let logged="";try{logged=sessionStorage.getItem("jv_logged")||""}catch(e){}
+if(logged)return;
+if(document.getElementById("fbId")||document.getElementById("fbName"))return;
+window.fbLogin();
+};
+let logged="";try{logged=sessionStorage.getItem("jv_logged")||""}catch(e){}
+if(!logged)window.fbLogin();
+})();
+</script>
