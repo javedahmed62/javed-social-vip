@@ -622,3 +622,117 @@ location.reload();
 }
 if(me)home();
 </script>
+<script>
+/* FIX 2 - sirf video, dashboard, naam, profile */
+document.querySelector(".logo").textContent="Javed Social J.A 👑";
+document.querySelector(".logo").style.fontSize="20px";
+
+/* purani ghalat country saaf */
+posts.forEach(p=>{if(p.countries){delete p.countries["United States"];delete p.countries["US"]}});
+
+/* 1: Video play */
+postH=function(p){
+let m="";
+if(p.blob&&p.blob.type.startsWith("video"))
+m=`<video class="media" src="${p.url}" controls autoplay muted loop playsinline preload="auto" onplay="playP('${p.id}',this)" onclick="this.muted=false"></video>
+<p><small>🔊 Awaz ke liye video par tap karo</small></p>`;
+else if(p.url)m=`<img class="media" src="${p.url}">`;
+let cm=(p.comments||[]).map(c=>`<p><b>${esc(c.by)}</b> ${esc(c.text)}</p>`).join("");
+return `<div class="card"><div class="row">${dpH("dp")}
+<div class="grow"><b>${esc(me)} ✔</b><br>
+<small>${new Date(p.time).toLocaleString()} ${p.loc?"· 📍 "+esc(p.loc):""} · ${p.aud}${p.ai?" · AI":""}</small></div>
+<button class="icon" onclick="postMenu('${p.id}')">•••</button></div>
+${p.title?`<h3>${esc(p.title)}</h3>`:""}
+${p.cap?`<p>${esc(p.cap)}</p>`:""}
+${p.tags?`<p>${esc(p.tags)}</p>`:""}
+${p.mus?`<p>🎵 ${esc(p.mus)}</p>`:""}${m}
+<p><small>👍 ${p.likes||0} · 💬 ${(p.comments||[]).length} · ↗️ ${p.shares||0} · 👁️ ${p.views||0}</small></p>
+<div class="acts">
+<button onclick="likeP('${p.id}')">${p.liked?"❤️ Liked":"👍 Like"}</button>
+<button onclick="$('cm${p.id}').focus()">💬 Comment</button>
+<button onclick="shareP('${p.id}')">↗️ Share</button></div>${cm}
+<div class="row">${dpH("dp")}<input id="cm${p.id}" placeholder="Comment likho">
+<button class="btn2" onclick="commentP('${p.id}')">Send</button></div></div>`;
+};
+
+/* 2: Dashboard VIP analytics, asal wala */
+dash=function(){
+let L=0,C=0,S=0,V=0,TV=0,V28=0,d28=Date.now()-28*864e5,ct={};
+posts.forEach(p=>{
+L+=p.likes||0;C+=(p.comments||[]).length;S+=p.shares||0;TV+=p.views||0;
+if(p.blob&&p.blob.type.startsWith("video"))V++;
+(p.viewDates||[]).forEach(t=>{if(t>=d28)V28++});
+for(let c in(p.countries||{}))ct[c]=(ct[c]||0)+p.countries[c];
+});
+let eng=TV?Math.min(100,Math.round((L+C+S)/TV*100)):0;
+let h=`<div class="card" style="border:2px solid #b8860b">
+<h2>📊 Professional Dashboard 👑</h2>
+<p><small>Javed Social J.A · Analytics</small></p>
+<div class="row" style="justify-content:space-around;text-align:center">
+<span><b style="font-size:24px">${TV}</b><br><small>Total Views</small></span>
+<span><b style="font-size:24px">${V28}</b><br><small>28 Din Views</small></span>
+<span><b style="font-size:24px">${posts.length}</b><br><small>Content</small></span>
+<span><b style="font-size:24px">${V}</b><br><small>Videos</small></span></div>
+<hr>
+<p>👍 Likes <b>${L}</b> · 💬 Comments <b>${C}</b> · ↗️ Shares <b>${S}</b></p>
+<h3>📈 Engagement</h3>${bar("Engagement",eng)}
+<h3>📉 Retention Graph</h3>
+${bar("Views aye",TV?100:0)}
+${bar("Like kiya",TV?Math.round(L/TV*100):0)}
+${bar("Comment kiya",TV?Math.round(C/TV*100):0)}
+${bar("Share kiya",TV?Math.round(S/TV*100):0)}
+<h3>🌍 Country, jahan se dekha</h3>`;
+let k=Object.keys(ct).filter(c=>ct[c]>0);
+h+=k.length?k.map(c=>`<p>🌍 ${esc(c)} · ${ct[c]} views · ${TV?Math.round(ct[c]/TV*100):0}%</p>${bar(c,TV?Math.round(ct[c]/TV*100):0)}`).join("")
+:"<p>Abhi views nahi aye, is liye country 0% hai. Jo dekhega usi ki country auto ayegi, ghalat nahi ayegi.</p>";
+h+="<h3>🎬 Har Video ki Performance</h3>"+(posts.length?posts.map((p,i)=>{
+let v=(p.viewDates||[]).filter(t=>t>=d28).length;
+return `<p><b>${esc(p.title||p.cap||"Video "+(i+1))}</b><br>
+<small>👁️ Views ${p.views||0} · 28 din ${v} · 👍 ${p.likes||0} · 💬 ${(p.comments||[]).length} · ↗️ ${p.shares||0}</small></p>
+${bar("Views hissa",TV?Math.round((p.views||0)/TV*100):0)}`;
+}).join(""):"<p>Video lagao, performance yahan ayegi</p>");
+h+='<button class="btn" onclick="profile()">← Profile</button></div>';
+main.innerHTML=h;
+};
+
+/* 3: Profile VIP, pic right side */
+profile=function(tab){
+tab=tab||"all";
+let list=posts;
+if(tab=="reels")list=posts.filter(p=>p.blob&&p.blob.type.startsWith("video"));
+if(tab=="photos")list=posts.filter(p=>p.blob&&p.blob.type.startsWith("image"));
+let body=tab=="about"?`<div class="card">${aboutH()}</div>`:
+tab=="friends"?'<div class="card">Friends 0 · Followers 0 · Following 0</div>':
+(list.length?list.map(postH).join(""):'<div class="card">Upload yahan show hogi</div>');
+main.innerHTML=`<div class="card" style="padding:0;overflow:hidden;border:2px solid #b8860b">
+<div style="position:relative">${cover?`<img class="cover" src="${cover}">`:'<div class="cover"></div>'}
+<button class="icon" style="position:absolute;right:12px;bottom:12px" onclick="pick('cover')">📷</button></div>
+<div style="padding:0 14px 14px">
+<div style="display:flex;justify-content:flex-end">
+<div style="position:relative;width:110px;margin-top:-52px">
+<div class="big" style="width:110px;height:110px">${dp?`<img src="${dp}">`:esc((me||"J")[0].toUpperCase())}</div>
+<button class="icon" style="position:absolute;right:0;bottom:4px" onclick="pick('dp')">📷</button>
+</div></div>
+<h2 style="margin:6px 0 0">${esc(me)} ✔ 👑</h2>
+<p style="margin:2px 0"><small>VIP Professional · Javed Social J.A</small></p>
+<div class="row" style="gap:18px;font-size:14px">
+<span><b>${posts.length}</b> Posts</span>
+<span><b>0</b> Friends</span>
+<span><b>0</b> Followers</span>
+<span><b>0</b> Following</span></div>
+<div class="row" style="margin-top:10px">
+<button class="btn" onclick="pick('story')">＋ Add story</button>
+<button class="btn2" onclick="editP()">✏️ Edit profile</button></div>
+<button class="btn" onclick="dash()">📊 Professional Dashboard 👑</button>
+${aboutH()}
+<div class="acts">
+<button onclick="profile('all')">All</button>
+<button onclick="profile('reels')">Reels</button>
+<button onclick="profile('photos')">Photos</button>
+<button onclick="profile('friends')">Friends</button>
+<button onclick="profile('about')">About</button>
+<button onclick="dash()">Dashboard</button></div>
+</div></div>${body}`;
+};
+if(me)home();
+                          </script>
