@@ -2552,3 +2552,26 @@ if(!logged&&!document.getElementById("login14"))loginScreen14();
 setInterval(forceLogin15,700);
 forceLogin15();
 </script>
+<script>
+/* FIX 16 - Screen baar baar na bane, keyboard ruka rahe */
+let loginScreen15=loginScreen14;
+loginScreen14=function(){
+if(document.getElementById("login14"))return;
+loginScreen15();
+let d=document.getElementById("login14");
+if(d){
+d.addEventListener("touchstart",function(e){e.stopPropagation()},{passive:true});
+d.addEventListener("click",function(e){e.stopPropagation()});
+}
+};
+let createScreen15=createScreen14;
+createScreen14=function(){
+if(document.getElementById("crName"))return;
+createScreen15();
+};
+checkLogin14=function(){};
+forceLogin15=function(){
+let logged="";try{logged=sessionStorage.getItem("jv_logged")||""}catch(e){}
+if(!logged&&!document.getElementById("login14"))loginScreen14();
+};
+</script>
