@@ -1956,3 +1956,229 @@ if(h>0)v.style.height=h+"px";
 }
 },true);
   </script>
+<script>
+/* FIX 12 - Grey text clear, Like no glitch, New post + Share pics jaisay */
+let st12=document.createElement("style");
+st12.textContent=`
+html.jsdark #main small,html.jsdark #main [style*="color:#555"],
+html.jsdark #main [style*="color:#65676b"],html.jsdark #main [style*="color:grey"],
+html.jsdark #main [style*="color:gray"]{color:#e4e6eb!important;opacity:1!important}
+html.jsdark #main input::placeholder,html.jsdark #main textarea::placeholder{
+color:#e4e6eb!important;opacity:1!important}
+`;
+document.head.appendChild(st12);
+
+/* Like wahin lage, screen dobara na bane, video na hile */
+document.addEventListener("click",function(e){
+let t=e.target.closest("button,span,div");
+if(!t)return;
+let txt=(t.textContent||"").trim();
+if(!/^👍?\s*Like/.test(txt)&&txt!=="👍")return;
+let card=t.closest(".card")||t.parentElement;
+let html=card?card.innerHTML:"";
+let m=html.match(/(?:like|likePost|postDetails|openPost)\('([^']+)'\)/);
+if(!m)return;
+let p=findP(m[1]);if(!p)return;
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+p.liked=!p.liked;
+p.likes=Math.max(0,(p.likes||0)+(p.liked?1:-1));
+t.innerHTML=(p.liked?"👍 ":"👍 ")+"Like"+(p.likes?" · "+p.likes:"");
+t.style.color=p.liked?"#1877f2":"";
+try{if(typeof savePosts==="function")savePosts()}catch(err){}
+try{if(typeof save==="function")save()}catch(err){}
+},true);
+
+/* New post screen pic jaisi */
+window._np={file:null,music:"",tag:"",loc:"",feel:"",bg:""};
+function npNext(){
+let b=document.getElementById("npNextBtn");
+let has=document.getElementById("npText").value.trim()||window._np.file;
+b.style.background=has?"#1877f2":"#e4e6eb";
+b.style.color=has?"#fff":"#999";
+}
+newPost=function(){
+let old=document.getElementById("npFull");if(old)old.remove();
+window._np={file:null,music:"",tag:"",loc:"",feel:"",bg:""};
+let pill2="display:inline-block;padding:10px 18px;border:1px solid #ddd;border-radius:99px;margin:0 8px 10px 0;font-size:16px;cursor:pointer;background:#fff;color:#111";
+let d=document.createElement("div");
+d.id="npFull";
+d.style.cssText="position:fixed;inset:0;background:#fff;color:#111;z-index:10000;display:flex;flex-direction:column;overflow-y:auto";
+d.innerHTML=`
+<div style="display:flex;align-items:center;padding:16px">
+<span style="font-size:30px;cursor:pointer" onclick="document.getElementById('npFull').remove()">✕</span>
+<div style="flex:1;text-align:center;font-size:21px;font-weight:800">New post</div>
+<button id="npNextBtn" onclick="npGoNext()" style="border:0;border-radius:12px;padding:12px 34px;font-size:17px;font-weight:700;background:#e4e6eb;color:#999">Next</button>
+</div>
+<div style="display:flex;align-items:center;gap:14px;padding:6px 18px">
+${dpH("dp")}<b style="font-size:21px">${esc(me)}</b></div>
+<div style="padding:16px 18px 0;white-space:nowrap;overflow-x:auto">
+<span style="${pill2}" onclick="npPick('music')">🎵 <span id="npMusic">Music</span></span>
+<span style="${pill2}" onclick="npPick('tag')">👥 <span id="npTag">Tag/collaborate</span></span>
+<span style="${pill2}" onclick="npPick('loc')">📍 <span id="npLoc">Location</span></span>
+<span style="${pill2}" onclick="npPick('feel')">😊 <span id="npFeel">Feeling</span></span>
+</div>
+<textarea id="npText" placeholder="What's on your mind?" oninput="npNext()"
+style="border:0;outline:none;resize:none;font-size:22px;padding:18px;min-height:180px;font-family:inherit"></textarea>
+<div id="npPreview" style="padding:0 18px"></div>
+<div style="flex:1"></div>
+<div style="display:flex;gap:12px;padding:14px;overflow-x:auto">
+${[["🖼️","Gallery","gallery"],["GIF","GIF","gif"],["📹","Live","live"],["🎨","Background","bg"]]
+.map(x=>`<div onclick="npPick('${x[2]}')" style="flex:none;width:118px;text-align:center;border:1px solid #eee;border-radius:16px;padding:18px 0;box-shadow:0 2px 8px #0001;cursor:pointer">
+<div style="font-size:26px">${x[0]}</div><div style="margin-top:8px">${x[1]}</div></div>`).join("")}
+</div>
+<div style="display:flex;gap:10px;padding:0 14px 18px">
+<span style="background:#f0f2f5;border-radius:99px;padding:10px 20px">📷 Off</span>
+<span style="background:#f0f2f5;border-radius:99px;padding:10px 20px">◎ Off</span>
+</div>
+<input type="file" id="npFile" accept="image/*,video/*" style="display:none">
+<input type="file" id="npGif" accept="image/gif" style="display:none">`;
+document.body.appendChild(d);
+document.getElementById("npFile").onchange=function(){npFileSel(this.files[0])};
+document.getElementById("npGif").onchange=function(){npFileSel(this.files[0])};
+};
+npFileSel=function(f){
+if(!f)return;
+window._np.file=f;
+let url=URL.createObjectURL(f);
+document.getElementById("npPreview").innerHTML=
+f.type.startsWith("video")?
+`<video src="${url}" controls playsinline style="width:100%;max-height:320px;border-radius:14px;background:#000"></video>`:
+`<img src="${url}" style="width:100%;max-height:320px;object-fit:cover;border-radius:14px">`;
+npNext();
+};
+npPick=function(k){
+if(k==="gallery")document.getElementById("npFile").click();
+else if(k==="gif")document.getElementById("npGif").click();
+else if(k==="live")alert("Live");
+else if(k==="bg"){
+let colors=["#1877f2","#e41e3f","#7b61ff","#31a24c","#f02849",""];
+let cur=colors.indexOf(window._np.bg);
+window._np.bg=colors[(cur+1)%colors.length];
+let t=document.getElementById("npText");
+t.style.background=window._np.bg;
+t.style.color=window._np.bg?"#fff":"#111";
+t.style.textAlign=window._np.bg?"center":"left";
+}
+else if(k==="music"){
+let v=prompt("Music");if(v){window._np.music=v;
+document.getElementById("npMusic").textContent=v}
+}
+else if(k==="tag"){
+let v=prompt("Tag/collaborate");if(v){window._np.tag=v;
+document.getElementById("npTag").textContent=v}
+}
+else if(k==="loc"){
+let v=prompt("Location",window._np.loc||"");
+if(v!==null){window._np.loc=v;
+document.getElementById("npLoc").textContent=v||"Location"}
+if(navigator.geolocation&&!v)navigator.geolocation.getCurrentPosition(function(){},function(){});
+}
+else if(k==="feel"){
+let v=prompt("Feeling");if(v){window._np.feel=v;
+document.getElementById("npFeel").textContent=v}
+}
+};
+npGoNext=function(){
+let text=document.getElementById("npText").value.trim();
+if(!text&&!window._np.file)return;
+shareScreen(text);
+};
+
+/* Share screen pic jaisi same to same */
+shareScreen=function(text){
+let f=window._np.file;
+let url=f?URL.createObjectURL(f):"";
+window._share={text:text,file:f,url:url,aud:"Public",ai:true,boost:false,story:false};
+let row=function(icon,title,sub,right,fn){
+return `<div onclick="${fn}" style="display:flex;align-items:center;gap:16px;padding:15px 18px;cursor:pointer">
+<div style="font-size:24px;width:34px;text-align:center">${icon}</div>
+<div style="flex:1"><div style="font-size:18px">${title}</div>
+${sub?`<small style="color:#65676b" id="sh_${title.replace(/[^a-z]/gi,'')}">${sub}</small>`:""}</div>
+<div style="font-size:22px;color:#555">${right}</div></div>`};
+let d=document.getElementById("npFull");
+d.innerHTML=`
+<div style="display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid #eee">
+<span style="font-size:28px;cursor:pointer" onclick="newPost()">‹</span>
+<div style="flex:1;text-align:center">
+${url?(f.type.startsWith("video")?
+`<video src="${url}" style="width:190px;height:150px;object-fit:cover;border-radius:12px;background:#000"></video>`:
+`<img src="${url}" style="width:190px;height:150px;object-fit:cover;border-radius:12px">`):""}
+<div><span style="background:#000a;color:#fff;border-radius:8px;padding:6px 12px">🖼️ Edit cover</span></div>
+</div>${dpH("dp")}</div>
+<div style="padding:16px 18px;font-size:19px">${esc(text)}</div>
+<div style="padding:0 18px 8px">
+<span style="display:inline-block;padding:9px 16px;border:1px solid #ddd;border-radius:99px;margin-right:8px" onclick="shEdit('loc')">📍 ${esc(window._np.loc||"Location")}</span>
+<span style="display:inline-block;padding:9px 16px;border:1px solid #ddd;border-radius:99px" onclick="shEdit('tag')">👥 ${esc(window._np.tag||"Tag/collaborate")}</span>
+</div>
+${row("🌍","Who can see this reel?","Public","›","shAud()")}
+${row("🕐","Scheduling options","","›","shEdit('schedule')")}
+${row("⊕","Share to story","Story privacy is set to Public.","›","shToggle('story',this)")}
+${row("👥","Share to groups","Off","›","shEdit('groups')")}
+${row("↗️","Sharing to Instagram","","›","shEdit('insta')")}
+${row("🪙","Monetization","","›","shEdit('money')")}
+${row("🛍️","Add affiliate link","","›","shEdit('affiliate')")}
+${row("①","Add a link + more features","Try Meta One","🔒","")}
+${row("▽","Tap to message","Try Meta One","🔒","")}
+${row("CC","Closed captions","On • Require review","›","shEdit('captions')")}
+${row("▭","Topic","","›","shEdit('topic')")}
+${row("🧪","A/B tests","","›","shEdit('ab')")}
+${row("▶️","Add to playlist","","✕","shEdit('playlist')")}
+<div style="display:flex;align-items:center;gap:16px;padding:15px 18px">
+<div style="font-size:24px;width:34px;text-align:center">📣</div>
+<div style="flex:1"><div style="font-size:18px">Boost reel</div>
+<small style="color:#65676b" id="shBoost">Off</small></div>
+<button onclick="shToggle('boost',this)" style="width:64px;height:36px;border-radius:99px;border:0;background:#ccc;color:#fff;font-size:18px">○</button></div>
+<div style="display:flex;align-items:center;gap:16px;padding:15px 18px">
+<div style="font-size:24px;width:34px;text-align:center">✦</div>
+<div style="flex:1"><div style="font-size:18px">Add AI label</div>
+<small style="color:#65676b">This label is required for realistic content that's created or edited with AI. People will see it on your content. <span style="color:#1877f2">Learn more</span></small></div>
+<button onclick="shToggle('ai',this)" style="width:64px;height:36px;border-radius:99px;border:0;background:#1877f2;color:#fff;font-size:18px">●</button></div>
+<p style="padding:8px 18px;color:#333">✅ No copyright issues found at this time. Your reel is OK to post. <span style="color:#1877f2">Learn more</span></p>
+<div style="display:flex;gap:12px;padding:12px 16px 22px;position:sticky;bottom:0;background:#fff">
+<button style="border:0;background:#f0f2f5;border-radius:14px;padding:16px 22px;font-size:20px">⬇️</button>
+<button onclick="shPublish()" style="flex:1;border:0;background:#1877f2;color:#fff;border-radius:14px;padding:16px;font-size:19px;font-weight:700">Share now</button>
+</div>`;
+d.scrollTop=0;
+};
+shAud=function(){
+window._share.aud=window._share.aud==="Public"?"Private":"Public";
+let el=document.getElementById("sh_Whocanseethisreel");
+if(el)el.textContent=window._share.aud;
+};
+shToggle=function(k,btn){
+window._share[k]=!window._share[k];
+if(btn.tagName==="BUTTON"){
+btn.style.background=window._share[k]?"#1877f2":"#ccc";
+btn.textContent=window._share[k]?"●":"○";
+}
+if(k==="boost")document.getElementById("shBoost").textContent=window._share.boost?"On":"Off";
+};
+shEdit=function(k){
+let v=prompt(k);if(v===null)return;
+window._share[k]=v;
+};
+shPublish=function(){
+let s=window._share;
+posts.unshift({
+id:"p"+Date.now(),title:s.text,cap:s.text,blob:s.file,url:s.url,
+aud:s.aud,likes:0,comments:[],shares:0,views:0,viewDates:[],
+time:Date.now(),location:window._np.loc,music:window._np.music,
+tag:window._np.tag,aiLabel:s.ai
+});
+try{if(typeof savePosts==="function")savePosts()}catch(e){}
+try{if(typeof save==="function")save()}catch(e){}
+document.getElementById("npFull").remove();
+if(typeof home==="function")home();else profile();
+};
+
+/* What's on your mind dabane par New post khule */
+document.addEventListener("click",function(e){
+let t=e.target;
+if(t.closest("#npFull"))return;
+if((t.textContent||"").trim()==="What's on your mind?"){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+newPost();
+}
+},true);
+textPost=function(){newPost()};
+  </script>
