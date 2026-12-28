@@ -148,3 +148,26 @@ var app=document.getElementById("app");if(app)app.style.display="block";
 try{home()}catch(x){}
 },true);
 </script>
+<script>
+window.addEventListener("click",function(e){
+var b=e.target.closest("button,a");if(!b)return;
+var t=(b.textContent||"").trim().toLowerCase();
+if(t.indexOf("log")<0||t.indexOf("out")>-1)return;
+e.preventDefault();e.stopPropagation();
+var ins=[],all=document.querySelectorAll("input");
+for(var i=0;i<all.length;i++){
+if(all[i].type!=="file"&&all[i].offsetParent!==null)ins.push(all[i]);
+}
+var id=ins[0]?ins[0].value.trim():"";
+var p=ins[1]?ins[1].value:"";
+var sId=localStorage.getItem("jsLoginId")||"";
+var sPass=localStorage.getItem("jsLoginPass")||"";
+if(!sId){alert("Pehle Create account dabao");return}
+if(id!==sId||p!==sPass){alert("Number ya password ghalat hai");return}
+try{me=id;myId=id}catch(x){}
+try{LSet("jsMeName",id);LSet("jsMyId",id)}catch(x){}
+var lg=document.getElementById("login");if(lg)lg.style.display="none";
+var app=document.getElementById("app");if(app)app.style.display="block";
+try{home()}catch(x){}
+},true);
+</script>
