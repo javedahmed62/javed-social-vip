@@ -1316,3 +1316,179 @@ el=el.parentElement;
 }
 },true);
 </script>
+<script>
+/* UPLOAD SYSTEM FB STYLE */
+let uMedia=null,uType="video",uMusic="",uText="",uSticker="",uFilter="",uCaption="",uLocation="",uTag="",uAudience="Public",uStory=false,uBoost=false,uAI=false;
+function uClose(){let p=document.getElementById("uBox");if(p)p.remove()}
+function uPop(html){
+uClose();
+let d=document.createElement("div");
+d.id="uBox";
+d.style.cssText="position:fixed;inset:0;z-index:999999;overflow:auto;background:#000;color:#fff";
+d.innerHTML=html;
+document.body.appendChild(d);
+}
+function uploadMenu(){
+uPop('<div style="padding:18px;background:'+(typeof dark!=="undefined"&&dark?"#000":"#fff")+';color:'+(typeof dark!=="undefined"&&dark?"#fff":"#111")+';min-height:100%;box-sizing:border-box">'+
+'<div style="display:flex;justify-content:space-between;align-items:center"><span onclick="uClose()" style="font-size:26px;cursor:pointer">←</span><b style="font-size:20px">Create</b><span></span></div>'+
+'<label style="display:block;margin-top:26px;padding:18px;border:1px solid #8884;border-radius:16px;font-size:19px;font-weight:700;cursor:pointer">🎬 Reel<input type="file" accept="video/*" style="display:none" onchange="uPick(this)"></label>'+
+'<label style="display:block;margin-top:14px;padding:18px;border:1px solid #8884;border-radius:16px;font-size:19px;font-weight:700;cursor:pointer">🖼️ Photo<input type="file" accept="image/*" style="display:none" onchange="uPick(this)"></label>'+
+'<label style="display:block;margin-top:14px;padding:18px;border:1px solid #8884;border-radius:16px;font-size:19px;font-weight:700;cursor:pointer">🎥 Video<input type="file" accept="video/*" style="display:none" onchange="uPick(this)"></label>'+
+'</div>');
+}
+function uPick(inp){
+let f=inp.files&&inp.files[0];
+if(!f)return;
+uType=f.type.indexOf("video")===0?"video":"image";
+let r=new FileReader();
+r.onload=function(){uMedia=r.result;uEditScreen()};
+r.readAsDataURL(f);
+}
+function uMediaHtml(h){
+let style='width:100%;height:'+h+';object-fit:cover;display:block;filter:'+uFilter;
+if(uType==="video")return '<video id="uVideo" src="'+uMedia+'" autoplay loop playsinline style="'+style+';background:#000"></video>';
+return '<img src="'+uMedia+'" style="'+style+'">';
+}
+function uEditScreen(){
+let btn=function(icon,label,fn,blue){
+return '<div onclick="'+fn+'" style="text-align:center;cursor:pointer;flex:1"><div style="width:58px;height:58px;margin:auto;border-radius:50%;background:'+(blue?"#1877f2":"#333")+';display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff">'+icon+'</div><div style="margin-top:7px;font-size:15px">'+label+'</div></div>';
+};
+uPop('<div style="position:relative;height:100dvh;background:#000;overflow:hidden">'+
+uMediaHtml("78dvh")+
+(uText?'<div style="position:absolute;top:42%;left:0;right:0;text-align:center;font-size:34px;font-weight:900;text-shadow:0 2px 8px #000">'+uText+'</div>':"")+
+(uSticker?'<div style="position:absolute;top:24%;right:22px;font-size:64px">'+uSticker+'</div>':"")+
+'<div style="position:absolute;top:16px;left:14px;right:14px;display:flex;align-items:center;gap:14px">'+
+'<span onclick="uploadMenu()" style="font-size:30px;cursor:pointer;text-shadow:0 1px 6px #000">‹</span>'+
+'<div onclick="uAudioScreen()" style="flex:1;background:rgba(40,40,40,.75);border-radius:26px;padding:10px 16px;cursor:pointer"><b>🎵 '+(uMusic||"Add audio")+'</b><br><span style="color:#ddd;font-size:14px">'+(uMusic?"Tap to change":"Discover suggestions")+'</span></div>'+
+'<span style="font-size:24px">•••</span></div>'+
+'<div style="position:absolute;left:0;right:0;bottom:0;background:#000;padding:18px 10px 24px">'+
+'<div style="height:3px;background:#444;margin-bottom:20px"><div style="height:3px;width:40%;background:#fff"></div></div>'+
+'<div style="display:flex;align-items:flex-start">'+
+btn("🎵","Audio","uAudioScreen()")+
+btn("✂️","Edit","uEditTools()")+
+btn("✨","Effects","uEffects()")+
+btn("Aa","Text","uAddText()")+
+btn("😊","Stickers","uStickers()")+
+btn("→","Next","uNextScreen()",true)+
+'</div><div id="uTool"></div></div></div>');
+}
+function uTool(html){
+document.getElementById("uTool").innerHTML='<div style="margin-top:18px;background:#1c1c1c;border-radius:16px;padding:16px">'+html+'</div>';
+}
+function uAudioScreen(){
+let list=["Mountain Ride Beat","Kawasaki Sound","Village Life","Desert Wind","Night Drive","Snow Peak","River Flow","City Lights","Happy Morning","Sad Piano","Action Race","Calm Guitar","Drum Beat","Bass Boost","Rain Sound","Ocean Waves","Helicopter Ride","Race Day"];
+let rows="";
+list.forEach(function(m){
+rows+='<div class="uMusicRow" data-name="'+m.toLowerCase()+'" onclick="uPickMusic(\''+m+'\')" style="display:flex;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid #8883;cursor:pointer"><span style="width:50px;height:50px;border-radius:12px;background:#e7f3ff;display:flex;align-items:center;justify-content:center;font-size:25px">🎵</span><b>'+m+'</b>'+(uMusic===m?'<span style="margin-left:auto;color:#1877f2;font-size:22px;font-weight:800">✓</span>':"")+'</div>';
+});
+uPop('<div style="background:'+(typeof dark!=="undefined"&&dark?"#000":"#fff")+';color:'+(typeof dark!=="undefined"&&dark?"#fff":"#111")+';min-height:100%;padding:16px;box-sizing:border-box">'+
+'<div style="display:flex;align-items:center;gap:16px"><span onclick="uEditScreen()" style="font-size:26px;cursor:pointer">←</span><b style="font-size:20px">Add audio</b></div>'+
+'<input placeholder="Search music" oninput="uFilterMusic(this.value)" style="width:100%;box-sizing:border-box;margin-top:18px;padding:15px;border:1px solid #ccd0d5;border-radius:12px;font-size:17px;background:transparent;color:inherit">'+
+rows+'</div>');
+}
+function uFilterMusic(q){
+q=q.trim().toLowerCase();
+document.querySelectorAll(".uMusicRow").forEach(function(r){
+r.style.display=r.dataset.name.indexOf(q)>-1?"flex":"none";
+});
+}
+function uPickMusic(m){uMusic=m;uEditScreen()}
+function uEditTools(){
+uTool('<b style="font-size:18px">Edit</b>'+
+'<div style="margin-top:14px">Video volume <input type="range" min="0" max="100" value="100" style="width:100%" oninput="uVol(this.value)"></div>'+
+'<div style="margin-top:10px">Speed <input type="range" min="50" max="200" value="100" style="width:100%" oninput="uSpeed(this.value)"></div>'+
+'<div style="display:flex;gap:10px;margin-top:14px">'+
+'<button onclick="uSeek(-5)" style="flex:1;padding:12px;border:0;border-radius:10px;background:#333;color:#fff;font-weight:700;cursor:pointer">⏪ 5s</button>'+
+'<button onclick="uPlayPause()" style="flex:1;padding:12px;border:0;border-radius:10px;background:#333;color:#fff;font-weight:700;cursor:pointer">⏯ Play / Pause</button>'+
+'<button onclick="uSeek(5)" style="flex:1;padding:12px;border:0;border-radius:10px;background:#333;color:#fff;font-weight:700;cursor:pointer">5s ⏩</button></div>');
+}
+function uVol(v){let x=document.getElementById("uVideo");if(x)x.volume=v/100}
+function uSpeed(v){let x=document.getElementById("uVideo");if(x)x.playbackRate=v/100}
+function uSeek(s){let x=document.getElementById("uVideo");if(x)x.currentTime=Math.max(0,x.currentTime+s)}
+function uPlayPause(){let x=document.getElementById("uVideo");if(x){if(x.paused)x.play();else x.pause()}}
+function uEffects(){
+let fx=[["Normal",""],["Bright","brightness(1.25)"],["Dark","brightness(.75)"],["Warm","sepia(.55)"],["Cool","hue-rotate(25deg)"],["Black & white","grayscale(1)"],["Vivid","saturate(1.8)"]];
+let h='<b style="font-size:18px">Effects</b><div style="display:flex;gap:10px;overflow-x:auto;margin-top:14px">';
+fx.forEach(function(f){
+h+='<button onclick="uPickEffect(\''+f[1]+'\')" style="padding:12px 16px;border:0;border-radius:22px;background:#333;color:#fff;font-weight:700;white-space:nowrap;cursor:pointer">'+f[0]+'</button>';
+});
+uTool(h+'</div>');
+}
+function uPickEffect(f){uFilter=f;uEditScreen()}
+function uAddText(){
+let t=prompt("Text likho",uText);
+if(t!==null){uText=t;uEditScreen()}
+}
+function uStickers(){
+let s=["😱","🔥","❤️","😎","🏍️","⭐","👍","🎉"];
+let h='<b style="font-size:18px">Stickers</b><div style="display:flex;gap:14px;margin-top:14px;overflow-x:auto">';
+s.forEach(function(x){h+='<span onclick="uPickSticker(\''+x+'\')" style="font-size:42px;cursor:pointer">'+x+'</span>'});
+uTool(h+'</div>');
+}
+function uPickSticker(s){uSticker=s;uEditScreen()}
+function uRow(icon,title,sub,fn){
+return '<div onclick="'+fn+'" style="display:flex;align-items:center;gap:16px;padding:17px 4px;border-bottom:1px solid #8883;cursor:pointer"><span style="font-size:27px;width:34px;text-align:center">'+icon+'</span><div style="flex:1"><div style="font-size:18px">'+title+'</div>'+(sub?'<div style="color:#888;font-size:15px;margin-top:2px">'+sub+'</div>':"")+'</div><span style="font-size:24px;color:#888">›</span></div>';
+}
+function uToggle(on,fn){
+return '<span onclick="'+fn+'" style="width:58px;height:34px;border-radius:20px;background:'+(on?"#1877f2":"#ccd0d5")+';display:inline-flex;align-items:center;padding:3px;box-sizing:border-box;cursor:pointer;justify-content:'+(on?"flex-end":"flex-start")+'"><span style="width:28px;height:28px;border-radius:50%;background:#fff"></span></span>';
+}
+function uNextScreen(){
+let cap=document.getElementById("uCaption");
+if(cap)uCaption=cap.value;
+uPop('<div style="background:'+(typeof dark!=="undefined"&&dark?"#000":"#fff")+';color:'+(typeof dark!=="undefined"&&dark?"#fff":"#111")+';min-height:100%;box-sizing:border-box;padding-bottom:110px">'+
+'<div style="display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid #8883;position:sticky;top:0;background:inherit;z-index:2">'+
+'<span onclick="uEditScreen()" style="font-size:26px;cursor:pointer">←</span><b style="font-size:20px">New reel</b>'+avatar(36)+'</div>'+
+'<div style="padding:18px 16px 0">'+
+'<div style="position:relative;width:210px;margin:auto;border-radius:16px;overflow:hidden">'+uMediaHtml("320px")+
+'<span onclick="uEditScreen()" style="position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.65);color:#fff;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer">🖼️ Edit cover</span></div>'+
+(uMusic?'<div style="text-align:center;margin-top:14px">🎵 <b>'+uMusic+'</b></div>':"")+
+'<textarea id="uCaption" placeholder="Add a caption..." style="width:100%;box-sizing:border-box;height:76px;border:0;outline:0;background:transparent;color:inherit;font-size:20px;margin-top:20px;resize:none">'+uCaption+'</textarea>'+
+'<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">'+
+'<span onclick="uLocationPick()" style="border:1px solid #ccd0d5;padding:11px 18px;border-radius:24px;font-size:17px;cursor:pointer">📍 '+(uLocation||"Location")+'</span>'+
+'<span onclick="uTagPick()" style="border:1px solid #ccd0d5;padding:11px 18px;border-radius:24px;font-size:17px;cursor:pointer">👥 '+(uTag||"Tag/collaborate")+'</span></div>'+
+'<div style="margin-top:18px;border-top:1px solid #8883">'+
+uRow("🌍","Who can see this reel?",uAudience,"uAudiencePick()")+
+uRow("🕐","Scheduling options","","uSchedule()")+
+uRow("➕","Share to story",uStory?"On":"Story privacy is set to Public.","uStory=!uStory;uNextScreen()")+
+uRow("👥","Share to groups","Off","uInfo('Share to groups')")+
+uRow("↗️","Sharing to Instagram","","uInfo('Sharing to Instagram')")+
+uRow("💰","Monetization","","uInfo('Monetization')")+
+uRow("🛍️","Add affiliate link","","uInfo('Add affiliate link')")+
+uRow("🔗","Add a link","","uInfo('Add a link')")+
+uRow("💬","Tap to message","","uInfo('Tap to message')")+
+uRow("CC","Closed captions","On • Require review","uInfo('Closed captions')")+
+uRow("🏷️","Topic","","uTopic()")+
+uRow("🧪","A/B tests","","uInfo('A/B tests')")+
+uRow("▶️","Add to playlist","","uInfo('Add to playlist')")+
+'<div style="display:flex;align-items:center;gap:16px;padding:17px 4px;border-bottom:1px solid #8883"><span style="font-size:27px;width:34px;text-align:center">📣</span><div style="flex:1"><div style="font-size:18px">Boost reel</div><div style="color:#888;font-size:15px">'+(uBoost?"On":"Off")+'</div></div>'+uToggle(uBoost,"uBoost=!uBoost;uNextScreen()")+'</div>'+
+'<div style="display:flex;align-items:center;gap:16px;padding:17px 4px;border-bottom:1px solid #8883"><span style="font-size:27px;width:34px;text-align:center">✨</span><div style="flex:1"><div style="font-size:18px">Add AI label</div><div style="color:#888;font-size:15px">This label is required for realistic content that\'s created or edited with AI.</div></div>'+uToggle(uAI,"uAI=!uAI;uNextScreen()")+'</div>'+
+'<div style="text-align:center;padding:20px 10px;color:#888">✅ No copyright issues found at this time. Your reel is OK to post.</div>'+
+'</div></div>'+
+'<div style="position:fixed;left:0;right:0;bottom:0;background:inherit;padding:14px 16px;display:flex;gap:14px;border-top:1px solid #8883">'+
+'<button onclick="uEditScreen()" style="width:64px;border:0;border-radius:14px;background:#e4e6eb;font-size:24px;cursor:pointer">⬇️</button>'+
+'<button onclick="uShareNow()" style="flex:1;padding:17px;border:0;border-radius:14px;background:#1877f2;color:#fff;font-size:20px;font-weight:800;cursor:pointer">Share now</button></div></div>');
+}
+function uSaveCaption(){let c=document.getElementById("uCaption");if(c)uCaption=c.value}
+function uLocationPick(){uSaveCaption();let v=prompt("Location",uLocation);if(v!==null){uLocation=v;uNextScreen()}}
+function uTagPick(){uSaveCaption();let v=prompt("Tag / collaborate",uTag);if(v!==null){uTag=v;uNextScreen()}}
+function uAudiencePick(){uSaveCaption();uAudience=uAudience==="Public"?"Only me":"Public";uNextScreen()}
+function uSchedule(){uSaveCaption();let v=prompt("Schedule time, example: 10:00 PM");if(v)alert("Scheduled: "+v)}
+function uTopic(){uSaveCaption();let v=prompt("Topic");if(v){uCaption=(uCaption?uCaption+" ":"")+"#"+v.replace(/\s+/g,"");uNextScreen()}}
+function uInfo(name){alert(name)}
+function uShareNow(){
+uSaveCaption();
+let text=uCaption;
+if(uText)text=(text?text+" ":"")+uText;
+if(uSticker)text=(text?text+" ":"")+uSticker;
+if(uMusic)text=(text?text+" ":"")+"🎵 "+uMusic;
+if(uLocation)text=(text?text+" ":"")+"📍 "+uLocation;
+if(uTag)text=(text?text+" ":"")+"with "+uTag;
+if(uAI)text=(text?text+" ":"")+"AI label";
+let p=posts();
+p.unshift({name:myName(),text:text,media:uMedia,type:uType,time:"Just now",audience:uAudience,likes:0,shares:0,views:0,views3:0,comments:[]});
+savePosts(p);
+uMedia=null;uMusic="";uText="";uSticker="";uFilter="";uCaption="";uLocation="";uTag="";uStory=false;uBoost=false;uAI=false;
+uClose();
+if(typeof homeScreen==="function")homeScreen();else location.reload();
+}
+  </script>
