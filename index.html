@@ -1546,3 +1546,140 @@ onkeydown="if(event.key==='Enter')askBot('${p.id}')">
 };
 if(me)profile();
 </script>
+<script>
+/* FIX 8 - Golay - + se set, Dark kaala, Bot chat, Uper wala menu */
+
+/* Dark mode: screen kaali, sab nazar aye */
+let st8=document.createElement("style");
+st8.textContent=`
+html.jsdark body,html.jsdark #main{background:#000!important;color:#fff!important}
+html.jsdark #main [style*="background:#fff"],
+html.jsdark #main [style*="background: #fff"],
+html.jsdark #main [style*="background:#faf8ff"],
+html.jsdark #main [style*="background:#f5f8fc"],
+html.jsdark #main .card{
+background:#1c1c1e!important;color:#fff!important;border-color:#333!important}
+html.jsdark #main [style*="background:#fff"] *,
+html.jsdark #main [style*="background:#faf8ff"] *,
+html.jsdark #main [style*="background:#f5f8fc"] *,
+html.jsdark #main .card *{color:#fff!important}
+html.jsdark #main small{color:#bbb!important}
+html.jsdark input{background:#2c2c2e!important;color:#fff!important;border-color:#444!important}
+html.jsdark video,html.jsdark img{opacity:1!important;filter:none!important}
+`;
+document.head.appendChild(st8);
+function checkDark(){
+let bg=getComputedStyle(document.body).backgroundColor;
+let m=bg.match(/\d+/g);
+let dark=document.body.classList.contains("dark")||
+document.documentElement.classList.contains("dark")||
+document.body.dataset.theme==="dark"||
+(m&&(+m[0]+ +m[1]+ +m[2])<200);
+document.documentElement.classList.toggle("jsdark",!!dark);
+}
+new MutationObserver(checkDark).observe(document.documentElement,
+{attributes:true,subtree:true,attributeFilter:["class","style","data-theme"]});
+setInterval(checkDark,700);checkDark();
+
+/* Golay tap karo to wahin - + ajaye, type wala khana nahi */
+setTarget=function(key,label){
+let old=document.getElementById("setGol");
+if(old)old.remove();
+let box=document.createElement("div");
+box.id="setGol";
+box.style.cssText="text-align:center;padding:14px;margin:6px 0;background:#f5f8fc;border-radius:16px";
+box.innerHTML=`<b>${label}</b>
+<div style="display:flex;align-items:center;justify-content:center;gap:22px;margin-top:10px">
+<button onclick="golChange('${key}',-1)" style="width:52px;height:52px;border-radius:50%;border:0;background:#e4e6eb;font-size:28px;font-weight:800">−</button>
+<b id="golNum" style="font-size:30px;min-width:50px">${window._targets[key]}</b>
+<button onclick="golChange('${key}',1)" style="width:52px;height:52px;border-radius:50%;border:0;background:#1877f2;color:#fff;font-size:28px;font-weight:800">+</button>
+</div>
+<button class="btn" style="margin-top:12px" onclick="golDone()">Done</button>`;
+let heads=[...document.querySelectorAll("div")].filter(d=>d.textContent.trim()==="This week ›");
+let row=heads.length?heads[0].nextElementSibling:null;
+if(row&&row.parentNode)row.parentNode.insertBefore(box,row.nextSibling);
+else main.appendChild(box);
+box.scrollIntoView({behavior:"smooth",block:"center"});
+};
+golChange=function(key,d){
+window._targets[key]=Math.max(1,window._targets[key]+d);
+document.getElementById("golNum").textContent=window._targets[key];
+localStorage.setItem("js_targets",JSON.stringify(window._targets));
+};
+golDone=function(){dash()};
+
+/* Profile ke uper wala: jahan tap karo kaam kare */
+document.addEventListener("click",function(e){
+let t=e.target;
+if(t.closest("#coverMenu"))return;
+let txt=(t.textContent||"").trim();
+let y=e.clientY;
+if(y<320&&(txt==="•••"||txt.includes("•••")&&txt.length<12)){
+e.stopPropagation();coverMenu();
+}else if(y<320&&txt==="☰"){
+e.stopPropagation();coverMenu();
+}else if(y<320&&txt==="✏️"){
+e.stopPropagation();editP();
+}else if(y<320&&txt==="🔍"){
+e.stopPropagation();coverMenu();
+}
+},true);
+
+/* Bot chat ki tarha */
+assistantBot=function(p){
+let eng=(p.likes||0)+(p.comments||[]).length+(p.shares||0);
+let v=p.views||0,rate=v?Math.round(eng/v*100):0;
+let msg=!v?"Is video ko abhi views nahi aye. Video share karo, phir main asal performance bataon ga."
+:eng===0?"Is video ko "+v+" views aye hain lekin engagement abhi 0 hai. Title mein sawal likho jesy Who Won, taake log comment karen."
+:rate>=5?"Bohat acha ja raha hai. "+v+" views par "+eng+" engagement aya hai, matlab "+rate+"%. Isi tarah ki agli video banao."
+:"Is video ko "+v+" views aur "+eng+" engagement mila hai, matlab "+rate+"%. Pehle 2 second mein zor wala scene rakho taake log ruken.";
+return `<div style="border:1px solid #e5e0ff;background:#faf8ff;border-radius:16px;padding:14px;margin:16px 0">
+<p style="margin:0 0 10px"><span style="color:#7b61ff;font-size:20px">✦</span>
+<b> Creator assistant</b></p>
+<div id="botChat" style="max-height:320px;overflow-y:auto;padding:4px">
+<div style="background:#fff;border-radius:16px 16px 16px 4px;padding:10px 14px;margin:0 40px 8px 0">${msg}</div>
+</div>
+<div class="row" style="margin-top:8px">
+<input id="botQ" class="grow" placeholder="Message likho..."
+style="padding:12px 16px;border:1px solid #ddd;border-radius:99px"
+onkeydown="if(event.key==='Enter')askBot('${p.id}')">
+<button class="btn" style="border-radius:99px" onclick="askBot('${p.id}')">➤</button>
+</div></div>`;
+};
+askBot=function(id){
+let p=findP(id);if(!p)return;
+let inp=document.getElementById("botQ");
+let qRaw=inp.value.trim();if(!qRaw)return;
+inp.value="";
+let chat=document.getElementById("botChat");
+chat.innerHTML+=`<div style="background:#1877f2;color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;margin:0 0 8px 40px;text-align:right">${esc(qRaw)}</div>`;
+let q=qRaw.toLowerCase();
+let eng=(p.likes||0)+(p.comments||[]).length+(p.shares||0);
+let v=p.views||0,rate=v?Math.round(eng/v*100):0;
+let countries=Object.entries(p.viewCountries||{}).sort((a,b)=>b[1]-a[1]);
+let ans="";
+if(q.includes("view"))ans="Is video ko abhi tak "+v+" views aye hain.";
+else if(q.includes("engag")||q.includes("like")||q.includes("comment"))
+ans="Engagement "+eng+" hai. Likes "+(p.likes||0)+", comments "+(p.comments||[]).length+", shares "+(p.shares||0)+". Views ke hisab se "+rate+"% banta hai.";
+else if(q.includes("country")||q.includes("mulk")||q.includes("kahan"))
+ans=countries.length?"Sab se zyada "+countries[0][0]+" se dekha gaya hai, "+countries[0][1]+" bar. Saaray mulk neeche Countries walay khanay mein hain.":"Abhi country data nahi aya. Jo asal mein dekhega, usi ka mulk ayega.";
+else if(q.includes("kab")||q.includes("time")||q.includes("agli"))
+ans="Ye video "+new Date(p.time).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+" par lagi thi aur "+v+" views aye. Agli video bhi isi time par lagao, phir main bataon ga konsa time behtar hai.";
+else if(q.includes("earn")||q.includes("pais")||q.includes("dollar"))
+ans="Abhi earnings $0.00 hain. Jab monetization on hoga tab asal paisay yahan ayenge.";
+else if(q.includes("follow"))ans="Is video se abhi 0 follows aye hain.";
+else if(q.includes("gender")||q.includes("mard")||q.includes("aurat"))
+ans="Gender ka data abhi nahi aya. Jo asal mein dekhega, usi ka data Demographics mein ayega.";
+else if(q.includes("salam")||q.includes("hello")||q.includes("hi"))
+ans="Walaikum salam! Is video ki performance ke baray mein kuch bhi pooch lo, views, engagement, country, jo marzi.";
+else if(q.includes("kaisa")||q.includes("kaisi")||q.includes("performance")||q.includes("sahi")||q.includes("acha"))
+ans=v?("Performance ye hai: "+v+" views, "+eng+" engagement, matlab "+rate+"%. "+(rate>=5?"Ye acha ja raha hai, isi tarah ki agli video banao.":"Pehle 2 second mein zor wala scene rakho taake log ruken.")):"Abhi views nahi aye, is liye performance nahi bata sakta. Video share karo, phir poochna.";
+else ans="Ye baat main is video ke number se nahi bata sakta. Views, engagement, country, earnings ya agli video ke time ke baray mein pooch lo. Abhi is video ke "+v+" views aur "+eng+" engagement hain.";
+setTimeout(function(){
+chat.innerHTML+=`<div style="background:#fff;border-radius:16px 16px 16px 4px;padding:10px 14px;margin:0 40px 8px 0">${ans}</div>`;
+chat.scrollTop=chat.scrollHeight;
+},500);
+chat.scrollTop=chat.scrollHeight;
+};
+if(me)profile();
+</script>
