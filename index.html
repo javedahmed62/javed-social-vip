@@ -2697,3 +2697,64 @@ let logged="";try{logged=sessionStorage.getItem("jv_logged")||""}catch(e){}
 if(!logged)window.fbLogin();
 })();
 </script>
+<script>
+/* FIX 18 - Create open ho, account bane, usi number/email + password se login ho */
+function show18(mode){
+let d=document.getElementById("login14");
+if(!d){d=document.createElement("div");d.id="login14";document.body.appendChild(d)}
+d.style.cssText="position:fixed;inset:0;background:#fff;z-index:99999;padding:40px 22px;box-sizing:border-box;overflow-y:auto";
+let inp="width:100%;box-sizing:border-box;padding:16px;border:1px solid #ccd0d5;border-radius:12px;font-size:17px;margin-bottom:12px";
+let head='<div style="text-align:center;margin-bottom:28px"><div style="font-size:20px;color:#555">Welcome to</div><div style="font-size:30px;font-weight:800;color:#1877f2">Javed Social J.A</div></div>';
+if(mode==="create"){
+d.innerHTML=head+
+'<input id="n18" placeholder="Name" style="'+inp+'">'+
+'<input id="i18" placeholder="Mobile number or email" style="'+inp+'">'+
+'<input id="p18" type="password" placeholder="Password" style="'+inp+'">'+
+'<div id="e18" style="color:#e41e3f;font-weight:700;text-align:center;min-height:22px"></div>'+
+'<button onclick="create18()" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#42b72a;color:#fff">Sign up</button>'+
+'<button onclick="show18(\'login\')" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#e7f3ff;color:#1877f2;margin-top:14px">Log in</button>';
+}else{
+d.innerHTML=head+
+'<input id="i18" placeholder="Mobile number or email" style="'+inp+'">'+
+'<input id="p18" type="password" placeholder="Password" style="'+inp+'">'+
+'<div id="e18" style="color:#e41e3f;font-weight:700;text-align:center;min-height:22px"></div>'+
+'<button onclick="login18()" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#1877f2;color:#fff">Log in</button>'+
+'<button onclick="show18(\'create\')" style="width:100%;padding:15px;border:0;border-radius:12px;font-size:18px;font-weight:700;background:#42b72a;color:#fff;margin-top:14px">Create new account</button>';
+}
+}
+function acc18(){try{return JSON.parse(localStorage.getItem("jv_acc18")||"{}")}catch(e){return{}}}
+function enter18(name){
+window.me=name;
+try{localStorage.setItem("jv_name",name);sessionStorage.setItem("jv_logged","1")}catch(e){}
+let d=document.getElementById("login14");if(d)d.remove();
+if(typeof home==="function")home();
+}
+function create18(){
+let name=document.getElementById("n18").value.trim();
+let id=document.getElementById("i18").value.trim().toLowerCase();
+let pass=document.getElementById("p18").value;
+let err=document.getElementById("e18");
+if(!name){err.textContent="Write your name";return}
+if(!id){err.textContent="Write mobile number or email";return}
+if(pass.length<4){err.textContent="Password is too short";return}
+let a=acc18();a[id]={name:name,pass:pass};
+try{localStorage.setItem("jv_acc18",JSON.stringify(a))}
+catch(e){localStorage.removeItem("jv_cover");localStorage.setItem("jv_acc18",JSON.stringify(a))}
+enter18(name);
+}
+function login18(){
+let id=document.getElementById("i18").value.trim().toLowerCase();
+let pass=document.getElementById("p18").value;
+let err=document.getElementById("e18");
+let u=acc18()[id];
+if(!u||u.pass!==pass){err.textContent="Wrong number/email or password";return}
+enter18(u.name);
+}
+loginScreen14=function(){
+let logged="";try{logged=sessionStorage.getItem("jv_logged")||""}catch(e){}
+if(logged)return;
+if(document.getElementById("i18"))return;
+show18("login");
+};
+show18("login");
+</script>
