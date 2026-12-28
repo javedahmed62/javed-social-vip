@@ -295,3 +295,159 @@ shell('<div style="padding:18px"><b style="font-size:22px">Creator Dashboard</b>
 '<div style="background:'+(dark?"#222":"#f0f2f5")+';padding:18px;border-radius:16px"><b style="font-size:26px">'+stories().length+'</b><br>Stories</div></div></div>');
 }
   </script>
+<script>
+/* PROFILE DASHBOARD MENU FIX */
+function info(){try{return JSON.parse(localStorage.getItem("jv_info")||"{}")}catch(e){return{}}}
+function shell(inner){
+document.body.style.background=dark?"#000":"#fff";
+document.body.style.color=dark?"#fff":"#111";
+let a=document.getElementById("app");
+a.style.maxWidth="560px";a.style.padding="0 0 76px";
+a.innerHTML=
+'<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid '+(dark?"#333":"#ddd")+'">'+
+'<b style="color:#1877f2;font-size:22px">Javed Social J.A</b>'+
+'<span onclick="menuScreen()" style="font-size:26px;cursor:pointer">☰</span></div>'+
+inner+
+'<div style="position:fixed;left:0;right:0;bottom:0;background:'+(dark?"#111":"#fff")+';border-top:1px solid '+(dark?"#333":"#ddd")+';display:flex;justify-content:space-around;padding:12px 0;font-size:23px;z-index:9">'+
+'<span onclick="homeScreen()" style="cursor:pointer">🏠</span>'+
+'<span onclick="reelsScreen()" style="cursor:pointer">🎬</span>'+
+'<span onclick="uploadMenu()" style="cursor:pointer;background:#1877f2;color:#fff;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-6px">+</span>'+
+'<span onclick="assistantScreen()" style="cursor:pointer">✨</span>'+
+'<span onclick="profileScreen()" style="cursor:pointer">👤</span></div>';
+}
+function menuScreen(){
+let row='display:block;width:100%;text-align:left;padding:17px 4px;border:0;border-bottom:1px solid '+(dark?"#333":"#ddd")+';background:none;color:inherit;font-size:18px;cursor:pointer';
+shell('<div style="padding:18px"><b style="font-size:22px">Menu</b>'+
+'<button style="'+row+'" onclick="profileScreen()">👤 Profile</button>'+
+'<button style="'+row+'" onclick="editInfoScreen()">✏️ Edit info</button>'+
+'<button style="'+row+'" onclick="dashboardScreen()">📊 Creator Dashboard</button>'+
+'<button style="'+row+'" onclick="assistantScreen()">✨ Creator assistant</button>'+
+'<button style="'+row+'" onclick="dark=!dark;menuScreen()">🌙 Dark mode '+(dark?"On":"Off")+'</button>'+
+'<button style="'+row+'" onclick="loginScreen()">🚪 Log out</button></div>');
+}
+function profileScreen(){
+let p=posts(),mine=p.filter(function(x){return x.name===myName()}),list="",f=info();
+p.forEach(function(x,i){if(x.name===myName())list+=postHtml(x,i)});
+if(!list)list='<div style="text-align:center;color:#888;padding:30px">No posts yet</div>';
+let details="";
+[["bio",""],["work","💼 "],["college","🎓 "],["address","📍 "],["relation","❤️ "],["number","📱 "],["email","✉️ "]].forEach(function(k){
+if(f[k[0]])details+='<div style="margin-top:6px">'+k[1]+f[k[0]]+'</div>';
+});
+shell(
+'<div style="position:relative;height:210px;background:'+(myCover?'url('+myCover+') center/cover':'linear-gradient(135deg,#1877f2,#42b72a)')+'">'+
+'<label style="position:absolute;right:14px;bottom:14px;background:#fff;color:#111;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:19px">📷<input type="file" accept="image/*" hidden onchange="setCover(this)"></label></div>'+
+'<div style="text-align:center;margin-top:-52px;position:relative">'+avatar(104)+
+'<label style="position:absolute;margin-left:-32px;margin-top:72px;background:#e4e6eb;color:#111;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer">📷<input type="file" accept="image/*" hidden onchange="pickProfilePic(this)"></label>'+
+'<div style="font-size:26px;font-weight:800;margin-top:8px">'+myName()+'</div>'+
+'<div style="color:#888;margin:6px 0">'+mine.length+' posts</div>'+details+
+'<button onclick="editInfoScreen()" style="margin:14px 0;padding:11px 22px;border:0;border-radius:11px;background:#e7f3ff;color:#1877f2;font-weight:800;font-size:16px;cursor:pointer">Edit info</button></div>'+
+'<div style="display:flex;justify-content:space-around;border-top:1px solid '+(dark?"#333":"#ddd")+';border-bottom:1px solid '+(dark?"#333":"#ddd")+';padding:12px 0;font-weight:700;font-size:15px">'+
+'<span>Posts</span><span>About</span><span>Friends</span><span>Photos</span><span onclick="reelsScreen()" style="cursor:pointer">Reels</span><span onclick="dashboardScreen()" style="cursor:pointer">Dashboard</span></div>'+list);
+}
+function editInfoScreen(){
+let f=info();
+let inp='width:100%;box-sizing:border-box;padding:14px;border:1px solid '+(dark?"#444":"#ccd0d5")+';border-radius:12px;background:transparent;color:inherit;font-size:16px;margin-bottom:12px';
+shell('<div style="padding:18px"><span onclick="profileScreen()" style="font-size:24px;cursor:pointer">←</span> <b style="font-size:21px">Edit info</b><div style="height:18px"></div>'+
+'<input id="f_bio" placeholder="Bio" value="'+(f.bio||"")+'" style="'+inp+'">'+
+'<input id="f_work" placeholder="Work" value="'+(f.work||"")+'" style="'+inp+'">'+
+'<input id="f_college" placeholder="College" value="'+(f.college||"")+'" style="'+inp+'">'+
+'<input id="f_address" placeholder="Address" value="'+(f.address||"")+'" style="'+inp+'">'+
+'<input id="f_relation" placeholder="Relationship" value="'+(f.relation||"")+'" style="'+inp+'">'+
+'<input id="f_number" placeholder="Mobile number" value="'+(f.number||"")+'" style="'+inp+'">'+
+'<input id="f_email" placeholder="Email" value="'+(f.email||"")+'" style="'+inp+'">'+
+'<button onclick="saveInfo()" style="width:100%;padding:15px;border:0;border-radius:12px;background:#1877f2;color:#fff;font-size:18px;font-weight:800;cursor:pointer">Save</button></div>');
+}
+function saveInfo(){
+let f={};
+["bio","work","college","address","relation","number","email"].forEach(function(k){
+f[k]=document.getElementById("f_"+k).value.trim();
+});
+localStorage.setItem("jv_info",JSON.stringify(f));
+profileScreen();
+}
+let adjustPic="";
+function pickProfilePic(input){
+readFile(input,function(m){adjustPic=m;adjustScreen(100,50)});
+}
+function adjustScreen(scale,pos){
+shell('<div style="padding:18px;text-align:center"><b style="font-size:21px">Adjust profile picture</b>'+
+'<div style="width:220px;height:220px;border-radius:50%;overflow:hidden;margin:24px auto;background:#000">'+
+'<img src="'+adjustPic+'" style="width:100%;height:100%;object-fit:cover;object-position:center '+pos+'%;transform:scale('+(scale/100)+')"></div>'+
+'<div>Zoom</div><input type="range" min="100" max="220" value="'+scale+'" style="width:90%" oninput="adjustScreen(this.value,'+pos+')">'+
+'<div style="margin-top:12px">Up / Down</div><input type="range" min="0" max="100" value="'+pos+'" style="width:90%" oninput="adjustScreen('+scale+',this.value)">'+
+'<button onclick="saveAdjustedPic()" style="width:100%;padding:15px;border:0;border-radius:12px;background:#1877f2;color:#fff;font-size:18px;font-weight:800;cursor:pointer;margin-top:20px">Done</button></div>');
+}
+function saveAdjustedPic(){
+myPic=adjustPic;
+try{localStorage.setItem("jv_pic",myPic)}catch(e){}
+profileScreen();
+}
+function goals(){try{return JSON.parse(localStorage.getItem("jv_goals")||"[3,5,2]")}catch(e){return[3,5,2]}}
+function dashboardScreen(){
+let p=posts().filter(function(x){return x.name===myName()});
+let likes=0,comments=0,views=0;
+p.forEach(function(x){likes+=x.likes||0;comments+=x.comments?x.comments.length:0;views+=x.views||0});
+let g=goals(),circles="";
+g.forEach(function(n,i){
+circles+='<div onclick="goalTap('+i+')" style="width:104px;height:104px;border-radius:50%;border:10px solid #1877f2;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;cursor:pointer;box-sizing:border-box">'+n+'</div>';
+});
+let rows="";
+p.forEach(function(x){
+rows+='<div style="padding:13px 0;border-bottom:1px solid '+(dark?"#333":"#ddd")+'"><b>'+(x.text||"Post")+'</b><br><span style="color:#888">👁️ '+(x.views||0)+' &nbsp; 👍 '+(x.likes||0)+' &nbsp; 💬 '+(x.comments?x.comments.length:0)+'</span></div>';
+});
+if(!rows)rows='<div style="color:#888;padding:16px 0">No content yet</div>';
+shell('<div style="padding:18px"><span onclick="profileScreen()" style="font-size:24px;cursor:pointer">←</span> <b style="font-size:22px">Creator Dashboard</b>'+
+'<div style="display:flex;justify-content:space-around;margin:18px 0;font-weight:700"><span style="color:#1877f2;border-bottom:3px solid #1877f2;padding-bottom:6px">Analytics</span><span>Content</span><span>Community</span><span>Monetize</span></div>'+
+'<div style="display:flex;justify-content:space-around;margin:22px 0">'+circles+'</div>'+
+'<div id="goalBox"></div>'+
+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+'<div style="background:'+(dark?"#222":"#f0f2f5")+';padding:18px;border-radius:16px"><b style="font-size:27px">'+views+'</b><br>Views</div>'+
+'<div style="background:'+(dark?"#222":"#f0f2f5")+';padding:18px;border-radius:16px"><b style="font-size:27px">'+(likes+comments)+'</b><br>Engagement</div>'+
+'<div style="background:'+(dark?"#222":"#f0f2f5")+';padding:18px;border-radius:16px"><b style="font-size:27px">'+p.length+'</b><br>Posts</div>'+
+'<div style="background:'+(dark?"#222":"#f0f2f5")+';padding:18px;border-radius:16px"><b style="font-size:27px">'+stories().length+'</b><br>Stories</div></div>'+
+'<b style="display:block;margin:22px 0 4px;font-size:18px">Content performance</b>'+rows+'</div>');
+}
+function goalTap(i){
+let g=goals();
+document.getElementById("goalBox").innerHTML=
+'<div style="display:flex;align-items:center;justify-content:center;gap:22px;margin:6px 0 20px">'+
+'<button onclick="goalChange('+i+',-1)" style="width:48px;height:48px;border-radius:50%;border:0;background:#e7f3ff;color:#1877f2;font-size:26px;cursor:pointer">-</button>'+
+'<b style="font-size:30px">'+g[i]+'</b>'+
+'<button onclick="goalChange('+i+',1)" style="width:48px;height:48px;border-radius:50%;border:0;background:#e7f3ff;color:#1877f2;font-size:26px;cursor:pointer">+</button>'+
+'<button onclick="dashboardScreen()" style="padding:12px 22px;border:0;border-radius:11px;background:#1877f2;color:#fff;font-weight:800;cursor:pointer">Done</button></div>';
+}
+function goalChange(i,d){
+let g=goals();g[i]=Math.max(0,g[i]+d);
+localStorage.setItem("jv_goals",JSON.stringify(g));
+dashboardScreen();goalTap(i);
+}
+let chatLog=[];
+function assistantScreen(){
+let msgs="";
+chatLog.forEach(function(m){
+msgs+='<div style="text-align:'+(m.me?"right":"left")+';margin:10px 0"><span style="display:inline-block;max-width:82%;padding:11px 15px;border-radius:18px;background:'+(m.me?"#1877f2":(dark?"#222":"#f0f2f5"))+';color:'+(m.me?"#fff":"inherit")+'">'+m.text+'</span></div>';
+});
+if(!msgs)msgs='<div style="color:#888;text-align:center;padding:26px">Ask me about your views, likes, comments, or posts.</div>';
+shell('<div style="padding:18px"><span onclick="homeScreen()" style="font-size:24px;cursor:pointer">←</span> <b style="font-size:21px">✨ Creator assistant</b>'+
+'<div style="min-height:52vh">'+msgs+'</div>'+
+'<div style="display:flex;gap:8px;align-items:flex-end">'+
+'<textarea id="chatText" placeholder="Message" style="flex:1;box-sizing:border-box;min-height:58px;padding:14px;border:1px solid '+(dark?"#444":"#ccd0d5")+';border-radius:16px;background:transparent;color:inherit;font-size:17px"></textarea>'+
+'<button onclick="sendChat()" style="width:46px;height:46px;border-radius:50%;border:0;background:#1877f2;color:#fff;font-size:20px;cursor:pointer">➤</button></div></div>');
+}
+function sendChat(){
+let t=document.getElementById("chatText").value.trim();if(!t)return;
+chatLog.push({me:true,text:t});
+let p=posts().filter(function(x){return x.name===myName()});
+let likes=0,comments=0,views=0,best=null;
+p.forEach(function(x){likes+=x.likes||0;comments+=x.comments?x.comments.length:0;views+=x.views||0;if(!best||(x.likes||0)>(best.likes||0))best=x});
+let q=t.toLowerCase(),ans="";
+if(q.includes("view"))ans="You have "+views+" views on "+p.length+" posts.";
+else if(q.includes("like"))ans="You have "+likes+" likes in total.";
+else if(q.includes("comment"))ans="You have "+comments+" comments in total.";
+else if(q.includes("best")||q.includes("top"))ans=best?("Your best post is: "+(best.text||"your media post")+" with "+(best.likes||0)+" likes."):"You have no posts yet.";
+else if(q.includes("post")||q.includes("upload"))ans="You have uploaded "+p.length+" posts and "+stories().length+" stories.";
+else ans="Right now you have "+p.length+" posts, "+views+" views, "+likes+" likes, and "+comments+" comments.";
+chatLog.push({me:false,text:ans});
+assistantScreen();
+}
+  </script>
