@@ -47,9 +47,17 @@ body.dark .badge{background:#3a2f00}body.dark .hl div{background:#3a3b3c}
 <div style="font-size:34px">👑</div><div style="font-family:Georgia;font-size:64px;font-weight:bold;color:#b8860b;line-height:1">JA</div>
 <h1 style="color:#5c4300">Javed Social</h1><p>👑 <b style="color:#b8860b">VIP Professional</b> 👑</p>
 <input id="nm" value="Javed Ahmed"><input id="pw" type="password" placeholder="Password">
-<button class="btn gold" onclick="enter()">👑 Login karo</button>
-<button class="btn2" onclick="pw.type=pw.type=='password'?'text':'password'">👁️ Show / Hide password</button>
+<button class="btn gold" id="loginBtn" type="button">👑 Login karo</button>
+<button class="btn2" type="button" onclick="var p=document.getElementById('pw');p.type=p.type=='password'?'text':'password'">👁️ Show / Hide password</button>
 </div></div>
+<script>
+document.getElementById('loginBtn').onclick=function(){
+try{localStorage.jsName=document.getElementById('nm').value||'Javed Ahmed'}catch(e){}
+document.getElementById('login').style.display='none';
+document.getElementById('app').classList.remove('hide');
+if(window.home)home();
+};
+</script>
 <div id="app" class="hide"><header><div class="row">
 <div class="badge"><div>👑</div><div class="ja">JA</div></div>
 <b style="color:#b8860b;font-size:19px">Javed Social</b></div>
@@ -95,13 +103,12 @@ body.dark .badge{background:#3a2f00}body.dark .hl div{background:#3a3b3c}
 <div id="toast" class="hide"></div>
 <input type="file" id="fp" class="hide">
 <script>
-let me=localStorage.jsName||'Javed Ahmed',dp=localStorage.jsDp||'',cover=localStorage.jsCover||'';
-let posts=JSON.parse(localStorage.jsPosts||'[]'),stories=[],pend=null,sel={loc:'',mus:'',feel:'',tag:''},fx=0;
+let me='Javed Ahmed',dp='',cover='',posts=[],stories=[],pend=null,sel={loc:'',mus:'',feel:'',tag:''},fx=0;
+try{me=localStorage.jsName||me;dp=localStorage.jsDp||'';cover=localStorage.jsCover||'';posts=JSON.parse(localStorage.jsPosts||'[]')}catch(e){posts=[]}
 const $=i=>document.getElementById(i),show=i=>$(i).classList.remove('hide'),hide=i=>$(i).classList.add('hide');
-if(localStorage.jsDark=='1')document.body.classList.add('dark');
-function darkMode(){document.body.classList.toggle('dark');let d=document.body.classList.contains('dark');localStorage.jsDark=d?'1':'0';$('dmBtn').textContent=d?'☀️':'🌙';toast(d?'🌙 Dark mode on':'☀️ Light mode on')}
+try{if(localStorage.jsDark=='1')document.body.classList.add('dark')}catch(e){}
+function darkMode(){document.body.classList.toggle('dark');let d=document.body.classList.contains('dark');try{localStorage.jsDark=d?'1':'0'}catch(e){}$('dmBtn').textContent=d?'☀️':'🌙';toast(d?'🌙 Dark mode on':'☀️ Light mode on')}
 function toast(t){$('toast').textContent=t;show('toast');setTimeout(()=>hide('toast'),2200)}
-function enter(){me=$('nm').value||'Javed Ahmed';localStorage.jsName=me;hide('login');show('app');$('dmBtn').textContent=document.body.classList.contains('dark')?'☀️':'🌙';home()}
 function dpImg(c){return dp?'<img class="'+c+'" src="'+dp+'">':'<div class="'+c+'" style="display:flex;align-items:center;justify-content:center;font-weight:bold;color:#b8860b">JA</div>'}
 function save(){try{localStorage.jsPosts=JSON.stringify(posts.map(p=>({cap:p.cap,loc:p.loc,mus:p.mus,img:p.img||'',likes:p.likes||0,com:p.com||0})))}catch(e){}}
 function addTag(t){$('cap').value=($('cap').value+' '+t).trim()}
@@ -119,7 +126,7 @@ openTool('<h3>Chuno</h3>'+L.map(x=>'<button class="item" onclick="sel.'+k+'=\''+
 function postHtml(p,i){let m=p.url?'<video class="media" src="'+p.url+'" controls playsinline></video>':p.img?'<img class="media" src="'+p.img+'">':'';
 return '<div class="card"><div class="row">'+dpImg('dp')+'<div style="flex:1"><b>'+me+'</b> <span style="color:#1877f2">✔</span><br><small>🌍 Public '+(p.loc?'· '+p.loc:'')+'</small></div><button class="hbtn" onclick="posts.splice('+i+',1);save();home();toast(\'Delete ho gaya\')">⋯</button></div><p style="margin-top:8px">'+(p.cap||'')+'</p>'+m+(p.mus?'<p>🎵 '+p.mus+'</p>':'')+'<small>👍 '+(p.likes||0)+' · 💬 '+(p.com||0)+'</small><div class="actions"><button onclick="posts['+i+'].likes=(posts['+i+'].likes||0)+1;save();home()">👍 Like</button><button onclick="comBox('+i+')">💬 Comment</button><button onclick="toast(\'Share ho gaya ✔\')">↗ Share</button></div><div id="cb'+i+'"></div></div>'}
 function comBox(i){$('cb'+i).innerHTML='<div class="row"><input id="ci'+i+'" placeholder="Comment likho..." style="flex:1"><button class="btn" style="width:auto;padding:12px 18px" onclick="if(document.getElementById(\'ci'+i+'\').value){posts['+i+'].com=(posts['+i+'].com||0)+1;save();home();toast(\'Comment lag gaya ✔\')}">➤</button></div>'}
-function home(){$('main').innerHTML='<div class="card"><div class="storyRow"><div class="story" onclick="pick(\'story\')">'+(dp?'<img src="'+dp+'">':'')+'<div class="plus">＋</div><b>Create story</b></div>'+stories.map(s=>'<div class="story">'+(s.url?'<video src="'+s.url+'" muted playsinline></video>':'<img src="'+s.img+'">')+'<b>'+me+'</b></div>').join('')+'</div></div><div class="card"><div class="row">'+dpImg('dp')+'<button class="btn2" style="border-radius:24px;text-align:left" onclick="pick(\'photo\')">What\'s on your mind?</button></div><div class="actions"><button onclick="pick(\'photo\')">🖼️ Photo</button><button onclick="pick(\'reel\')">🎬 Reel</button><button onclick="pick(\'video\')">🎥 Video</button></div></div>'+(posts.length?posts.map(postHtml).join(''):'<div class="card">Abhi kuch nahi, ＋ se reel lagao</div>');scrollTo(0,0)}
+function home(){me=document.getElementById('nm').value||me;$('main').innerHTML='<div class="card"><div class="storyRow"><div class="story" onclick="pick(\'story\')">'+(dp?'<img src="'+dp+'">':'')+'<div class="plus">＋</div><b>Create story</b></div>'+stories.map(s=>'<div class="story">'+(s.url?'<video src="'+s.url+'" muted playsinline></video>':'<img src="'+s.img+'">')+'<b>'+me+'</b></div>').join('')+'</div></div><div class="card"><div class="row">'+dpImg('dp')+'<button class="btn2" style="border-radius:24px;text-align:left" onclick="pick(\'photo\')">What\'s on your mind?</button></div><div class="actions"><button onclick="pick(\'photo\')">🖼️ Photo</button><button onclick="pick(\'reel\')">🎬 Reel</button><button onclick="pick(\'video\')">🎥 Video</button></div></div>'+(posts.length?posts.map(postHtml).join(''):'<div class="card">Abhi kuch nahi, ＋ se reel lagao</div>');scrollTo(0,0)}
 function reels(){let r=posts.filter(p=>p.url);$('main').innerHTML=r.length?r.map(p=>postHtml(p,posts.indexOf(p))).join(''):'<div class="card">Reel nahi, ＋ phir Reel lagao</div>'}
 function friends(){$('main').innerHTML='<div class="card"><h2>Friends</h2><p style="margin:10px 0">Followers <b>0</b> · Following <b>0</b></p><div class="row">'+dpImg('dp')+'<div><b>'+me+'</b><br><small>Tumhara apna account</small></div></div></div>'}
 function profile(){$('main').innerHTML='<div class="card" style="padding:0;overflow:hidden"><div style="position:relative">'+(cover?'<img class="cover" src="'+cover+'">':'<div class="cover"></div>')+'<button class="cam" style="right:12px;bottom:12px" onclick="pick(\'cover\')">📷</button></div><div style="padding:0 14px 14px"><div style="position:relative;width:132px;margin:-62px auto 0">'+dpImg('bigdp')+'<button class="cam" style="right:0;bottom:6px" onclick="pick(\'dp\')">📷</button></div><h1 style="text-align:center;margin-top:8px">'+me+' <span style="color:#1877f2">✔</span></h1><p style="text-align:center">👑 VIP Professional · @javedahmed62</p><div class="row" style="justify-content:space-around;text-align:center;margin:12px 0"><span><b>'+posts.length+'</b><br><small>Posts</small></span><span><b>0</b><br><small>Followers</small></span><span><b>0</b><br><small>Following</small></span></div><div class="row"><button class="btn" style="flex:1" onclick="pick(\'story\')">＋ Add story</button><button class="btn2" style="flex:1" onclick="toast(\'Edit profile jald ayega\')">✏️ Edit profile</button></div><button class="btn gold" onclick="dash()">📊 Professional Dashboard 👑</button><div class="storyRow" style="margin:10px 0"><div class="hl"><div>👑</div>VIP</div><div class="hl"><div>🏍️</div>Bike</div><div class="hl"><div>🎬</div>Reels</div><div class="hl"><div>📍</div>Quetta</div><div class="hl" onclick="pick(\'story\')"><div>＋</div>New</div></div><h3>About</h3><p>📍 Lives in Quetta</p><p>💼 Javed Social VIP</p><p>🎓 College</p><p>❤️ Relationship</p><div class="actions"><button onclick="profile()">All</button><button onclick="reels()">Reels</button><button onclick="home()">Photos</button><button onclick="friends()">Friends</button></div></div></div>'+posts.map(postHtml).join('');scrollTo(0,0)}
@@ -131,4 +138,4 @@ function pick(t){hide('menu1');let f=$('fp');f.value='';
 f.accept=(t=='photo'||t=='dp'||t=='cover'||t=='cam')?'image/*':(t=='reel'||t=='video'||t=='camv')?'video/*':'image/*,video/*';
 if(t=='cam'||t=='camv')f.setAttribute('capture','environment');else f.removeAttribute('capture');
 f.onchange=function(){let file=f.files[0];if(!file)return;
-if(t=='dp'||t=='cover'){let r=new FileReader();r.onload=function(){let img=new Image();img.onload=function(){let c=document.createElement('canvas');c.width=t=='cover'?1000:500;c.height=t=='cover'?560:500;let s=Math.max(c.width/img.width,c.height/img.height);c.getContext('2d').drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s
+if(t=='dp'||t=='cover'){let r=new FileReader();r.onload=
