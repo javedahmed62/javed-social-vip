@@ -1,4 +1,16 @@
 <script>
+/* BUTTON FIX - purana code beech mein na aye */
+document.addEventListener("click",function(e){
+let b=e.target.closest("#loginTop2 button");
+if(!b)return;
+e.preventDefault();
+e.stopPropagation();
+e.stopImmediatePropagation();
+if(b.textContent.includes("Create"))createTop2();
+else loginTop2();
+},true);
+</script>
+<script>
 /* LOGIN FORCE - screen lazmi aye */
 function createTop2(){
 createTop();
