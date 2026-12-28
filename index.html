@@ -1,4 +1,17 @@
 <script>
+/* SMART BUTTON - Name likha ho to account bane, khaali ho to login ho */
+setInterval(function(){
+window.createTop2=window.loginTop2=function(){
+let n=document.getElementById("nTop");
+if(n&&n.value.trim())createTop();
+else loginTop();
+if(sessionStorage.getItem("jv_logged")){
+let d=document.getElementById("loginTop2");if(d)d.remove();
+}
+};
+},500);
+</script>
+<script>
 /* CHECK - saved account screen par dikhao */
 setInterval(function(){
 let e=document.getElementById("eTop");
