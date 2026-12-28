@@ -1492,3 +1492,117 @@ uClose();
 if(typeof homeScreen==="function")homeScreen();else location.reload();
 }
   </script>
+<script>
+/* BOTTOM BUTTON FIX + VIDEO EVERYWHERE */
+function goHome(){if(typeof homeScreen==="function")homeScreen()}
+function goVideo(){
+if(typeof videoScreen==="function")videoScreen();
+else if(typeof videosScreen==="function")videosScreen();
+else if(typeof reelsScreen==="function")reelsScreen();
+else if(typeof reelScreen==="function")reelScreen();
+else videoTabScreen();
+}
+function goNotify(){
+if(typeof notificationsScreen==="function")notificationsScreen();
+else if(typeof notificationScreen==="function")notificationScreen();
+else if(typeof notifyScreen==="function")notifyScreen();
+}
+function goMenu(){
+if(typeof menuScreen==="function")menuScreen();
+else profileScreen();
+}
+function videoTabScreen(){
+let vids=myPosts().filter(function(x){return x.type==="video"});
+let h="";
+vids.forEach(function(x){
+h+='<div style="margin-bottom:18px"><video src="'+x.media+'" controls playsinline style="width:100%;max-height:520px;background:#000;border-radius:14px"></video>'+
+'<div style="padding:10px 4px"><b>'+(x.text||"")+'</b><br><span style="color:#888">👁️ '+(x.views||0)+' · ❤️ '+(x.likes||0)+'</span></div></div>';
+});
+if(!h)h='<div style="text-align:center;color:#888;padding:40px">No videos yet</div>';
+shell('<div style="padding:18px"><b style="font-size:24px">Video</b><div style="height:18px"></div>'+h+'</div>');
+}
+window.addEventListener("click",function(e){
+if(document.getElementById("uBox")||document.getElementById("cBox"))return;
+let y=e.clientY;
+if(y<window.innerHeight-95)return;
+let el=e.target,nav=null;
+for(let i=0;i<6&&el;i++){
+let r=el.getBoundingClientRect();
+if(r.height>35&&r.height<105&&r.bottom>=window.innerHeight-8&&r.width>window.innerWidth*0.7){
+nav=el;break;
+}
+el=el.parentElement;
+}
+if(!nav)return;
+let kids=[];
+for(let i=0;i<nav.children.length;i++){
+let r=nav.children[i].getBoundingClientRect();
+if(r.width>25)kids.push(nav.children[i]);
+}
+if(kids.length<3)kids=[nav];
+let idx=0;
+kids.forEach(function(k,i){
+let r=k.getBoundingClientRect();
+if(e.clientX>=r.left&&e.clientX<=r.right)idx=i;
+});
+let label=(kids[idx].innerText||"").trim().toLowerCase();
+e.preventDefault();
+e.stopPropagation();
+e.stopImmediatePropagation();
+if(label.indexOf("home")>-1||label==="🏠")return goHome();
+if(label.indexOf("video")>-1||label.indexOf("reel")>-1||label==="🎬"||label==="📺")return goVideo();
+if(label==="+"||label==="＋")return uploadMenu();
+if(label.indexOf("notif")>-1||label==="🔔")return goNotify();
+if(label.indexOf("menu")>-1||label==="☰")return goMenu();
+if(label.indexOf("profile")>-1)return profileScreen();
+let total=kids.length;
+if(total>=5){
+if(idx===0)return goHome();
+if(idx===1)return goVideo();
+if(idx===2)return uploadMenu();
+if(idx===3)return goNotify();
+return goMenu();
+}
+if(total===4){
+if(idx===0)return goHome();
+if(idx===1)return goVideo();
+if(idx===2)return goNotify();
+return goMenu();
+}
+if(idx===0)return goHome();
+if(idx===1)return goVideo();
+return goMenu();
+},true);
+function addMyVideosBelow(){
+if(document.getElementById("myVideosBelow"))return;
+let vids=myPosts().filter(function(x){return x.type==="video"});
+if(!vids.length)return;
+let grid="";
+vids.forEach(function(x){
+grid+='<div style="position:relative"><video src="'+x.media+'" playsinline style="width:100%;height:190px;object-fit:cover;background:#000;display:block"></video>'+
+'<span style="position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;padding:3px 8px;border-radius:8px;font-size:14px">👁️ '+(x.views||0)+'</span></div>';
+});
+let d=document.createElement("div");
+d.id="myVideosBelow";
+d.innerHTML='<div style="padding:18px 16px 10px"><b style="font-size:21px">Videos</b></div>'+
+'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding-bottom:90px">'+grid+'</div>';
+document.body.appendChild(d);
+}
+let oldProfileScreen=profileScreen;
+profileScreen=function(){
+oldProfileScreen();
+setTimeout(addMyVideosBelow,80);
+};
+["videoScreen","videosScreen","reelsScreen","reelScreen"].forEach(function(name){
+if(typeof window[name]==="function"){
+let old=window[name];
+window[name]=function(){
+old();
+setTimeout(function(){
+let hasVideo=document.querySelector("video");
+if(!hasVideo)videoTabScreen();
+},80);
+};
+}
+});
+</script>
