@@ -844,3 +844,249 @@ ${bar("Views hissa",PV?Math.round(v/PV*100):0)}`;
 };
 if(me)home();
 </script>
+<script>
+/* FIX 4 - Profile aur Dashboard pics jaisay */
+let pill="display:inline-block;padding:9px 18px;border-radius:99px;background:#e4e6eb;margin:0 6px 8px 0;font-weight:600";
+let pillOn="display:inline-block;padding:9px 18px;border-radius:99px;background:#e7f3ff;color:#1877f2;margin:0 6px 8px 0;font-weight:600";
+let box4="flex:1 1 42%;border:1px solid #ddd;border-radius:14px;padding:14px;background:#fff";
+let sec="font-size:24px;font-weight:800;margin:22px 0 10px";
+
+/* PROFILE pic jaisi */
+profile=function(tab){
+tab=tab||"all";
+let list=posts;
+if(tab=="reels")list=posts.filter(p=>p.blob&&p.blob.type.startsWith("video"));
+if(tab=="photos")list=posts.filter(p=>p.blob&&p.blob.type.startsWith("image"));
+let lives=about.address||"Quetta Cantonment, Balochistan, Pakistan";
+let fr=[["Tahir Sikandar","9"],["Sohail Katbar","15"],["Habib Ullah Ab...","15"],["RB Dada","20"]];
+main.innerHTML=`<div style="background:#fff;margin:-10px -10px 0">
+<div style="position:relative">
+${cover?`<img src="${cover}" style="width:100%;height:250px;object-fit:cover;display:block">`:'<div style="height:250px;background:linear-gradient(135deg,#3a4a5a,#b8860b)"></div>'}
+<div style="position:absolute;top:14px;left:16px;color:#fff;font-size:26px">☰</div>
+<div style="position:absolute;top:14px;right:16px;color:#fff;font-size:22px">✏️ 🔍 •••</div>
+<button class="icon" style="position:absolute;right:14px;bottom:44px" onclick="pick('cover')">📷</button>
+</div>
+<div style="border-radius:26px 26px 0 0;margin-top:-26px;background:#fff;position:relative;padding:0 16px 16px">
+<div style="text-align:center">
+<div style="display:inline-block;background:#fff;box-shadow:0 2px 10px #0003;border-radius:99px;padding:9px 18px;color:#555;position:relative;top:-18px">Current vibe...</div>
+<div style="position:relative;width:168px;margin:-8px auto 0">
+<div style="width:168px;height:168px;border-radius:50%;border:6px solid #1877f2;overflow:hidden;background:#b8860b;color:#fff;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900">
+${dp?`<img src="${dp}" style="width:100%;height:100%;object-fit:cover">`:esc((me||"J")[0].toUpperCase())}</div>
+<button class="icon" style="position:absolute;right:2px;bottom:8px" onclick="pick('dp')">📷</button>
+</div>
+<h1 style="margin:10px 0 2px;font-size:32px">${esc(me)} <span style="color:#999;font-size:22px">✔</span></h1>
+<div style="color:#555">Digital creator</div>
+<p><b>0 followers · 0 following</b></p>
+</div>
+<div class="row">
+<button class="btn" style="flex:1" onclick="dash()">📊 Dashboard</button>
+<button class="btn2" style="flex:1;padding:13px" onclick="openS('create')">+ Create</button>
+</div>
+<div style="margin-top:14px">
+<span style="${tab=="all"?pillOn:pill}" onclick="profile('all')">All</span>
+<span style="${tab=="reels"?pillOn:pill}" onclick="profile('reels')">Reels</span>
+<span style="${tab=="photos"?pillOn:pill}" onclick="profile('photos')">Photos</span>
+<span style="${pill}" onclick="profile('events')">Events</span>
+</div>
+<div class="row"><div style="${sec};flex:1">At a glance</div>
+<a style="color:#1877f2" onclick="editP()">See all</a></div>
+<p>📍 Lives in ${esc(lives)}</p>
+<p>🏠 From ${esc(lives)}</p>
+<p>🎂 Born ${esc(about.born||"June 1, 1999")}</p>
+${about.bio?`<p>✍️ ${esc(about.bio)}</p>`:""}
+<div class="row"><div style="${sec};flex:1">Friends</div>
+<a style="color:#1877f2">See all</a></div>
+<div class="row" style="align-items:flex-start;text-align:center">
+${fr.map(f=>`<div style="flex:1"><div style="width:72px;height:72px;border-radius:50%;background:#dfe6ee;margin:auto;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800">${f[0][0]}</div>
+<div style="margin-top:6px">${f[0]}</div><small>${f[1]} mutual friends</small></div>`).join("")}
+</div>
+<div class="row"><div style="${sec};flex:1">All posts</div>
+<a style="color:#1877f2">Filters</a></div>
+<div class="row">${dpH("dp")}
+<div class="grow" onclick="textPost()">What's on your mind?</div>
+<span style="font-size:24px" onclick="pick('photo')">🖼️</span></div>
+<div style="margin-top:12px">
+<span style="${pill};background:#fff;border:1px solid #ddd" onclick="pick('reel')">🎬 Reel</span>
+<span style="${pill};background:#fff;border:1px solid #ddd">🔴 Live</span>
+</div>
+<button class="btn2" style="width:100%;padding:14px">💬 Manage posts</button>
+</div></div>
+${tab=="events"?'<div class="card">Events nahi hain</div>':
+(list.length?list.map(postH).join(""):'<div class="card">Upload yahan show hogi</div>')}`;
+setTimeout(watchVideos,100);
+};
+
+/* DASHBOARD pics jaisa */
+window._dDays=30;
+function dData(days){
+let from=Date.now()-days*864e5,L=0,C=0,S=0,V=0;
+posts.forEach(p=>{
+L+=p.likes||0;C+=(p.comments||[]).length;S+=p.shares||0;
+(p.viewDates||[]).forEach(t=>{if(t>=from)V++});
+});
+return {views:V,eng:L+C+S,likes:L,comments:C,shares:S};
+}
+dash=function(days){
+if(days!==undefined)window._dDays=days;
+let d=window._dDays,a=dData(d),w=dData(7);
+let wp=posts.filter(p=>p.time>=Date.now()-7*864e5).length;
+let ws=stories.filter(s=>s.time>=Date.now()-7*864e5).length;
+let latest=posts[0];
+let circle=(n,t)=>`<div style="flex:1;text-align:center">
+<div style="width:104px;height:104px;border:10px solid #e7f0ff;border-radius:50%;margin:auto;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800">${n}</div>
+<p>${t}</p></div>`;
+main.innerHTML=`<div style="background:#fff;margin:-10px;padding:16px">
+<div class="row"><span style="font-size:28px" onclick="profile()">‹</span>
+<div class="grow" style="text-align:center;font-size:24px;font-weight:800">Creator Dashboard</div>
+<span style="font-size:22px">🔍</span>${dpH("dp")}</div>
+<div style="margin-top:16px;white-space:nowrap;overflow-x:auto">
+<span style="${pill}">Analytics</span>
+<span style="${pill}" onclick="dashContent()">Content</span>
+<span style="${pill}">Community</span>
+<span style="${pill}">Monetize</span></div>
+<div class="row" style="margin-top:10px">${dpH("dp")}
+<div><b style="font-size:20px">${esc(me)} ›</b><br><small>0 followers</small></div></div>
+<p style="margin-top:22px"><span style="color:#7b61ff;font-size:22px">✦</span>
+<small style="color:#555"> Creator assistant</small><br>
+<b style="font-size:20px">Keep your streak going, ${esc(me.split(" ")[0])}!</b></p>
+<p>Apni nayi video aaj share karna tumhara agla step hai.</p>
+<p style="font-size:18px">↗ <b>Find your best posting time today</b><br>
+<small>Get your video seen by more fans</small></p>
+<div style="${sec}">This week ›</div>
+<div class="row" style="align-items:flex-start">
+${circle(wp+"/7","Posts")}${circle(ws+"/7","Stories")}${circle(w.comments+"/10","Comments")}
+</div>
+<div style="${sec}">Analytics ›</div>
+<span style="${d==30?pillOn:pill};background:${d==30?"#e7f3ff":"#fff"}" onclick="dash(30)">30 days</span>
+<span style="${d==7?pillOn:pill};background:${d==7?"#e7f3ff":"#fff"}" onclick="dash(7)">7 days</span>
+<span style="${d==1?pillOn:pill};background:${d==1?"#e7f3ff":"#fff"}" onclick="dash(1)">Today</span>
+<div class="row" style="flex-wrap:wrap;align-items:stretch;margin-top:8px">
+<div style="${box4}"><small>Views</small><br><b style="font-size:26px">${a.views.toLocaleString()}</b></div>
+<div style="${box4}"><small>Approximate earnings</small><br><b style="font-size:26px">$0.00</b>
+<span style="float:right;color:#555">--</span></div>
+<div style="${box4}"><small>Engagement</small><br><b style="font-size:26px">${a.eng.toLocaleString()}</b></div>
+<div style="${box4}"><small>Follows</small><br><b style="font-size:26px">0</b></div>
+</div>
+<div style="${sec}" onclick="dashContent()">Content ›</div>
+<small>Latest post</small>
+${latest?`<div class="row" style="align-items:flex-start;margin-top:10px">
+<div style="flex:1" onclick="postDetails('${latest.id}')">
+${latest.blob&&latest.blob.type.startsWith("video")?
+`<video src="${latest.url}" style="width:100%;height:230px;object-fit:cover;border-radius:14px;background:#000"></video>`:
+(latest.url?`<img src="${latest.url}" style="width:100%;height:230px;object-fit:cover;border-radius:14px">`:"")}
+<p><b>${esc(latest.title||latest.cap||"Latest post")}</b><br>
+<small>🌍 ${new Date(latest.time).toLocaleString()}</small></p></div>
+<div style="flex:1">
+<div style="background:#f5f8fc;border-radius:12px;padding:12px;margin-bottom:8px"><small>Views</small><br><b style="font-size:22px">${latest.views||0}</b></div>
+<div style="background:#f5f8fc;border-radius:12px;padding:12px;margin-bottom:8px"><small>Earnings</small><br><b style="font-size:22px">$0.00</b></div>
+<div style="background:#f5f8fc;border-radius:12px;padding:12px;margin-bottom:8px"><small>Engagement</small><br><b style="font-size:22px">${(latest.likes||0)+(latest.comments||[]).length+(latest.shares||0)}</b></div>
+<div style="background:#f5f8fc;border-radius:12px;padding:12px"><small>Follows</small><br><b style="font-size:22px">0</b></div>
+</div></div>`:"<p>Abhi post nahi hai</p>"}
+<div style="${sec}">Community ›</div>
+<div style="background:#f5f8fc;border-radius:12px;padding:16px">No comments to respond to right now.</div>
+<div style="${sec}">Monetize ›</div>
+<div class="row" style="align-items:stretch">
+<div style="${box4}">🗂️<p><small>Content monetization</small><br><b>Invite only</b></p></div>
+<div style="${box4}">⭐<p><small>Stars</small><br><b>2 of 4 criteria met</b></p></div>
+</div>
+<div style="${sec}">Other</div>
+<button class="btn" onclick="profile()">← Profile</button>
+</div>`;
+};
+dashContent=function(){
+let sorted=[...posts].sort((a,b)=>(b.views||0)-(a.views||0));
+main.innerHTML=`<div style="background:#fff;margin:-10px;padding:16px">
+<div class="row"><span style="font-size:28px" onclick="dash()">‹</span>
+<div class="grow" style="text-align:center;font-size:24px;font-weight:800">Content</div>
+<span style="font-size:28px" onclick="openS('create')">+</span></div>
+<div style="margin-top:14px;white-space:nowrap;overflow-x:auto">
+<span style="${pillOn}">Library</span><span style="${pill};background:#fff">Collaborations</span>
+<span style="${pill};background:#fff">Inspiration hub</span><span style="${pill};background:#fff">Playlists</span></div>
+<div class="row" style="text-align:center;align-items:flex-start">
+<div style="flex:1"><b>Most viewed</b><br><small>Last 30 days</small></div>
+<div style="flex:1"><b>Most engaged</b><br><small>Last 30 days</small></div>
+<div style="flex:1"><b>Most follows</b><br><small>Last 30 days</small></div></div>
+<div style="margin-top:12px"><span style="${pill}">All time</span>
+<span style="${pillOn}">Filters</span><span style="${pillOn}">Views</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;margin-top:10px">
+${sorted.map(p=>`<div style="position:relative" onclick="postDetails('${p.id}')">
+${p.blob&&p.blob.type.startsWith("video")?
+`<video src="${p.url}" style="width:100%;height:190px;object-fit:cover;background:#000;display:block"></video>`:
+`<img src="${p.url}" style="width:100%;height:190px;object-fit:cover;display:block">`}
+<span style="position:absolute;left:8px;bottom:8px;color:#fff;font-weight:800;text-shadow:0 1px 4px #000">${(p.views||0).toLocaleString()}</span>
+</div>`).join("")||"<p>Video lagao, yahan grid mein ayegi</p>"}
+</div></div>`;
+};
+postDetails=function(id){
+let p=findP(id);if(!p)return;
+let eng=(p.likes||0)+(p.comments||[]).length+(p.shares||0);
+let rank=[...posts].sort((a,b)=>(b.views||0)-(a.views||0)).indexOf(p)+1;
+main.innerHTML=`<div style="background:#fff;margin:-10px;padding:16px">
+<div class="row"><span style="font-size:28px" onclick="dash()">‹</span>
+<div class="grow" style="text-align:center;font-size:24px;font-weight:800">Post details</div>
+<span>⧉ •••</span></div>
+<div style="max-width:320px;margin:18px auto;border:1px solid #eee;border-radius:16px;overflow:hidden">
+${p.blob&&p.blob.type.startsWith("video")?
+`<video src="${p.url}" controls playsinline style="width:100%;height:300px;object-fit:cover;background:#000"></video>`:
+`<img src="${p.url}" style="width:100%;height:300px;object-fit:cover">`}
+<p style="padding:0 14px"><b>${esc(p.title||p.cap||"Post")}</b></p></div>
+<p style="text-align:center;color:#555">🌍 ${p.aud} · ${new Date(p.time).toLocaleString()} · # ${rank} out of ${posts.length}</p>
+<p style="text-align:center"><span style="${pill};background:#fff;border:1px solid #ddd">➖ Performance opportunity</span></p>
+<p><span style="color:#7b61ff">✦</span> <small>Creator assistant</small></p>
+<p>Is video ki asal performance neeche hai. Jo log react karen, unhen follow ki invitation bhejo.</p>
+<p style="font-size:18px">👤 <b>Invite people to follow</b><br>
+<small>Turn people who reacted into followers</small></p>
+<div class="row" style="flex-wrap:wrap;align-items:stretch">
+<div style="${box4}"><small>Views</small><br><b style="font-size:26px">${(p.views||0).toLocaleString()}</b></div>
+<div style="${box4}"><small>Approximate earnings</small><br><b style="font-size:26px">$0.00</b></div>
+<div style="${box4}"><small>Engagement</small><br><b style="font-size:26px">${eng}</b></div>
+<div style="${box4}"><small>Follows</small><br><b style="font-size:26px">0</b></div>
+<div style="${box4}"><small>Rewatches</small><br><b style="font-size:26px">--</b><span style="float:right">🔒</span></div>
+</div>
+<div style="${sec}">${(p.views||0).toLocaleString()} Views ⓘ</div>
+<p><span style="color:#1877f2">●</span> This content &nbsp; <span style="color:#123[STRIPPED 52 bytes]0 0 320 130" style="width:100%">
+<line x1="0" y1="110" x2="320" y2="110" stroke="#ddd"/>
+<polyline fill="none" stroke="#123" stroke-dasharray="5" stroke-width="2" points="0,105 80,95 160,92 320,90"/>
+<polyline fill="none" stroke="#1877f2" stroke-width="3" points="0,108 70,100 120,92 160,${p.views?35:100} 320,${p.views?30:100}"/>
+</svg>
+<p>👤 Viewers <b style="float:right">${p.views||0}</b></p>
+<div style="${sec}">Retention ⓘ</div>
+<p><span style="color:#1877f2">●</span> This reel &nbsp; <span style="color:#ccc[STRIPPED 50 bytes]0 0 320 130" style="width:100%;background:#eef6ff">
+<polyline fill="none" stroke="#1877f2" stroke-width="3" points="0,15 90,15 130,45 190,70 260,100 320,112"/>
+</svg>
+<div style="${sec}">Views breakdown ⓘ</div>
+<div style="border:1px solid #ddd;border-radius:14px;padding:16px">
+<b style="font-size:20px">Views type</b>
+<p>Views <b style="float:right">${p.views||0}</b></p>${bar("",p.views?100:0)}
+<p>3-second views <b style="float:right">${Math.round((p.views||0)*.43)}</b></p>${bar("",p.views?43:0)}
+</div>
+<div style="${sec}">Where your views came from ⓘ</div>
+<div style="border:1px solid #ddd;border-radius:14px;padding:16px">
+<b style="font-size:20px">Traffic</b>
+<p>There might not be enough data on your content yet. Check back again later.</p></div>
+<div style="${sec}">${eng} Engagement ⓘ</div>
+<div style="border:1px solid #ddd;border-radius:14px;padding:16px">
+<b style="font-size:20px">${eng} engagement</b>
+<p>👍 Reactions <b style="float:right">${p.likes||0}</b></p>
+<p>🖱️ Clicks <b style="float:right">0</b></p>
+<p>💬 Comments <b style="float:right">${(p.comments||[]).length}</b></p>
+<p>↗️ Shares <b style="float:right">${p.shares||0}</b></p>
+<p>🔖 Saves <b style="float:right">0</b></p></div>
+<div style="${sec}">Reaction by type</div>
+<p style="font-size:26px;text-align:center">👍 ${p.likes||0} &nbsp; ❤️ 0 &nbsp; 😆 0 &nbsp; 😮 0 &nbsp; 😢 0 &nbsp; 😡 0</p>
+<div style="${sec}">Followers vs. non-followers</div>
+<div style="width:150px;height:150px;border:26px solid #123a63;border-radius:50%;margin:auto"></div>
+<p style="text-align:center"><b>100%</b> Non-followers &nbsp; <b>0%</b> Followers</p>
+<div style="${sec}">Demographics ⓘ</div>
+<div style="border:1px solid #ddd;border-radius:14px;padding:16px">
+<b style="font-size:20px">Age and gender</b>
+<p>Abhi data nahi hai. Jo asal mein dekhega, usi ka data ayega, ghalat nahi ayega.</p></div>
+<div style="${sec}">Tips for better performance ›</div>
+<div style="border:1px solid #ddd;border-radius:14px;padding:16px">
+<b>Focus on what your audience likes</b>
+<p>Jo video zyada chale, usi tarah ki agli video banao.</p></div>
+<button class="btn" onclick="dash()">← Dashboard</button>
+</div>`;
+};
+if(me)profile();
+</script>
