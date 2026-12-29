@@ -2956,3 +2956,126 @@ if(msg==="Music add ho gaya")return;
 jaOldToast(msg);
 };
 </script>
+<script>
+/* MUSIC VOLUME PAKKA + MUSIC SIRF VIDEO PAR */
+function jaAllAudio(){
+return Array.prototype.slice.call(document.querySelectorAll("audio"));
+}
+function jaSetVolumes(){
+document.querySelectorAll("video").forEach(function(v){
+v.volume=window.jaMix.videoVol;
+v.muted=window.jaMix.videoVol===0;
+});
+jaAllAudio().forEach(function(a){
+a.volume=window.jaMix.musicVol;
+a.muted=window.jaMix.musicVol===0;
+});
+if(window.jaMix.audio){
+window.jaMix.audio.volume=window.jaMix.musicVol;
+window.jaMix.audio.muted=window.jaMix.musicVol===0;
+}
+}
+jaApplyVolumes=jaSetVolumes;
+setInterval(function(){
+jaSetVolumes();
+let v=jaUploadVideo();
+let a=document.getElementById("jaMusicAudio");
+if(!a)return;
+let videoOn=v&&!v.paused&&!v.ended&&v.offsetParent!==null;
+if(videoOn){
+if(a.paused)a.play().catch(function(){});
+}else{
+if(!a.paused)a.pause();
+}
+},300);
+function jaBar(id,percent){
+return '<div id="'+id+'" style="flex:1;height:38px;display:flex;align-items:center;cursor:pointer;touch-action:none">'+
+'<div style="position:relative;width:100%;height:14px;background:#555;border-radius:8px;pointer-events:none">'+
+'<div id="'+id+'Fill" style="position:absolute;left:0;top:0;height:14px;width:'+percent+'%;background:#1877f2;border-radius:8px"></div>'+
+'<div id="'+id+'Knob" style="position:absolute;top:50%;left:'+percent+'%;transform:translate(-50%,-50%);width:16px;height:30px;background:#fff;border-radius:5px;box-shadow:0 1px 5px #0008"></div>'+
+'</div></div>';
+}
+function jaDragBar(id,setter){
+let bar=document.getElementById(id);
+if(!bar)return;
+function move(e){
+let r=bar.getBoundingClientRect();
+let x=(e.touches?e.touches[0].clientX:e.clientX);
+let p=Math.max(0,Math.min(100,Math.round((x-r.left)/r.width*100)));
+document.getElementById(id+"Fill").style.width=p+"%";
+document.getElementById(id+"Knob").style.left=p+"%";
+setter(p/100);
+jaSetVolumes();
+}
+bar.addEventListener("touchstart",function(e){e.preventDefault();e.stopPropagation();move(e)},{passive:false});
+bar.addEventListener("touchmove",function(e){e.preventDefault();e.stopPropagation();move(e)},{passive:false});
+bar.addEventListener("mousedown",move);
+bar.addEventListener("click",move);
+}
+jaMixSheet=function(){
+let m=window.jaMix;
+jaSheet('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:21px">Mix your audio</b>'+
+'<span id="jaMixClose" style="font-size:24px;cursor:pointer;padding:4px 10px">✕</span></div>'+
+'<div style="display:flex;align-items:center;gap:12px;margin-top:20px"><span style="font-size:24px">🔊</span>'+
+jaBar("jaVideoBar",Math.round(m.videoVol*100))+
+'<span style="color:#1877f2;font-weight:700;min-width:44px">Mute</span></div>'+
+'<div style="color:#888;font-size:14px;padding-left:40px">Video sound</div>'+
+'<div style="display:flex;align-items:center;gap:12px;margin-top:16px"><span style="font-size:24px">🎵</span>'+
+jaBar("jaMusicBar",Math.round(m.musicVol*100))+
+'<span id="jaMusicEdit2" style="color:#1877f2;font-weight:700;cursor:pointer;min-width:44px">Edit</span></div>'+
+'<div style="color:#888;font-size:14px;padding-left:40px">'+(m.music?m.music.title:"Music sound")+'</div>'+
+'<button id="jaAddMusicBtn2" style="width:100%;margin-top:22px;border:0;background:#1877f2;color:#fff;padding:16px;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer">🎵 Add music</button>'+
+'<button id="jaMixDone2" style="width:100%;margin-top:12px;border:0;background:#e4e6eb;color:#111;padding:16px;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer">Done</button>');
+jaDragBar("jaVideoBar",function(p){window.jaMix.videoVol=p});
+jaDragBar("jaMusicBar",function(p){window.jaMix.musicVol=p});
+document.getElementById("jaMixClose").onclick=function(){document.getElementById("jaSheet").remove()};
+document.getElementById("jaMixDone2").onclick=function(){document.getElementById("jaSheet").remove();jaSetVolumes()};
+document.getElementById("jaAddMusicBtn2").onclick=jaMusicSearch;
+document.getElementById("jaMusicEdit2").onclick=jaMusicSearch;
+};
+jaMusicSearch=function(){
+jaSheet('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:21px">Add music</b>'+
+'<span onclick="jaMixSheet()" style="font-size:24px;cursor:pointer;padding:4px 10px">✕</span></div>'+
+'<div style="display:flex;gap:10px;margin-top:16px">'+
+'<input id="jaMusicInput" placeholder="Search song or singer" style="flex:1;padding:14px;border:1px solid #ccd0d5;border-radius:24px;font-size:16px;background:transparent;color:inherit">'+
+'<button id="jaMusicGo" style="border:0;background:#1877f2;color:#fff;padding:13px 18px;border-radius:24px;font-weight:800;cursor:pointer">Search</button></div>'+
+'<div id="jaMusicResults" style="margin-top:12px;color:#888;text-align:center;padding:18px">Song ka naam likh kar Search dabao</div>');
+function go(){
+let q=document.getElementById("jaMusicInput").value.trim();
+let box=document.getElementById("jaMusicResults");
+if(!q)return;
+box.innerHTML="Searching...";
+fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&limit=20")
+.then(function(r){return r.json()})
+.then(function(data){
+let rows="";
+(data.results||[]).forEach(function(s,i){
+if(!s.previewUrl)return;
+rows+='<div data-ja-song="'+i+'" style="display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid #8883;cursor:pointer;text-align:left;color:inherit">'+
+'<img src="'+s.artworkUrl60+'" style="width:52px;height:52px;border-radius:9px">'+
+'<div style="flex:1"><b>'+s.trackName+'</b><br><span style="color:#888">'+s.artistName+'</span></div><span style="font-size:24px">▶️</span></div>';
+});
+box.innerHTML=rows||"No song found";
+box.querySelectorAll("[data-ja-song]").forEach(function(row){
+row.onclick=function(){
+let s=data.results[Number(row.getAttribute("data-ja-song"))];
+window.jaMix.music={title:s.trackName+" - "+s.artistName,url:s.previewUrl};
+jaAllAudio().forEach(function(a){a.pause();a.remove()});
+if(window.jaMix.audio)window.jaMix.audio.pause();
+let a=document.createElement("audio");
+a.id="jaMusicAudio";a.src=s.previewUrl;a.loop=true;
+a.volume=window.jaMix.musicVol;
+document.body.appendChild(a);
+window.jaMix.audio=a;
+let v=jaUploadVideo();
+if(v){v.play();a.play().catch(function(){})}
+jaMixSheet();
+};
+});
+})
+.catch(function(){box.innerHTML="Search nahi hua, dobara try karo"});
+}
+document.getElementById("jaMusicGo").onclick=go;
+document.getElementById("jaMusicInput").onkeydown=function(e){if(e.key==="Enter")go()};
+};
+</script>
