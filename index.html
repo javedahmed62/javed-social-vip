@@ -3379,3 +3379,162 @@ if(!a.paused)a.pause();
 });
 },300);
 </script>
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Javed Social J.A</title>
+<style>
+body{margin:0;font-family:Arial;background:#111;color:#fff}
+header{background:#000;color:gold;padding:14px;font-size:20px;font-weight:bold}
+input,textarea{width:92%;padding:12px;margin:6px 0;border-radius:8px;background:#222;color:#fff;border:1px solid #555}
+button{background:gold;color:#000;border:0;padding:10px 14px;border-radius:8px;font-weight:bold;margin:4px}
+.card{background:#1c1c1c;margin:10px;padding:12px;border-radius:12px}
+.dp{width:42px;height:42px;border-radius:50%;background:gold;color:#000;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+video{width:100%;border-radius:10px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;padding:8px}
+.hide{display:none}#app{padding-bottom:70px}
+</style></head><body>
+<header>Javed Social J.A 👑
+<button onclick="show('search')">Search</button>
+<button onclick="show('chat')">Chat</button></header>
+
+<div id="login" class="card">
+<h3>Create account</h3>
+<input id="cname" placeholder="Name">
+<input id="cmobile" placeholder="Mobile number">
+<input id="cemail" placeholder="Email">
+<input id="cpass" type="password" placeholder="Password">
+<button onclick="createAccount()">Create account</button>
+<h3>Log in</h3>
+<input id="luser" placeholder="Mobile number or Email">
+<input id="lpass" type="password" placeholder="Password">
+<button onclick="login()">Log in</button><p id="msg"></p></div>
+
+<div id="app" class="hide">
+<div id="home"><div class="card">
+<textarea id="caption" placeholder="What's on your mind?"></textarea>
+<input id="videourl" placeholder="Video link (optional)">
+<button onclick="addPost()">Post</button></div>
+<div id="posts"></div></div>
+
+<div id="search" class="hide"><div class="card">
+<input id="q" placeholder="Search friend by name">
+<button onclick="searchFriend()">Search</button>
+<div id="results"></div></div></div>
+
+<div id="friends" class="hide"><div class="card">
+<h3>Friend requests</h3><div id="reqs"></div>
+<h3>Friends</h3><div id="flist"></div></div></div>
+
+<div id="chat" class="hide"><div class="card">
+<h3>Chat</h3><div id="chatlist"></div><div id="chatbox"></div>
+<input id="chattext" placeholder="Message">
+<button onclick="sendMsg()">Send</button></div></div>
+
+<div id="profile" class="hide"><div class="card" id="myprofile"></div></div>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('search')">Search</button>
+<button onclick="show('friends')">Friends</button>
+<button onclick="show('chat')">Chat</button>
+<button onclick="show('profile')">Profile</button>
+</nav></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={
+apiKey:"YAHAN_API_KEY",
+authDomain:"YAHAN_PROJECT.firebaseapp.com",
+projectId:"YAHAN_PROJECT_ID",
+storageBucket:"YAHAN_PROJECT.appspot.com",
+messagingSenderId:"YAHAN_SENDER_ID",
+appId:"YAHAN_APP_ID"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.firestore();
+let me=JSON.parse(localStorage.getItem("me")||"null"),chatWith=null;
+const $=id=>document.getElementById(id);
+function show(id){["home","search","friends","chat","profile"].forEach(x=>$(x).classList.toggle("hide",x!==id));}
+function dp(n){return `<span class="dp">${(n||"?")[0].toUpperCase()}</span>`;}
+async function createAccount(){
+const name=$("cname").value.trim(),mobile=$("cmobile").value.trim(),email=$("cemail").value.trim(),pass=$("cpass").value;
+if(!name||!mobile||!email||!pass){$("msg").innerText="Fill all fields";return;}
+const old=await db.collection("users").where("mobile","==",mobile).get();
+if(!old.empty){$("msg").innerText="Account already exists";return;}
+await db.collection("users").add({name,mobile,email,pass,nameLower:name.toLowerCase(),friends:[]});
+$("msg").innerText="Account created, now log in";}
+async function login(){
+const u=$("luser").value.trim(),p=$("lpass").value;
+let s=await db.collection("users").where("mobile","==",u).get();
+if(s.empty)s=await db.collection("users").where("email","==",u).get();
+if(s.empty||s.docs[0].data().pass!==p){$("msg").innerText="Wrong number/email or password";return;}
+me={id:s.docs[0].id,...s.docs[0].data()};
+localStorage.setItem("me",JSON.stringify(me));enter();}
+function enter(){$("login").classList.add("hide");$("app").classList.remove("hide");
+$("myprofile").innerHTML=`${dp(me.name)} <b>${me.name}</b><br>${me.mobile}<br>${me.email}
+<br><button onclick="localStorage.removeItem('me');location.reload()">Log out</button>`;
+loadPosts();loadReqs();loadFriends();loadChats();}
+async function addPost(){
+await db.collection("posts").add({uid:me.id,name:me.name,text:$("caption").value,
+video:$("videourl").value,likes:[],comments:[],shares:0,time:Date.now()});
+$("caption").value="";$("videourl").value="";}
+function loadPosts(){
+db.collection("posts").orderBy("time","desc").onSnapshot(s=>{
+$("posts").innerHTML=s.docs.map(d=>{const p=d.data();return `<div class="card">
+${dp(p.name)} <b>${p.name}</b><p>${p.text||""}</p>
+${p.video?`<video controls src="${p.video}"></video>`:""}<br>
+<button onclick="likePost('${d.id}')">Like ${p.likes.length}</button>
+<button onclick="commentPost('${d.id}')">Comment ${p.comments.length}</button>
+<button onclick="sharePost('${d.id}')">Share ${p.shares||0}</button>
+${p.comments.map(c=>`<p><b>${c.name}:</b> ${c.text}</p>`).join("")}</div>`;}).join("");});}
+async function likePost(id){const r=db.collection("posts").doc(id),d=(await r.get()).data();
+r.update({likes:d.likes.includes(me.id)?d.likes.filter(x=>x!==me.id):[...d.likes,me.id]});}
+async function commentPost(id){const t=prompt("Write comment");if(t)
+db.collection("posts").doc(id).update({comments:firebase.firestore.FieldValue.arrayUnion({name:me.name,text:t})});}
+function sharePost(id){db.collection("posts").doc(id).update({shares:firebase.firestore.FieldValue.increment(1)});alert("Shared");}
+async function searchFriend(){
+const q=$("q").value.trim().toLowerCase();
+const s=await db.collection("users").where("nameLower",">=",q).where("nameLower","<=",q+"\uf8ff").get();
+$("results").innerHTML=s.docs.filter(d=>d.id!==me.id).map(d=>{const u=d.data();return `<div>
+${dp(u.name)} <b>${u.name}</b>
+<button onclick="addFriend('${d.id}','${u.name}')">Add Friend</button>
+<button onclick="openChat('${d.id}','${u.name}')">Message</button></div>`;}).join("")||"No user found";}
+async function addFriend(to,name){
+await db.collection("requests").add({from:me.id,fromName:me.name,to,toName:name,time:Date.now()});
+alert("Request sent");}
+function loadReqs(){
+db.collection("requests").where("to","==",me.id).onSnapshot(s=>{
+$("reqs").innerHTML=s.docs.map(d=>{const r=d.data();return `<div>${dp(r.fromName)} <b>${r.fromName}</b>
+<button onclick="acceptReq('${d.id}','${r.from}')">Accept</button>
+<button onclick="db.collection('requests').doc('${d.id}').delete()">Delete</button></div>`;}).join("")||"No requests";});}
+async function acceptReq(id,from){
+await db.collection("users").doc(me.id).update({friends:firebase.firestore.FieldValue.arrayUnion(from)});
+await db.collection("users").doc(from).update({friends:firebase.firestore.FieldValue.arrayUnion(me.id)});
+await db.collection("requests").doc(id).delete();loadFriends();}
+async function loadFriends(){
+const d=(await db.collection("users").doc(me.id).get()).data();let html="";
+for(const id of d.friends||[]){const u=(await db.collection("users").doc(id).get()).data();
+if(u)html+=`<div>${dp(u.name)} <b>${u.name}</b>
+<button onclick="openChat('${id}','${u.name}')">Message</button></div>`;}
+$("flist").innerHTML=html||"No friends yet";}
+function openChat(id,name){chatWith={id,name};show("chat");loadMsgs();}
+async function sendMsg(){if(!chatWith)return alert("Select friend first");
+await db.collection("messages").add({from:me.id,fromName:me.name,to:chatWith.id,
+toName:chatWith.name,text:$("chattext").value,time:Date.now()});$("chattext").value="";}
+function loadMsgs(){
+db.collection("messages").orderBy("time").onSnapshot(s=>{
+$("chatbox").innerHTML="<h4>"+chatWith.name+"</h4>"+s.docs.map(d=>d.data())
+.filter(m=>(m.from===me.id&&m.to===chatWith.id)||(m.from===chatWith.id&&m.to===me.id))
+.map(m=>`<p><b>${m.fromName}:</b> ${m.text}</p>`).join("");});}
+function loadChats(){
+db.collection("messages").orderBy("time","desc").onSnapshot(s=>{
+const seen={};let html="";
+s.docs.forEach(d=>{const m=d.data();if(m.from!==me.id&&m.to!==me.id)return;
+const other=m.from===me.id?m.to:m.from,name=m.from===me.id?m.toName:m.fromName;
+if(seen[other])return;seen[other]=1;
+html+=`<div>${dp(name)} <b>${name}</b> ${m.text}
+<button onclick="openChat('${other}','${name}')">Open</button></div>`;});
+$("chatlist").innerHTML=html||"No chats yet";});}
+if(me)enter();
+</script></body></html>
