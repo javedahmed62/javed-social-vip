@@ -2577,3 +2577,83 @@ if(node)node.style.display="";
 };
 };
 </script>
+<script>
+/* DOT EK + NOTIFICATION KHUD NA KHULE + RED BADGE */
+function jaDedupeDots(){
+let dots=[];
+document.querySelectorAll("*").forEach(function(el){
+if(el.children.length===0){
+let t=(el.innerText||"").trim();
+if(t==="⋯"||t==="..."||t==="•••")dots.push(el);
+}
+});
+let seenRows={};
+dots.forEach(function(d){
+let r=d.getBoundingClientRect();
+if(r.width===0)return;
+let row=Math.round((r.top+window.scrollY)/70);
+if(seenRows[row]){
+d.style.display="none";
+}else{
+seenRows[row]=1;
+d.style.display="";
+}
+});
+}
+setInterval(jaDedupeDots,500);
+bottomTap=function(){return false};
+let jaTapStart=null;
+window.addEventListener("touchstart",function(e){
+let t=e.touches[0];
+jaTapStart={x:t.clientX,y:t.clientY,time:Date.now()};
+},{capture:true,passive:true});
+window.addEventListener("touchend",function(e){
+if(!jaTapStart)return;
+let t=e.changedTouches[0];
+let moved=Math.abs(t.clientX-jaTapStart.x)+Math.abs(t.clientY-jaTapStart.y);
+let time=Date.now()-jaTapStart.time;
+jaTapStart=null;
+if(moved>14||time>450)return;
+if(document.getElementById("uBox")||document.getElementById("cBox")||document.getElementById("jaSheet")||document.getElementById("jaSmallMenu"))return;
+if(t.clientY<window.innerHeight-95)return;
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+let ratio=t.clientX/window.innerWidth;
+if(ratio<0.20)homeScreen();
+else if(ratio<0.40)goVideo();
+else if(ratio<0.60)uploadMenu();
+else if(ratio<0.80)notificationsScreen();
+else profileScreen();
+},{capture:true,passive:false});
+function jaNotifTotal(){
+let total=0;
+posts().forEach(function(x){
+total+=(x.likes||0)+(x.shares||0)+((x.comments||[]).length);
+});
+return total;
+}
+let jaOldNotifications=notificationsScreen;
+notificationsScreen=function(){
+localStorage.setItem("ja_notif_seen",String(jaNotifTotal()));
+jaOldNotifications();
+jaUpdateBadge();
+};
+function jaUpdateBadge(){
+let badge=document.getElementById("jaNotifBadge");
+if(!badge){
+badge=document.createElement("div");
+badge.id="jaNotifBadge";
+badge.style.cssText="position:fixed;z-index:999997;background:#e41e3f;color:#fff;font-size:13px;font-weight:800;min-width:21px;height:21px;border-radius:12px;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box;pointer-events:none;left:calc(70% + 4px);bottom:52px";
+document.body.appendChild(badge);
+}
+let seen=parseInt(localStorage.getItem("ja_notif_seen")||"0");
+let count=jaNotifTotal()-seen;
+if(count>0&&!document.getElementById("uBox")){
+badge.innerText=count>99?"99+":count;
+badge.style.display="flex";
+}else{
+badge.style.display="none";
+}
+}
+setInterval(jaUpdateBadge,600);
+jaUpdateBadge();
+</script>
