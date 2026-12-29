@@ -3438,77 +3438,61 @@ function jaShowMsgs(){
 </script>
 <script>
 (function(){
-if(window.__ja132)return;window.__ja132=1;
-var DB="https://abbasi-social-default-rtdb.firebaseio.com";
-document.addEventListener("click",function(e){
- var btn=e.target.closest("button,a,input[type=submit]");
- if(!btn)return;
- var t=(btn.innerText||btn.value||"").toLowerCase();
- if(!/(create|sign up|signup|register|login|log in)/.test(t))return;
- var name="",phone="",email="";
- document.querySelectorAll("input").forEach(function(inp){
-  if(inp.offsetParent===null)return;
-  var v=(inp.value||"").trim();if(!v)return;
-  var p=(inp.placeholder||"").toLowerCase(),type=(inp.type||"").toLowerCase();
-  if(type==="password")return;
-  if(/@/.test(v))email=v;
-  else if(v.replace(/\D/g,"").length>=10&&/^[+\d\s-]+$/.test(v))phone=v.replace(/\D/g,"");
-  else if(!name)name=v;
- });
- if(!name)return;
- var id=name.toLowerCase().trim().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
- if(!id)return;
- fetch(DB+"/users/"+id+".json",{method:"PATCH",body:JSON.stringify({name:name,username:id,phone:phone,email:email,time:Date.now()})});
-},true);
-setInterval(function(){
- document.querySelectorAll("#jaPage129 div, small").forEach(function(el){
-  var t=(el.innerText||"").trim();
-  if(/^@?03\d{9}$/.test(t))el.style.display="none";
- });
-},500);
-})();
-</script>
-<script>
-(function(){
-if(window.__ja129)return;window.__ja129=1;
+if(window.__jaFinal135)return;window.__jaFinal135=1;
 var DB="https://abbasi-social-default-rtdb.firebaseio.com";
 var users=null;
 function load(cb){
- if(users)return cb(users);
- fetch(DB+"/users.json").then(function(r){return r.json()}).then(function(d){users=d||{};cb(users)}).catch(function(){cb({})});
+ fetch(DB+"/users.json").then(function(r){return r.json()}).then(function(d){users=d||{};cb(users)}).catch(function(){cb(users||{})});
 }
+function esc(t){return String(t||"").replace(/</g,"&lt;")}
+function userName(id,d){return (typeof d==="object"?(d.name||d.username||id):id)}
 function myId(){
  var s="";for(var i=0;i<localStorage.length;i++)s+=" "+localStorage.getItem(localStorage.key(i));
  s=s.toLowerCase();var f="";
  Object.keys(users||{}).forEach(function(id){if(s.indexOf(id.toLowerCase())>-1)f=id});
  return f;
 }
-function esc(t){return String(t||"").replace(/</g,"&lt;")}
+document.addEventListener("click",function(e){
+ var btn=e.target.closest("button,a,input[type=submit]");if(!btn)return;
+ var t=(btn.innerText||btn.value||"").toLowerCase();
+ if(!/(create|sign up|signup|register|login|log in)/.test(t))return;
+ var name="",phone="",email="";
+ document.querySelectorAll("input").forEach(function(inp){
+  if(inp.offsetParent===null)return;
+  var v=(inp.value||"").trim();if(!v||inp.type==="password")return;
+  if(/@/.test(v))email=v;
+  else if(v.replace(/\D/g,"").length>=10&&/^[+\d\s-]+$/.test(v))phone=v.replace(/\D/g,"");
+  else if(!name)name=v;
+ });
+ if(!name)return;
+ var id=name.toLowerCase().trim().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+ if(id)fetch(DB+"/users/"+id+".json",{method:"PATCH",body:JSON.stringify({name:name,username:id,phone:phone,email:email,time:Date.now()})});
+},true);
 function openProfile(id){
  load(function(u){
-  var d=u[id]||{};var name=(typeof d==="object"?(d.name||d.username||id):id);
-  var old=document.getElementById("jaPage129");if(old)old.remove();
-  var page=document.createElement("div");page.id="jaPage129";
+  var name=userName(id,u[id]||{});
+  var old=document.getElementById("jaPage135");if(old)old.remove();
+  var page=document.createElement("div");page.id="jaPage135";
   page.style.cssText="position:fixed;inset:0;background:#f0f2f5;z-index:999999;overflow:auto;font-family:sans-serif;color:#111";
-  page.innerHTML='<div style="background:#fff;padding:14px;font-size:18px"><b id="jaBack129" style="cursor:pointer">← Back</b></div>'
+  page.innerHTML='<div style="background:#fff;padding:14px;font-size:18px"><b id="jaBack135" style="cursor:pointer">← Back</b></div>'
   +'<div style="height:150px;background:linear-gradient(135deg,#1877f2,#42b883)"></div>'
   +'<div style="background:#fff;padding:0 18px 18px;text-align:center">'
   +'<div style="width:110px;height:110px;border-radius:50%;background:#1877f2;color:#fff;font-size:46px;line-height:110px;margin:-55px auto 0;border:4px solid #fff">'+esc(name.charAt(0).toUpperCase())+'</div>'
-  +'<h1 style="margin:10px 0 2px;font-size:26px">'+esc(name)+'</h1><div style="color:#666">@'+esc(id.replace(/^03\d{9}$/,"user"))+'</div>'
-  +'<div id="jaFriendCount129" style="margin-top:10px;color:#444">Friends: ...</div>'
-  +'<button id="jaAdd129" style="width:48%;padding:12px;margin-top:16px;border:0;border-radius:10px;background:#1877f2;color:#fff;font-size:16px">Add Friend</button> '
-  +'<button id="jaMsg129" style="width:48%;padding:12px;margin-top:16px;border:0;border-radius:10px;background:#e4e6eb;color:#111;font-size:16px">Message</button></div>'
-  +'<h3 style="margin:16px">Posts</h3><div id="jaPosts129" style="padding:0 12px 30px">Loading...</div>';
+  +'<h1 style="margin:10px 0 2px;font-size:26px">'+esc(name)+'</h1>'
+  +'<div id="jaFriends135" style="margin-top:8px;color:#444">Friends: ...</div>'
+  +'<button id="jaAdd135" style="width:48%;padding:12px;margin-top:16px;border:0;border-radius:10px;background:#1877f2;color:#fff;font-size:16px">Add Friend</button> '
+  +'<button id="jaMsg135" style="width:48%;padding:12px;margin-top:16px;border:0;border-radius:10px;background:#e4e6eb;color:#111;font-size:16px">Message</button></div>'
+  +'<h3 style="margin:16px">Posts</h3><div id="jaPosts135" style="padding:0 12px 30px">Loading...</div>';
   document.body.appendChild(page);
-  document.getElementById("jaBack129").onclick=function(){page.remove()};
+  document.getElementById("jaBack135").onclick=function(){page.remove()};
   fetch(DB+"/friends/"+id+".json").then(function(r){return r.json()}).then(function(f){
-   document.getElementById("jaFriendCount129").innerText="Friends: "+(f?Object.keys(f).length:0);
+   var el=document.getElementById("jaFriends135");if(el)el.innerText="Friends: "+(f?Object.keys(f).length:0);
   }).catch(function(){});
   fetch(DB+"/posts.json").then(function(r){return r.json()}).then(function(p){
-   var box=document.getElementById("jaPosts129");var html="";
+   var box=document.getElementById("jaPosts135");if(!box)return;var html="";
    Object.keys(p||{}).reverse().forEach(function(k){
     var post=p[k]||{};var txt=JSON.stringify(post).toLowerCase();
-    if(txt.indexOf(id.toLowerCase())==-1 && txt.indexOf(name.toLowerCase())==-1)return;
+    if(txt.indexOf(id.toLowerCase())==-1&&txt.indexOf(name.toLowerCase())==-1)return;
     html+='<div style="background:#fff;border-radius:12px;padding:14px;margin-bottom:12px"><b>'+esc(name)+'</b>';
     if(post.text||post.caption||post.title)html+='<p>'+esc(post.text||post.caption||post.title)+'</p>';
     if(post.image||post.photo||post.imageUrl)html+='<img src="'+(post.image||post.photo||post.imageUrl)+'" style="width:100%;border-radius:10px">';
@@ -3516,78 +3500,93 @@ function openProfile(id){
     html+='</div>';
    });
    box.innerHTML=html||'<div style="background:#fff;border-radius:12px;padding:14px">Abhi koi post nahi hai</div>';
-  }).catch(function(){document.getElementById("jaPosts129").innerText="Posts load nahi hui"});
-  document.getElementById("jaAdd129").onclick=function(){
+  }).catch(function(){});
+  document.getElementById("jaAdd135").onclick=function(){
    var me=myId();if(!me)return alert("Pehle login karo");
    if(me===id)return alert("Ye tumhari apni ID hai");
    fetch(DB+"/requests/"+id+"/"+me+".json",{method:"PUT",body:JSON.stringify({from:me,to:id,status:"pending",time:Date.now()})})
-   .then(function(){document.getElementById("jaAdd129").innerText="Request Sent"});
+   .then(function(){document.getElementById("jaAdd135").innerText="Request Sent"});
   };
-  document.getElementById("jaMsg129").onclick=function(){openChat(id,name)};
+  document.getElementById("jaMsg135").onclick=function(){openChat(id,name)};
  });
 }
 function openChat(id,name){
  var me=myId();if(!me)return alert("Pehle login karo");
  var room=[me,id].sort().join("_");
- var old=document.getElementById("jaChat129");if(old)old.remove();
- var page=document.createElement("div");page.id="jaChat129";
+ var old=document.getElementById("jaChat135");if(old)old.remove();
+ var page=document.createElement("div");page.id="jaChat135";
  page.style.cssText="position:fixed;inset:0;background:#fff;z-index:1000000;display:flex;flex-direction:column;font-family:sans-serif;color:#111";
- page.innerHTML='<div style="padding:14px;border-bottom:1px solid #ddd;font-size:18px"><b id="jaChatBack129" style="cursor:pointer">←</b> <b>'+esc(name)+'</b></div>'
- +'<div id="jaChatBody129" style="flex:1;overflow:auto;padding:14px;background:#f0f2f5"></div>'
- +'<div style="display:flex;gap:8px;padding:10px;border-top:1px solid #ddd"><input id="jaChatInput129" placeholder="Message likho" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:22px;font-size:16px"><button id="jaChatSend129" style="padding:12px 18px;border:0;border-radius:22px;background:#1877f2;color:#fff">Send</button></div>';
+ page.innerHTML='<div style="padding:14px;border-bottom:1px solid #ddd;font-size:18px"><b id="jaChatBack135" style="cursor:pointer">←</b> <b>'+esc(name)+'</b></div>'
+ +'<div id="jaChatBody135" style="flex:1;overflow:auto;padding:14px;background:#f0f2f5"></div>'
+ +'<div style="display:flex;gap:8px;padding:10px;border-top:1px solid #ddd"><input id="jaChatInput135" placeholder="Message likho" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:22px;font-size:16px"><button id="jaChatSend135" style="padding:12px 18px;border:0;border-radius:22px;background:#1877f2;color:#fff">Send</button></div>';
  document.body.appendChild(page);
- document.getElementById("jaChatBack129").onclick=function(){page.remove()};
+ document.getElementById("jaChatBack135").onclick=function(){page.remove()};
  function show(){
   fetch(DB+"/chat/"+room+".json").then(function(r){return r.json()}).then(function(d){
-   var body=document.getElementById("jaChatBody129");if(!body)return;body.innerHTML="";
+   var body=document.getElementById("jaChatBody135");if(!body)return;body.innerHTML="";
    Object.keys(d||{}).forEach(function(k){
-   <script>
-(function(){
-if(window.__ja134)return;window.__ja134=1;
-var DB="https://abbasi-social-default-rtdb.firebaseio.com";
-var users=null;
-function load(cb){
- if(users)return cb(users);
- fetch(DB+"/users.json").then(function(r){return r.json()}).then(function(d){users=d||{};cb(users)}).catch(function(){cb({})});
+    var m=d[k]||{};var mine=m.from===me;var div=document.createElement("div");
+    div.style.cssText="max-width:75%;padding:10px 14px;border-radius:18px;margin:6px 0;"+(mine?"background:#1877f2;color:#fff;margin-left:auto":"background:#fff");
+    div.innerText=m.text||"";body.appendChild(div);
+   });body.scrollTop=body.scrollHeight;
+  });
+ }
+ show();var timer=setInterval(function(){if(!document.getElementById("jaChat135"))return clearInterval(timer);show()},3000);
+ document.getElementById("jaChatSend135").onclick=function(){
+  var inp=document.getElementById("jaChatInput135");var text=inp.value.trim();if(!text)return;inp.value="";
+  fetch(DB+"/chat/"+room+".json",{method:"POST",body:JSON.stringify({from:me,to:id,text:text,time:Date.now()})}).then(show);
+ };
 }
-function esc(t){return String(t||"").replace(/</g,"&lt;")}
 function attach(inp){
- if(inp.__ja134)return;inp.__ja134=1;
+ if(inp.__ja135)return;inp.__ja135=1;
  var box=document.createElement("div");
  box.style.cssText="position:fixed;left:12px;right:12px;background:#fff;color:#111;border-radius:12px;overflow:auto;max-height:55vh;box-shadow:0 4px 20px rgba(0,0,0,.35);z-index:999998;font-family:sans-serif;display:none";
  document.body.appendChild(box);
  function show(){
-  var r=inp.getBoundingClientRect();
-  box.style.top=(r.bottom+8)+"px";box.style.display="block";
+  var r=inp.getBoundingClientRect();box.style.top=(r.bottom+8)+"px";box.style.display="block";
   var q=inp.value.trim().toLowerCase();
   load(function(u){
    box.innerHTML="";
    Object.keys(u).forEach(function(id){
-    var d=u[id]||{};var name=(typeof d==="object"?(d.name||d.username||id):id);
-    if(q && (id+" "+name).toLowerCase().indexOf(q)==-1)return;
+    var name=userName(id,u[id]||{});
+    if(/^03\d{9}$/.test(name))return;
+    if(q&&name.toLowerCase().indexOf(q)==-1&&id.toLowerCase().indexOf(q)==-1)return;
     var row=document.createElement("div");
     row.style.cssText="padding:14px;border-bottom:1px solid #eee;cursor:pointer;font-size:17px";
     row.innerHTML="<b>"+esc(name)+"</b>";
-    row.onclick=function(){
-     box.style.display="none";
-     inp.value=name;
-     inp.dispatchEvent(new Event("input",{bubbles:true}));
-     var ev=document.createEvent("Event");ev.initEvent("jaOpenProfile",true,true);ev.detail=id;document.dispatchEvent(ev);
-     alert(name+" ki ID mil gayi, ab naam par dobara click karo");
-    };
+    row.onclick=function(){box.style.display="none";openProfile(id)};
     box.appendChild(row);
    });
    if(!box.innerHTML)box.innerHTML='<div style="padding:14px">No user found</div>';
   });
  }
- inp.addEventListener("focus",show);
- inp.addEventListener("input",show);
- inp.addEventListener("click",show);
+ inp.addEventListener("focus",show);inp.addEventListener("input",show);inp.addEventListener("click",show);
 }
 setInterval(function(){
  document.querySelectorAll("input").forEach(function(inp){
   if((inp.placeholder||"").toLowerCase().indexOf("search")>-1)attach(inp);
  });
 },800);
+function hash(t){var h=0;for(var i=0;i<t.length;i++)h=((h<<5)-h+t.charCodeAt(i))|0;return Math.abs(h)}
+function scan(v,me,seen){
+ if(!v||typeof v!=="object")return;
+ if(Array.isArray(v)){v.forEach(function(x){scan(x,me,seen)});return}
+ var text=v.text||v.caption||v.postText||v.content||"";
+ if(typeof text==="string"&&text.trim()&&text.length<500){
+  var key="ja_"+me+"_"+hash(me+"|"+text.trim()+"|"+(v.time||v.date||v.createdAt||""));
+  if(!seen[key]){seen[key]=1;
+   fetch(DB+"/posts/"+key+".json",{method:"PUT",body:JSON.stringify({author:me,name:userName(me,(users||{})[me]||{}),text:text.trim(),time:v.time||v.createdAt||Date.now()})});
+  }
+ }
+ Object.keys(v).forEach(function(k){if(k!=="image"&&k!=="photo"&&k!=="video")scan(v[k],me,seen)});
+}
+function syncPosts(){
+ load(function(){var me=myId();if(!me)return;var seen={};
+  for(var i=0;i<localStorage.length;i++){try{scan(JSON.parse(localStorage.getItem(localStorage.key(i))),me,seen)}catch(e){}}
+ });
+}
+setInterval(syncPosts,8000);setTimeout(syncPosts,3000);
 })();
 </script>
+</body>
+</html>
