@@ -2277,3 +2277,155 @@ jaDotMenu(jaPostIndexFrom(el),node);
 }
 },{capture:true,passive:false});
 </script>
+<script>
+/* COMMENTS UNDER VIDEO + LIKE REPLY + DOT HAR POST PAR + PRIVATE DELETE */
+function jaVideoPostIndexes(){
+let idxs=[];
+posts().forEach(function(x,i){if(x.type==="video")idxs.push(i)});
+return idxs;
+}
+function jaIsProfilePage(){
+let t=document.body.innerText||"";
+return t.indexOf("Edit profile")>-1||t.indexOf("Edit info")>-1;
+}
+function jaCommentsHtml(post,idx){
+let h="";
+(post.comments||[]).forEach(function(c,ci){
+h+='<div style="display:flex;gap:9px;padding:9px 2px">'+avatar(34)+
+'<div style="flex:1"><div style="background:rgba(128,128,128,.16);border-radius:16px;padding:9px 13px"><b>'+(c.name||myName())+'</b><br>'+(c.text||c)+'</div>'+
+'<div style="display:flex;gap:18px;padding:6px 13px 0;font-size:14px;font-weight:700;color:#888">'+
+'<span data-ja-clike="'+idx+':'+ci+'" style="cursor:pointer">👍 Like'+(c.likes?" "+c.likes:"")+'</span>'+
+'<span data-ja-creply="'+idx+':'+(c.name||myName())+'" style="cursor:pointer">Reply</span>'+
+'</div></div></div>';
+});
+return h;
+}
+function jaProcessPosts(){
+if(document.getElementById("uBox"))return;
+let idxs=jaVideoPostIndexes();
+let list=posts();
+let videos=document.querySelectorAll("video");
+videos.forEach(function(v,n){
+if(n>=idxs.length)return;
+let idx=idxs[n];
+let post=list[idx];
+let node=v;
+for(let i=0;i<8&&node.parentElement;i++){
+node=node.parentElement;
+if(node.querySelectorAll("video").length>1){node=node.firstElementChild;break;}
+if((node.innerText||"").indexOf("Like")>-1||(node.innerText||"").indexOf("👍")>-1)break;
+}
+if(!node||node===document.body)return;
+node.dataset.postIndex=idx;
+if(post.audience==="Private"&&!jaIsProfilePage()){
+node.style.display="none";
+return;
+}
+if(!node.querySelector(".jaDotBtn")&&(node.innerText||"").indexOf("⋯")===-1){
+if(getComputedStyle(node).position==="static")node.style.position="relative";
+let dot=document.createElement("span");
+dot.className="jaDotBtn";
+dot.innerText="⋯";
+dot.dataset.idx=idx;
+dot.style.cssText="position:absolute;top:8px;right:12px;font-size:28px;font-weight:800;cursor:pointer;z-index:5;padding:2px 10px";
+node.appendChild(dot);
+}
+if(post.audience==="Private"&&!node.querySelector(".jaLock")){
+let lock=document.createElement("div");
+lock.className="jaLock";
+lock.innerText="🔒 Private";
+lock.style.cssText="padding:8px 4px;font-weight:700;color:#888";
+node.appendChild(lock);
+}
+let old=node.querySelector(".jaUnderComments");
+let html=jaCommentsHtml(post,idx);
+if(old){
+if(old.innerHTML!==html)old.innerHTML=html;
+}else if(html){
+let d=document.createElement("div");
+d.className="jaUnderComments";
+d.style.cssText="padding:6px 10px 14px";
+d.innerHTML=html;
+node.appendChild(d);
+}
+});
+}
+setInterval(jaProcessPosts,700);
+window.addEventListener("click",function(e){
+let likeEl=e.target.closest?e.target.closest("[data-ja-clike]"):null;
+if(likeEl){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+let parts=likeEl.dataset.jaClike.split(":");
+let list=posts();
+let c=list[parseInt(parts[0])].comments[parseInt(parts[1])];
+let liked=likeEl.dataset.liked==="1";
+likeEl.dataset.liked=liked?"0":"1";
+c.likes=Math.max(0,(c.likes||0)+(liked?-1:1));
+savePosts(list);
+jaProcessPosts();
+return;
+}
+let replyEl=e.target.closest?e.target.closest("[data-ja-creply]"):null;
+if(replyEl){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+let parts=replyEl.dataset.jaCreply.split(":");
+jaOpenComments(parseInt(parts[0]));
+setTimeout(function(){
+let inp=document.getElementById("jaCommentInput");
+if(inp){inp.value="@"+parts.slice(1).join(":")+" ";inp.focus();}
+},120);
+}
+},true);
+jaDotMenu=function(idx,node){
+let post=posts()[idx];
+let isPrivate=post&&post.audience==="Private";
+jaSheet('<b style="font-size:20px">Options</b>'+
+'<div id="jaDotPrivate" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer;border-bottom:1px solid #8883">'+(isPrivate?"🌍 Make public":"🔒 Private")+'</div>'+
+'<div id="jaDotDelete" style="padding:17px 4px;font-size:18px;font-weight:600;color:#e41e3f;cursor:pointer;border-bottom:1px solid #8883">🗑️ Delete</div>'+
+'<div id="jaDotEdit" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer;border-bottom:1px solid #8883">✏️ Edit caption</div>'+
+'<div onclick="document.getElementById(\'jaSheet\').remove()" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer">Cancel</div>');
+document.getElementById("jaDotPrivate").onclick=function(){
+let list=posts();
+list[idx].audience=isPrivate?"Public":"Private";
+savePosts(list);
+document.getElementById("jaSheet").remove();
+jaToast(isPrivate?"Public ho gayi":"Private ho gayi");
+if(!isPrivate&&node&&!jaIsProfilePage())node.style.display="none";
+jaProcessPosts();
+};
+document.getElementById("jaDotDelete").onclick=function(){
+let list=posts();
+list.splice(idx,1);
+savePosts(list);
+document.getElementById("jaSheet").remove();
+if(node)node.remove();
+jaToast("Deleted");
+};
+document.getElementById("jaDotEdit").onclick=function(){
+let list=posts();
+jaSheet('<b style="font-size:20px">Edit caption</b>'+
+'<textarea id="jaEditCaption" style="width:100%;box-sizing:border-box;height:100px;margin-top:14px;padding:14px;border:1px solid #ccd0d5;border-radius:14px;font-size:17px;background:transparent;color:inherit">'+(list[idx]?list[idx].text||"":"")+'</textarea>'+
+'<button id="jaEditSave" style="width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:#1877f2;color:#fff;font-weight:800;font-size:17px;cursor:pointer">Save</button>');
+document.getElementById("jaEditSave").onclick=function(){
+let l=posts();
+l[idx].text=document.getElementById("jaEditCaption").value;
+savePosts(l);
+document.getElementById("jaSheet").remove();
+jaToast("Saved");
+homeScreen();
+};
+};
+};
+window.addEventListener("touchstart",function(e){
+let dot=e.target.closest?e.target.closest(".jaDotBtn"):null;
+if(!dot)return;
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+let node=dot.parentElement;
+jaDotMenu(parseInt(dot.dataset.idx),node);
+},{capture:true,passive:false});
+let jaOldSendComment=jaSendComment;
+jaSendComment=function(idx){
+jaOldSendComment(idx);
+setTimeout(jaProcessPosts,150);
+};
+</script>
