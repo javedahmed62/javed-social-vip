@@ -1851,3 +1851,121 @@ setTimeout(jaHydrateVideos,100);
 };
 setTimeout(jaHydrateVideos,300);
 </script>
+<script>
+/* DUPLICATE + MUSIC SEARCH + VOLUME + LIKE + DELETE MENU FIX */
+showMyVideosOnHome=function(){};
+addMyVideosBelow=function(){};
+setInterval(function(){
+let a=document.getElementById("homeVideosFix");
+if(a)a.remove();
+let b=document.getElementById("myVideosBelow");
+if(b)b.remove();
+},500);
+let uVideoVol=100,uMusicVol=50;
+uAudioScreen=function(){
+let list=["Mountain Ride Beat","Kawasaki Sound","Village Life","Desert Wind","Night Drive","Snow Peak","River Flow","City Lights","Happy Morning","Sad Piano","Action Race","Calm Guitar","Drum Beat","Bass Boost","Rain Sound","Ocean Waves","Race Day","Punjabi Beat","Urdu Song","English Pop","LoFi Chill","Phonk Drift","Guitar Solo","Piano Love","Wedding Song","Birthday Song"];
+let rows="";
+list.forEach(function(m){
+rows+='<div class="uMusicRow" data-name="'+m.toLowerCase()+'" onclick="uPickMusic(\''+m+'\')" style="display:flex;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid #8883;cursor:pointer"><span style="width:50px;height:50px;border-radius:12px;background:#e7f3ff;display:flex;align-items:center;justify-content:center;font-size:25px">🎵</span><b>'+m+'</b>'+(uMusic===m?'<span style="margin-left:auto;color:#1877f2;font-size:22px;font-weight:800">✓</span>':"")+'</div>';
+});
+uPop('<div style="background:'+(typeof dark!=="undefined"&&dark?"#000":"#fff")+';color:'+(typeof dark!=="undefined"&&dark?"#fff":"#111")+';min-height:100%;padding:16px;box-sizing:border-box">'+
+'<div style="display:flex;align-items:center;gap:16px"><span onclick="uEditScreen()" style="font-size:26px;cursor:pointer">←</span><b style="font-size:20px">Add audio</b></div>'+
+'<input id="uMusicSearch" placeholder="Search music" oninput="uFilterMusic(this.value)" style="width:100%;box-sizing:border-box;margin-top:18px;padding:15px;border:1px solid #ccd0d5;border-radius:12px;font-size:17px;background:transparent;color:inherit">'+
+'<div style="margin-top:18px;padding:16px;border:1px solid #8883;border-radius:14px">'+
+'<b>🎥 Video volume</b> <span id="uVideoVolText">'+uVideoVol+'%</span>'+
+'<input type="range" min="0" max="100" value="'+uVideoVol+'" style="width:100%" oninput="uVideoVol=this.value;document.getElementById(\'uVideoVolText\').innerText=this.value+\'%\'">'+
+'<div style="height:12px"></div><b>🎵 Music volume</b> <span id="uMusicVolText">'+uMusicVol+'%</span>'+
+'<input type="range" min="0" max="100" value="'+uMusicVol+'" style="width:100%" oninput="uMusicVol=this.value;document.getElementById(\'uMusicVolText\').innerText=this.value+\'%\'">'+
+'</div><div id="uMusicList">'+rows+'</div></div>');
+};
+uFilterMusic=function(q){
+q=q.trim();
+let low=q.toLowerCase();
+let found=0;
+document.querySelectorAll(".uMusicRow").forEach(function(r){
+let show=!low||r.dataset.name.indexOf(low)>-1;
+r.style.display=show?"flex":"none";
+if(show)found++;
+});
+let old=document.getElementById("uMusicFound");
+if(old)old.remove();
+if(q&&!found){
+let d=document.createElement("div");
+d.id="uMusicFound";
+d.innerHTML='<div onclick="uPickMusic(\''+q.replace(/'/g,"")+'\')" style="display:flex;gap:14px;align-items:center;padding:14px 4px;border-bottom:1px solid #8883;cursor:pointer"><span style="width:50px;height:50px;border-radius:12px;background:#e7f3ff;display:flex;align-items:center;justify-content:center;font-size:25px">🎵</span><b>'+q+'</b><span style="margin-left:auto;color:#1877f2;font-weight:800">Use</span></div>';
+document.getElementById("uMusicList").prepend(d);
+}
+};
+let jaOldEditScreen=uEditScreen;
+uEditScreen=function(){
+jaOldEditScreen();
+setTimeout(function(){
+let v=document.getElementById("uVideo");
+if(v)v.volume=uVideoVol/100;
+},60);
+};
+function jaSmallMenu(x,y,items){
+let old=document.getElementById("jaSmallMenu");
+if(old)old.remove();
+let d=document.createElement("div");
+d.id="jaSmallMenu";
+d.style.cssText="position:fixed;z-index:9999999;background:#fff;color:#111;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:8px;min-width:180px;left:"+Math.max(10,Math.min(x,window.innerWidth-200))+"px;top:"+Math.max(10,Math.min(y,window.innerHeight-160))+"px";
+items.forEach(function(it){
+let row=document.createElement("div");
+row.innerText=it.label;
+row.style.cssText="padding:13px 14px;font-size:17px;font-weight:600;cursor:pointer;border-radius:10px"+(it.red?";color:#e41e3f":"");
+row.onclick=function(){d.remove();it.fn()};
+d.appendChild(row);
+});
+document.body.appendChild(d);
+setTimeout(function(){
+window.addEventListener("click",function closeMenu(){
+d.remove();
+window.removeEventListener("click",closeMenu);
+});
+},50);
+}
+window.addEventListener("click",function(e){
+if(document.getElementById("uBox")||document.getElementById("cBox"))return;
+let el=e.target;
+let label="";
+for(let i=0;i<4&&el;i++){
+label=(el.innerText||"").trim();
+if(label.length>0&&label.length<40)break;
+el=el.parentElement;
+}
+if(!el)return;
+let low=label.toLowerCase();
+if(low.indexOf("like")>-1&&low.indexOf("comment")===-1){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+let liked=el.dataset.liked==="1";
+el.dataset.liked=liked?"0":"1";
+let num=label.match(/\d+/);
+let count=num?parseInt(num[0]):0;
+count=liked?Math.max(0,count-1):count+1;
+el.innerText="👍 Like "+count;
+el.style.color=liked?"":"#1877f2";
+let list=posts();
+if(list.length){
+list[0].likes=count;
+savePosts(list);
+}
+return;
+}
+if(low==="delete"||low.indexOf("🗑")>-1){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+jaSmallMenu(e.clientX,e.clientY,[
+{label:"🗑️ Delete",red:true,fn:function(){
+let list=posts();
+if(list.length){list.shift();savePosts(list);}
+let node=el;
+for(let i=0;i<8&&node;i++){
+if(node.querySelector&&node.querySelector("video")){node.remove();break;}
+node=node.parentElement;
+}
+}},
+{label:"Cancel",fn:function(){}}
+]);
+}
+},true);
+</script>
