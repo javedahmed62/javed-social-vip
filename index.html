@@ -3236,3 +3236,130 @@ document.getElementById("jaMusicGo").onclick=go;
 document.getElementById("jaMusicInput").onkeydown=function(e){if(e.key==="Enter")go()};
 };
 </script>
+<script>
+/* SEARCH MUSIC + VOLUME ADJUST, EK HI SYSTEM */
+(function(){
+let musicVol=1,videoVol=1,songName="";
+let audio=document.createElement("audio");
+audio.id="jaMusicAudio";audio.loop=true;
+document.body.appendChild(audio);
+let picker=document.createElement("input");
+picker.type="file";picker.accept="audio/*";picker.style.display="none";
+document.body.appendChild(picker);
+function vid(){
+let vids=Array.prototype.slice.call(document.querySelectorAll("video"));
+return vids.sort(function(a,b){return b.offsetHeight-a.offsetHeight})[0]||null;
+}
+function onUpload(){
+let t=document.body.innerText||"";
+return t.indexOf("Effects")>-1&&t.indexOf("Stickers")>-1;
+}
+setInterval(function(){
+let v=vid();
+if(v){v.volume=videoVol;v.muted=videoVol===0}
+audio.volume=musicVol;audio.muted=musicVol===0;
+if(!audio.src)return;
+if(onUpload()&&v&&!v.paused&&!v.ended){
+if(audio.paused)audio.play().catch(function(){});
+}else{
+if(!audio.paused)audio.pause();
+}
+},300);
+function playSong(name,url){
+songName=name;
+audio.src=url;audio.volume=musicVol;audio.muted=false;
+let v=vid();if(v)v.play();
+audio.play().catch(function(){});
+openPanel();
+}
+picker.onchange=function(){
+let f=picker.files[0];
+if(f)playSong(f.name,URL.createObjectURL(f));
+};
+function panel(html){
+let old=document.getElementById("jaMixPanel");if(old)old.remove();
+let p=document.createElement("div");
+p.id="jaMixPanel";
+p.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:999999;background:#242526;color:#fff;border-radius:22px 22px 0 0;padding:20px;font-family:sans-serif;box-shadow:0 -4px 24px #000a;max-height:82vh;overflow:auto";
+p.innerHTML=html;
+document.body.appendChild(p);
+return p;
+}
+function openPanel(){
+panel('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:21px">Mix your audio</b>'+
+'<span id="jaMixX" style="font-size:24px;cursor:pointer;padding:4px 10px">✕</span></div>'+
+'<div style="margin-top:18px;font-weight:700">🔊 Video sound: <span id="jaVPct">'+Math.round(videoVol*100)+'%</span></div>'+
+'<input id="jaVSlider" type="range" min="0" max="100" value="'+Math.round(videoVol*100)+'" style="width:100%;height:40px;accent-color:#1877f2">'+
+'<div style="margin-top:10px;font-weight:700">🎵 Music sound: <span id="jaMPct">'+Math.round(musicVol*100)+'%</span></div>'+
+'<div style="color:#aaa;font-size:14px">'+(songName||"Pehle Add music se gana select karo")+'</div>'+
+'<input id="jaMSlider" type="range" min="0" max="100" value="'+Math.round(musicVol*100)+'" style="width:100%;height:40px;accent-color:#1877f2">'+
+'<button id="jaAddMusicBtn" style="width:100%;margin-top:16px;border:0;background:#1877f2;color:#fff;padding:16px;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer">🎵 Add music</button>'+
+'<button id="jaMixDoneBtn" style="width:100%;margin-top:12px;border:0;background:#e4e6eb;color:#111;padding:16px;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer">Done</button>');
+document.getElementById("jaMixX").onclick=function(){document.getElementById("jaMixPanel").remove()};
+document.getElementById("jaMixDoneBtn").onclick=function(){document.getElementById("jaMixPanel").remove()};
+document.getElementById("jaAddMusicBtn").onclick=openSearch;
+let vs=document.getElementById("jaVSlider");
+let ms=document.getElementById("jaMSlider");
+vs.oninput=function(){
+videoVol=Number(vs.value)/100;
+document.getElementById("jaVPct").innerText=vs.value+"%";
+let v=vid();if(v){v.volume=videoVol;v.muted=videoVol===0}
+};
+ms.oninput=function(){
+musicVol=Number(ms.value)/100;
+document.getElementById("jaMPct").innerText=ms.value+"%";
+audio.volume=musicVol;audio.muted=musicVol===0;
+};
+}
+function openSearch(){
+panel('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:21px">Add music</b>'+
+'<span id="jaSearchX" style="font-size:24px;cursor:pointer;padding:4px 10px">✕</span></div>'+
+'<div style="display:flex;gap:10px;margin-top:16px">'+
+'<input id="jaSongInput" placeholder="Search song or singer" style="flex:1;padding:14px;border:1px solid #555;border-radius:24px;font-size:16px;background:#111;color:#fff">'+
+'<button id="jaSongGo" style="border:0;background:#1877f2;color:#fff;padding:13px 18px;border-radius:24px;font-weight:800;cursor:pointer">Search</button></div>'+
+'<div id="jaSongResults" style="margin-top:12px;color:#aaa;text-align:center;padding:18px">Song ka naam likh kar Search dabao</div>'+
+'<button id="jaPickMusic" style="width:100%;margin-top:8px;border:0;background:#3a3b3c;color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer">Select music from gallery</button>');
+document.getElementById("jaSearchX").onclick=openPanel;
+document.getElementById("jaPickMusic").onclick=function(){picker.click()};
+function go(){
+let q=document.getElementById("jaSongInput").value.trim();
+let box=document.getElementById("jaSongResults");
+if(!q)return;
+box.innerHTML="Searching...";
+fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&limit=20")
+.then(function(r){return r.json()})
+.then(function(data){
+let rows="";
+(data.results||[]).forEach(function(s,i){
+if(!s.previewUrl)return;
+rows+='<div data-song="'+i+'" style="display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid #444;cursor:pointer;text-align:left;color:#fff">'+
+'<img src="'+s.artworkUrl60+'" style="width:52px;height:52px;border-radius:9px">'+
+'<div style="flex:1"><b>'+s.trackName+'</b><br><span style="color:#aaa">'+s.artistName+'</span></div><span style="font-size:24px">▶️</span></div>';
+});
+box.innerHTML=rows||"No song found";
+box.querySelectorAll("[data-song]").forEach(function(row){
+row.onclick=function(){
+let s=data.results[Number(row.getAttribute("data-song"))];
+playSong(s.trackName+" - "+s.artistName,s.previewUrl);
+};
+});
+})
+.catch(function(){box.innerHTML="Search nahi hua, dobara try karo"});
+}
+document.getElementById("jaSongGo").onclick=go;
+document.getElementById("jaSongInput").onkeydown=function(e){if(e.key==="Enter")go()};
+}
+window.addEventListener("click",function(e){
+if(document.getElementById("jaMixPanel"))return;
+let el=e.target;
+for(let i=0;i<5&&el;i++){
+let t=(el.innerText||"").trim();
+if(t==="Audio"||t.indexOf("Add audio")===0||t==="Add music"){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+openPanel();return;
+}
+el=el.parentElement;
+}
+},true);
+})();
+</script>
