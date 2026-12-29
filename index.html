@@ -3474,3 +3474,72 @@ setInterval(function(){
 },1000);
 })();
 </script>
+<script>
+(function(){
+if(window.__jaProfile127)return;window.__jaProfile127=1;
+var DB="https://abbasi-social-default-rtdb.firebaseio.com";
+var users=null;
+function load(cb){
+ if(users)return cb(users);
+ fetch(DB+"/users.json").then(function(r){return r.json()}).then(function(d){users=d||{};cb(users)}).catch(function(){cb({})});
+}
+function myId(){
+ var s="";
+ for(var i=0;i<localStorage.length;i++)s+=" "+localStorage.getItem(localStorage.key(i));
+ s=s.toLowerCase();
+ var found="";
+ Object.keys(users||{}).forEach(function(id){if(s.indexOf(id.toLowerCase())>-1)found=id});
+ return found;
+}
+function openProfile(id){
+ load(function(u){
+  var d=u[id]||{};
+  var name=(typeof d==="object"?(d.name||d.username||id):id);
+  var phone=(typeof d==="object"?(d.phone||d.number||""):"");
+  var old=document.getElementById("jaProfileBox");if(old)old.remove();
+  var box=document.createElement("div");box.id="jaProfileBox";
+  box.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:999999;display:flex;align-items:center;justify-content:center;font-family:sans-serif";
+  box.innerHTML='<div style="background:#fff;width:88%;max-width:360px;border-radius:18px;padding:22px;text-align:center;color:#111">'
+  +'<div style="width:76px;height:76px;border-radius:50%;background:#1877f2;color:#fff;font-size:32px;line-height:76px;margin:0 auto">'+name.charAt(0).toUpperCase()+'</div>'
+  +'<h2 style="margin:12px 0 2px">'+name+'</h2><div style="color:#666">@'+id+'</div>'
+  +(phone?'<div style="color:#666;margin-top:4px">'+phone+'</div>':'')
+  +'<button id="jaAdd" style="width:100%;padding:12px;margin-top:18px;border:0;border-radius:10px;background:#1877f2;color:#fff;font-size:16px">Add Friend</button>'
+  +'<button id="jaMsg" style="width:100%;padding:12px;margin-top:10px;border:0;border-radius:10px;background:#e4e6eb;color:#111;font-size:16px">Message</button>'
+  +'<button id="jaClose" style="width:100%;padding:12px;margin-top:10px;border:0;border-radius:10px;background:#fff;color:#666;font-size:15px">Close</button></div>';
+  document.body.appendChild(box);
+  document.getElementById("jaClose").onclick=function(){box.remove()};
+  document.getElementById("jaAdd").onclick=function(){
+   var me=myId();
+   if(!me){alert("Pehle login karo");return}
+   if(me===id){alert("Ye tumhari apni ID hai");return}
+   fetch(DB+"/requests/"+id+"/"+me+".json",{method:"PUT",body:JSON.stringify({from:me,to:id,status:"pending",time:Date.now()})})
+   .then(function(){document.getElementById("jaAdd").innerText="Request Sent"});
+  };
+  document.getElementById("jaMsg").onclick=function(){
+   var me=myId();
+   if(!me){alert("Pehle login karo");return}
+   var text=prompt(name+" ko message likho");
+   if(!text)return;
+   var room=[me,id].sort().join("_");
+   fetch(DB+"/chat/"+room+".json",{method:"POST",body:JSON.stringify({from:me,to:id,text:text,time:Date.now()})})
+   .then(function(){alert("Message bhej diya")});
+  };
+ });
+}
+function makeClickable(){
+ load(function(u){
+  var map={};
+  Object.keys(u).forEach(function(id){
+   var d=u[id]||{};var name=(typeof d==="object"?(d.name||d.username||id):id);
+   map[name.trim().toLowerCase()]=id;map[id.toLowerCase()]=id;
+  });
+  document.querySelectorAll("div,li,span,p").forEach(function(el){
+   if(el.__ja127||el.children.length>0)return;
+   var t=(el.innerText||"").trim().toLowerCase();
+   if(map[t]){el.__ja127=1;el.style.cursor="pointer";el.onclick=function(){openProfile(map[t])}}
+  });
+ });
+}
+setInterval(makeClickable,1200);
+})();
+</script>
