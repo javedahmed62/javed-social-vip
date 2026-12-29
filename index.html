@@ -2192,3 +2192,88 @@ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
 }
 },true);
 </script>
+<script>
+/* COMMENT SEND + BACK + DOT MENU FIX */
+bottomTap=function(x,y){
+if(document.getElementById("uBox")||document.getElementById("cBox")||document.getElementById("jaSheet")||document.getElementById("jaSmallMenu"))return false;
+if(y<window.innerHeight-95)return false;
+let ratio=x/window.innerWidth;
+if(ratio<0.20)homeScreen();
+else if(ratio<0.40)goVideo();
+else if(ratio<0.60)uploadMenu();
+else if(ratio<0.80)notificationsScreen();
+else profileScreen();
+return true;
+};
+jaOpenComments=function(idx){
+let list=posts();
+let post=list[idx];
+if(!post)return;
+let rows="";
+(post.comments||[]).forEach(function(c){
+rows+='<div style="display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #8883">'+avatar(38)+'<div><b>'+(c.name||myName())+'</b><br>'+(c.text||c)+'</div></div>';
+});
+if(!rows)rows='<div style="text-align:center;color:#888;padding:22px">No comments yet</div>';
+jaSheet('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Comments</b>'+
+'<span onclick="document.getElementById(\'jaSheet\').remove()" style="font-size:24px;cursor:pointer;padding:4px 10px">✕</span></div>'+
+'<div id="jaCommentList" style="margin-top:10px">'+rows+'</div>'+
+'<div style="display:flex;gap:10px;margin-top:16px;align-items:center">'+avatar(40)+
+'<input id="jaCommentInput" placeholder="Write a comment..." style="flex:1;padding:14px;border:1px solid #ccd0d5;border-radius:24px;font-size:16px;background:transparent;color:inherit">'+
+'<button id="jaSendBtn" data-idx="'+idx+'" style="border:0;background:#1877f2;color:#fff;padding:13px 18px;border-radius:24px;font-weight:800;cursor:pointer">Post</button></div>');
+};
+let jaSendAt=0;
+function jaTrySend(e){
+let btn=e.target.closest?e.target.closest("#jaSendBtn"):null;
+if(!btn)return false;
+let now=Date.now();
+if(now-jaSendAt<800)return true;
+jaSendAt=now;
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+jaSendComment(parseInt(btn.dataset.idx));
+return true;
+}
+window.addEventListener("touchstart",function(e){jaTrySend(e)},{capture:true,passive:false});
+window.addEventListener("click",function(e){jaTrySend(e)},true);
+function jaDotMenu(idx,node){
+jaSheet('<b style="font-size:20px">Options</b>'+
+'<div id="jaDotDelete" style="padding:17px 4px;font-size:18px;font-weight:600;color:#e41e3f;cursor:pointer;border-bottom:1px solid #8883">🗑️ Delete</div>'+
+'<div id="jaDotEdit" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer;border-bottom:1px solid #8883">✏️ Edit caption</div>'+
+'<div onclick="document.getElementById(\'jaSheet\').remove()" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer">Cancel</div>');
+document.getElementById("jaDotDelete").onclick=function(){
+let list=posts();
+list.splice(idx,1);
+savePosts(list);
+document.getElementById("jaSheet").remove();
+if(node)node.remove();
+jaToast("Deleted");
+};
+document.getElementById("jaDotEdit").onclick=function(){
+let list=posts();
+let post=list[idx];
+jaSheet('<b style="font-size:20px">Edit caption</b>'+
+'<textarea id="jaEditCaption" style="width:100%;box-sizing:border-box;height:100px;margin-top:14px;padding:14px;border:1px solid #ccd0d5;border-radius:14px;font-size:17px;background:transparent;color:inherit">'+(post?post.text||"":"")+'</textarea>'+
+'<button id="jaEditSave" style="width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:#1877f2;color:#fff;font-weight:800;font-size:17px;cursor:pointer">Save</button>');
+document.getElementById("jaEditSave").onclick=function(){
+let l=posts();
+l[idx].text=document.getElementById("jaEditCaption").value;
+savePosts(l);
+document.getElementById("jaSheet").remove();
+jaToast("Saved");
+homeScreen();
+};
+};
+}
+window.addEventListener("touchstart",function(e){
+if(document.getElementById("uBox")||document.getElementById("jaSheet"))return;
+let el=e.target,label=(el.innerText||"").trim();
+if(label==="⋯"||label==="..."||label==="•••"||label==="…"){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+let node=el;
+for(let i=0;i<8&&node;i++){
+if(node.querySelector&&node.querySelector("video"))break;
+node=node.parentElement;
+}
+jaDotMenu(jaPostIndexFrom(el),node);
+}
+},{capture:true,passive:false});
+</script>
