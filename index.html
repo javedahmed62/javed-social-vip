@@ -2657,3 +2657,76 @@ badge.style.display="none";
 setInterval(jaUpdateBadge,600);
 jaUpdateBadge();
 </script>
+<script>
+/* PROFILE DOT EK + NOTIFICATION TAP VIDEO COMMENT + BADGE LOGIN PAR NAHI */
+function jaProfileOneDot(){
+if(!jaIsProfilePage())return;
+let seenSrc={};
+document.querySelectorAll("video").forEach(function(v){
+let src=(v.getAttribute("src")||"").slice(0,120);
+let node=v;
+for(let i=0;i<8&&node.parentElement;i++){
+node=node.parentElement;
+if(node.querySelectorAll("video").length>1)break;
+if((node.innerText||"").indexOf("👍")>-1)break;
+}
+if(!node||node===document.body)return;
+let dots=[];
+node.querySelectorAll("*").forEach(function(el){
+if(el.children.length===0&&(el.innerText||"").trim()==="⋯")dots.push(el);
+});
+if(src&&seenSrc[src]){
+dots.forEach(function(d){d.style.display="none"});
+}else{
+if(src)seenSrc[src]=1;
+dots.forEach(function(d,i){d.style.display=i===0?"":"none"});
+}
+});
+}
+setInterval(jaProfileOneDot,500);
+function jaOpenPost(idx){
+let post=posts()[idx];
+if(!post)return;
+shell('<div style="padding:16px;padding-bottom:100px">'+
+'<div style="display:flex;gap:10px;align-items:center;padding-bottom:10px">'+avatar(42)+
+'<div><b>'+post.name+'</b><br><span style="color:#888;font-size:14px">'+post.time+' · 🌍 '+(post.audience||"Public")+'</span></div></div>'+
+(post.text?'<div style="padding-bottom:10px;font-size:17px">'+post.text+'</div>':"")+
+(post.type==="video"?
+'<video src="'+post.media+'" controls autoplay playsinline style="width:100%;max-height:560px;background:#000;display:block;border-radius:12px"></video>':
+(post.media?'<img src="'+post.media+'" style="width:100%;border-radius:12px;display:block">':""))+
+'<div style="display:flex;justify-content:space-around;padding-top:14px;font-weight:700;font-size:17px">'+
+'<span data-ja-action="like" data-idx="'+idx+'" style="cursor:pointer;padding:8px">👍 '+(post.likes||0)+'</span>'+
+'<span data-ja-action="comment" data-idx="'+idx+'" style="cursor:pointer;padding:8px">💬 '+((post.comments||[]).length)+'</span>'+
+'<span data-ja-action="share" data-idx="'+idx+'" style="cursor:pointer;padding:8px">↗️ '+(post.shares||0)+'</span>'+
+'</div></div>');
+setTimeout(function(){jaHydrateVideos();jaOpenComments(idx)},250);
+}
+notificationsScreen=function(){
+localStorage.setItem("ja_notif_seen",String(jaNotifTotal()));
+let rows="";
+posts().forEach(function(x,idx){
+(x.comments||[]).forEach(function(c){
+rows+='<div onclick="jaOpenPost('+idx+')" style="display:flex;gap:12px;padding:15px 4px;border-bottom:1px solid #8883;cursor:pointer">'+avatar(44)+
+'<div><b>'+(c.name||myName())+'</b> commented on your post<br><span style="color:#888">'+(c.text||c)+'</span></div></div>';
+});
+if(x.likes>0){
+rows+='<div onclick="jaOpenPost('+idx+')" style="display:flex;gap:12px;padding:15px 4px;border-bottom:1px solid #8883;cursor:pointer"><span style="font-size:30px">👍</span>'+
+'<div><b>'+x.likes+' like'+(x.likes>1?"s":"")+'</b> on your post<br><span style="color:#888">'+(x.text||"")+'</span></div></div>';
+}
+if(x.shares>0){
+rows+='<div onclick="jaOpenPost('+idx+')" style="display:flex;gap:12px;padding:15px 4px;border-bottom:1px solid #8883;cursor:pointer"><span style="font-size:30px">↗️</span>'+
+'<div><b>'+x.shares+' share'+(x.shares>1?"s":"")+'</b> on your post<br><span style="color:#888">'+(x.text||"")+'</span></div></div>';
+}
+});
+if(!rows)rows='<div style="text-align:center;color:#888;padding:44px 20px;font-size:18px">No notifications yet</div>';
+shell('<div style="padding:18px;padding-bottom:100px"><b style="font-size:26px">Notifications</b><div style="height:14px"></div>'+rows+'</div>');
+jaUpdateBadge();
+};
+setInterval(function(){
+let badge=document.getElementById("jaNotifBadge");
+if(!badge)return;
+let pass=document.querySelector('input[type="password"]');
+let onLogin=pass&&pass.offsetParent!==null;
+if(onLogin)badge.style.display="none";
+},300);
+</script>
