@@ -3173,3 +3173,66 @@ if(a.paused)oldPlay.call(a).catch(function(){});
 },300);
 })();
 </script>
+<script>
+/* MUSIC SELECT = AWAZ AYE, BACKGROUND BAND */
+window.jaMix.musicVol=1;
+(function(){
+let oldPlay=HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play=function(){
+if(this.tagName==="AUDIO"&&this.id!=="jaMusicAudio"){
+this.pause();
+return Promise.reject(new Error("blocked"));
+}
+return oldPlay.apply(this,arguments);
+};
+window.jaPlayMusic=function(){
+let a=document.getElementById("jaMusicAudio");
+if(a)oldPlay.call(a).catch(function(){});
+};
+})();
+jaMusicSearch=function(){
+jaSheet('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:21px">Add music</b>'+
+'<span onclick="jaMixSheet()" style="font-size:24px;cursor:pointer;padding:4px 10px">✕</span></div>'+
+'<div style="display:flex;gap:10px;margin-top:16px">'+
+'<input id="jaMusicInput" placeholder="Search song or singer" style="flex:1;padding:14px;border:1px solid #ccd0d5;border-radius:24px;font-size:16px;background:transparent;color:inherit">'+
+'<button id="jaMusicGo" style="border:0;background:#1877f2;color:#fff;padding:13px 18px;border-radius:24px;font-weight:800;cursor:pointer">Search</button></div>'+
+'<div id="jaMusicResults" style="margin-top:12px;color:#888;text-align:center;padding:18px">Song ka naam likh kar Search dabao</div>');
+function go(){
+let q=document.getElementById("jaMusicInput").value.trim();
+let box=document.getElementById("jaMusicResults");
+if(!q)return;
+box.innerHTML="Searching...";
+fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&limit=20")
+.then(function(r){return r.json()})
+.then(function(data){
+let rows="";
+(data.results||[]).forEach(function(s,i){
+if(!s.previewUrl)return;
+rows+='<div data-ja-song="'+i+'" style="display:flex;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid #8883;cursor:pointer;text-align:left;color:inherit">'+
+'<img src="'+s.artworkUrl60+'" style="width:52px;height:52px;border-radius:9px">'+
+'<div style="flex:1"><b>'+s.trackName+'</b><br><span style="color:#888">'+s.artistName+'</span></div><span style="font-size:24px">▶️</span></div>';
+});
+box.innerHTML=rows||"No song found";
+box.querySelectorAll("[data-ja-song]").forEach(function(row){
+row.onclick=function(){
+let s=data.results[Number(row.getAttribute("data-ja-song"))];
+window.jaMix.music={title:s.trackName+" - "+s.artistName,url:s.previewUrl};
+window.jaMix.musicVol=1;
+document.querySelectorAll("audio").forEach(function(a){a.pause();a.remove()});
+let a=document.createElement("audio");
+a.id="jaMusicAudio";a.src=s.previewUrl;a.loop=true;a.volume=1;a.muted=false;
+document.body.appendChild(a);
+window.jaMix.audio=a;
+let v=jaUploadVideo();
+if(v)v.play();
+window.jaPlayMusic();
+jaMixSheet();
+};
+});
+})
+.catch(function(){box.innerHTML="Search nahi hua, dobara try karo"});
+}
+document.getElementById("jaMusicGo").onclick=go;
+document.getElementById("jaMusicInput").onkeydown=function(e){if(e.key==="Enter")go()};
+};
+</script>
