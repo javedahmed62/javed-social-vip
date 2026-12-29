@@ -3143,3 +3143,33 @@ document.getElementById("jaMixDone3").onclick=function(){document.getElementById
 document.getElementById("jaAddMusicBtn3").onclick=jaMusicSearch;
 };
 </script>
+<script>
+/* PURANI MUSIC BAND + SIRF SELECT WALI MUSIC */
+(function(){
+let oldPlay=HTMLMediaElement.prototype.play;
+HTMLMediaElement.prototype.play=function(){
+if(this.tagName==="AUDIO"&&this.id!=="jaMusicAudio"){
+this.pause();
+return Promise.reject(new Error("blocked"));
+}
+return oldPlay.apply(this,arguments);
+};
+setInterval(function(){
+document.querySelectorAll("audio").forEach(function(a){
+if(a.id!=="jaMusicAudio"){a.pause();a.remove()}
+});
+let t=document.body.innerText||"";
+let onUpload=t.indexOf("Effects")>-1&&t.indexOf("Stickers")>-1;
+let a=document.getElementById("jaMusicAudio");
+if(!a)return;
+a.volume=window.jaMix.musicVol;
+a.muted=window.jaMix.musicVol===0;
+let v=jaUploadVideo();
+if(!onUpload||!v||v.paused||v.ended){
+if(!a.paused)a.pause();
+}else{
+if(a.paused)oldPlay.call(a).catch(function(){});
+}
+},300);
+})();
+</script>
