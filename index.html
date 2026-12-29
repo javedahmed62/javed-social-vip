@@ -3363,3 +3363,19 @@ el=el.parentElement;
 },true);
 })();
 </script>
+<script>
+/* MUSIC VIDEO KE SATH CHALE, NAAM NA DEKHE */
+setInterval(function(){
+let vids=Array.prototype.slice.call(document.querySelectorAll("video"));
+let main=vids.sort(function(a,b){return b.offsetHeight-a.offsetHeight})[0];
+let bigVideo=main&&main.offsetHeight>window.innerHeight*0.45;
+document.querySelectorAll("audio").forEach(function(a){
+if(!a.src)return;
+if(bigVideo&&!main.paused&&!main.ended){
+if(a.paused)a.play().catch(function(){});
+}else{
+if(!a.paused)a.pause();
+}
+});
+},300);
+</script>
