@@ -1684,3 +1684,44 @@ else menuScreen();
 return true;
 };
 </script>
+<script>
+/* CREATE KE BAAD WAPAS LOGIN SCREEN */
+let jaCreateDoneAt=0;
+function jaCreateToLogin(e){
+let btn=e.target.closest?e.target.closest("button"):null;
+if(!btn)return;
+let label=(btn.innerText||"").trim().toLowerCase();
+if(label.indexOf("create")!==0&&label.indexOf("sign up")!==0)return;
+let now=Date.now();
+if(now-jaCreateDoneAt<1500){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+return;
+}
+let name=jaVal("name");
+let mobile=jaVal("mobile").replace(/[\s\-]/g,"");
+let email=jaVal("email").toLowerCase();
+let password=jaVal("password");
+if(!mobile&&!email)return;
+if(jaAlreadyExists(mobile,email))return;
+jaCreateDoneAt=now;
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+let list=jaUsers();
+list.push({name:name,mobile:mobile,email:email,password:password});
+jaSaveUsers(list);
+localStorage.removeItem("ja_current_user");
+localStorage.removeItem("currentUser");
+localStorage.removeItem("loggedInUser");
+for(let i=localStorage.length-1;i>=0;i--){
+let key=localStorage.key(i);
+if(!key)continue;
+let low=key.toLowerCase();
+if(low.indexOf("session")>-1||low.indexOf("current")>-1){
+localStorage.removeItem(key);
+}
+}
+alert("Account created. Please log in.");
+location.reload();
+}
+window.addEventListener("touchstart",jaCreateToLogin,{capture:true,passive:false});
+window.addEventListener("click",jaCreateToLogin,true);
+</script>
