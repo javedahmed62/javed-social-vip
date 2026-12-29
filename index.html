@@ -1739,3 +1739,115 @@ else profileScreen();
 return true;
 };
 </script>
+<script>
+/* VIDEO SHOW + SMOOTH PLAY FIX */
+function jaDB(){
+return new Promise(function(resolve,reject){
+let req=indexedDB.open("ja_videos",1);
+req.onupgradeneeded=function(){req.result.createObjectStore("media")};
+req.onsuccess=function(){resolve(req.result)};
+req.onerror=function(){reject(req.error)};
+});
+}
+function jaStoreMedia(id,dataUrl){
+jaDB().then(function(db){
+db.transaction("media","readwrite").objectStore("media").put(dataUrl,id);
+}).catch(function(){});
+}
+function jaLoadMedia(id){
+return jaDB().then(function(db){
+return new Promise(function(resolve){
+let req=db.transaction("media").objectStore("media").get(id);
+req.onsuccess=function(){resolve(req.result||"")};
+req.onerror=function(){resolve("")};
+});
+}).catch(function(){return ""});
+}
+let jaOldSavePosts=savePosts;
+savePosts=function(list){
+list.forEach(function(x,i){
+if(!x.id)x.id="p"+Date.now()+"_"+i;
+if(x.media&&x.media.indexOf("data:")===0&&x.media.length>400000){
+jaStoreMedia(x.id,x.media);
+x.media="idb:"+x.id;
+}
+});
+try{jaOldSavePosts(list)}catch(e){
+localStorage.setItem("ja_posts_backup",JSON.stringify(list));
+}
+};
+let jaOldPosts=posts;
+posts=function(){
+let list=[];
+try{list=jaOldPosts()||[]}catch(e){}
+if(!list.length){
+try{list=JSON.parse(localStorage.getItem("ja_posts_backup")||"[]")}catch(e){}
+}
+return list;
+};
+function jaHydrateVideos(){
+document.querySelectorAll("video").forEach(function(v){
+let src=v.getAttribute("src")||"";
+v.setAttribute("playsinline","");
+v.preload="auto";
+if(src.indexOf("idb:")===0&&!v.dataset.loading){
+v.dataset.loading="1";
+jaLoadMedia(src.slice(4)).then(function(data){
+if(data){v.src=data;v.load();jaWatchVideo(v)}
+});
+}else{
+jaWatchVideo(v);
+}
+});
+}
+let jaVideoObserver=new IntersectionObserver(function(entries){
+entries.forEach(function(en){
+let v=en.target;
+if(en.intersectionRatio>0.55){
+v.muted=true;
+let p=v.play();
+if(p&&p.catch)p.catch(function(){});
+}else{
+v.pause();
+}
+});
+},{threshold:[0,0.55,1]});
+function jaWatchVideo(v){
+if(v.dataset.watched)return;
+v.dataset.watched="1";
+jaVideoObserver.observe(v);
+v.addEventListener("click",function(){
+v.muted=false;
+});
+}
+setInterval(jaHydrateVideos,700);
+let jaHomeBefore=homeScreen;
+homeScreen=function(){
+let old=document.getElementById("homeVideosFix");
+if(old)old.remove();
+jaHomeBefore();
+setTimeout(function(){
+let o=document.getElementById("homeVideosFix");
+if(o)o.remove();
+showMyVideosOnHome();
+jaHydrateVideos();
+},100);
+};
+let jaProfileBefore=profileScreen;
+profileScreen=function(){
+let old=document.getElementById("myVideosBelow");
+if(old)old.remove();
+jaProfileBefore();
+setTimeout(function(){
+let o=document.getElementById("myVideosBelow");
+if(o)o.remove();
+addMyVideosBelow();
+jaHydrateVideos();
+},120);
+};
+goVideo=function(){
+videoTabScreen();
+setTimeout(jaHydrateVideos,100);
+};
+setTimeout(jaHydrateVideos,300);
+</script>
