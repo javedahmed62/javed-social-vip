@@ -3379,3 +3379,54 @@ if(!a.paused)a.pause();
 });
 },300);
 </script>
+<div id="jaSearchChat" style="position:fixed;top:60px;right:10px;z-index:9999">
+<button onclick="jaOpenSearch()" style="background:gold;color:#000;border:0;padding:10px 14px;border-radius:20px;font-weight:bold">Search</button>
+<button onclick="jaOpenChat()" style="background:gold;color:#000;border:0;padding:10px 14px;border-radius:20px;font-weight:bold">Chat</button>
+</div>
+<div id="jaPanel" style="display:none;position:fixed;inset:0;background:#111;color:#fff;z-index:10000;padding:16px;overflow:auto">
+<button onclick="document.getElementById('jaPanel').style.display='none'" style="background:gold;border:0;padding:8px 14px;border-radius:8px;font-weight:bold">Back</button>
+<div id="jaPanelBody"></div></div>
+<script>
+function jaUsers(){
+  let list=[];
+  try{list=JSON.parse(localStorage.getItem("ja_users")||"[]");}catch(e){}
+  try{const me=JSON.parse(localStorage.getItem("me")||"null");if(me&&me.name)list.push(me);}catch(e){}
+  return list;
+}
+function jaOpenSearch(){
+  document.getElementById("jaPanel").style.display="block";
+  document.getElementById("jaPanelBody").innerHTML=
+  `<h3>Search friend</h3>
+   <input id="jaQ" placeholder="Search by name" style="width:92%;padding:12px;border-radius:8px">
+   <button onclick="jaDoSearch()" style="background:gold;border:0;padding:10px 16px;border-radius:8px;font-weight:bold">Search</button>
+   <div id="jaResults"></div>`;
+}
+function jaDoSearch(){
+  const q=document.getElementById("jaQ").value.trim().toLowerCase();
+  const found=jaUsers().filter(u=>(u.name||"").toLowerCase().includes(q));
+  document.getElementById("jaResults").innerHTML=found.length?found.map(u=>
+  `<div style="margin:12px 0"><span style="display:inline-flex;width:42px;height:42px;border-radius:50%;background:gold;color:#000;align-items:center;justify-content:center;font-weight:bold">${(u.name||"?")[0].toUpperCase()}</span>
+   <b>${u.name}</b>
+   <button onclick="alert('Friend request sent to ${u.name}')" style="background:gold;border:0;padding:8px;border-radius:8px;font-weight:bold">Add Friend</button>
+   <button onclick="jaOpenChat('${u.name}')" style="background:gold;border:0;padding:8px;border-radius:8px;font-weight:bold">Message</button></div>`).join("")
+  :"No user found. Account jis naam se bana hai wahi naam likho.";
+}
+function jaOpenChat(name){
+  document.getElementById("jaPanel").style.display="block";
+  document.getElementById("jaPanelBody").innerHTML=
+  `<h3>Chat ${name?"with "+name:""}</h3><div id="jaMsgs"></div>
+   <input id="jaText" placeholder="Message" style="width:75%;padding:12px;border-radius:8px">
+   <button onclick="jaSend()" style="background:gold;border:0;padding:10px 16px;border-radius:8px;font-weight:bold">Send</button>`;
+  jaShowMsgs();
+}
+function jaSend(){
+  const t=document.getElementById("jaText").value.trim();if(!t)return;
+  let m=[];try{m=JSON.parse(localStorage.getItem("ja_msgs")||"[]");}catch(e){}
+  m.push(t);localStorage.setItem("ja_msgs",JSON.stringify(m));
+  document.getElementById("jaText").value="";jaShowMsgs();
+}
+function jaShowMsgs(){
+  let m=[];try{m=JSON.parse(localStorage.getItem("ja_msgs")||"[]");}catch(e){}
+  document.getElementById("jaMsgs").innerHTML=m.map(x=>`<p>${x}</p>`).join("");
+}
+</script>
