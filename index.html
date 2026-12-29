@@ -3541,4 +3541,53 @@ function openChat(id,name){
   fetch(DB+"/chat/"+room+".json").then(function(r){return r.json()}).then(function(d){
    var body=document.getElementById("jaChatBody129");if(!body)return;body.innerHTML="";
    Object.keys(d||{}).forEach(function(k){
-   
+   <script>
+(function(){
+if(window.__ja134)return;window.__ja134=1;
+var DB="https://abbasi-social-default-rtdb.firebaseio.com";
+var users=null;
+function load(cb){
+ if(users)return cb(users);
+ fetch(DB+"/users.json").then(function(r){return r.json()}).then(function(d){users=d||{};cb(users)}).catch(function(){cb({})});
+}
+function esc(t){return String(t||"").replace(/</g,"&lt;")}
+function attach(inp){
+ if(inp.__ja134)return;inp.__ja134=1;
+ var box=document.createElement("div");
+ box.style.cssText="position:fixed;left:12px;right:12px;background:#fff;color:#111;border-radius:12px;overflow:auto;max-height:55vh;box-shadow:0 4px 20px rgba(0,0,0,.35);z-index:999998;font-family:sans-serif;display:none";
+ document.body.appendChild(box);
+ function show(){
+  var r=inp.getBoundingClientRect();
+  box.style.top=(r.bottom+8)+"px";box.style.display="block";
+  var q=inp.value.trim().toLowerCase();
+  load(function(u){
+   box.innerHTML="";
+   Object.keys(u).forEach(function(id){
+    var d=u[id]||{};var name=(typeof d==="object"?(d.name||d.username||id):id);
+    if(q && (id+" "+name).toLowerCase().indexOf(q)==-1)return;
+    var row=document.createElement("div");
+    row.style.cssText="padding:14px;border-bottom:1px solid #eee;cursor:pointer;font-size:17px";
+    row.innerHTML="<b>"+esc(name)+"</b>";
+    row.onclick=function(){
+     box.style.display="none";
+     inp.value=name;
+     inp.dispatchEvent(new Event("input",{bubbles:true}));
+     var ev=document.createEvent("Event");ev.initEvent("jaOpenProfile",true,true);ev.detail=id;document.dispatchEvent(ev);
+     alert(name+" ki ID mil gayi, ab naam par dobara click karo");
+    };
+    box.appendChild(row);
+   });
+   if(!box.innerHTML)box.innerHTML='<div style="padding:14px">No user found</div>';
+  });
+ }
+ inp.addEventListener("focus",show);
+ inp.addEventListener("input",show);
+ inp.addEventListener("click",show);
+}
+setInterval(function(){
+ document.querySelectorAll("input").forEach(function(inp){
+  if((inp.placeholder||"").toLowerCase().indexOf("search")>-1)attach(inp);
+ });
+},800);
+})();
+</script>
