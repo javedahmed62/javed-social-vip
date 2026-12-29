@@ -3560,3 +3560,51 @@ async function chat(phone,name){
 if(me)db("users/"+me.phone,"PUT",me).catch(()=>{});
 })();
 </script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+if(window.__jaSync124)return;window.__jaSync124=1;
+var cfg={apiKey:"AIzaSyBY-sM3FzAanYlS1p0gMLYRZqQPda0Ujzc",databaseURL:"https://abbasi-social-default-rtdb.firebaseio.com",projectId:"abbasi-social",appId:"1:612983926849:web:98a7efb1024f92c65596c0"};
+var app;try{app=firebase.app("ja124")}catch(e){app=firebase.initializeApp(cfg,"ja124")}
+var db=app.database();
+function findUser(){
+ var out={name:"",phone:"",email:""};
+ function scan(v){
+  if(!v)return;
+  if(typeof v==="string"){
+   var p=v.replace(/\D/g,"");
+   if(!out.phone&&p.length>=10&&p.length<=13&&/^(03|923)/.test(p))out.phone=p;
+   if(!out.email&&/@/.test(v)&&v.length<60)out.email=v.trim();
+   try{scan(JSON.parse(v))}catch(e){}
+   return;
+  }
+  if(typeof v==="object"){
+   for(var k in v){
+    var lk=k.toLowerCase(),val=v[k];
+    if(typeof val==="string"){
+     if(!out.name&&/(name|username|fullname)/.test(lk)&&val.length>1&&val.length<50)out.name=val.trim();
+     if(!out.phone&&/(phone|mobile|number|contact)/.test(lk))out.phone=val.replace(/\D/g,"");
+     if(!out.email&&/email/.test(lk))out.email=val.trim();
+    }
+    scan(val);
+   }
+  }
+ }
+ for(var i=0;i<localStorage.length;i++){scan(localStorage.getItem(localStorage.key(i)))}
+ if(!out.name){
+  var els=document.querySelectorAll("h1,h2,h3,.profile-name,.user-name,#profileName,#userName");
+  for(var j=0;j<els.length;j++){var t=(els[j].innerText||"").trim();if(t&&t.length>1&&t.length<50&&!/Javed Social/i.test(t)){out.name=t;break}}
+ }
+ return out;
+}
+function sync(){
+ var u=findUser();
+ var id=(u.phone||u.email||u.name||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ if(!id||!u.name)return;
+ db.ref("users/"+id).update({name:u.name,phone:u.phone||"",email:u.email||"",search:(u.name+" "+u.phone+" "+u.email).toLowerCase(),online:true,lastSeen:Date.now()});
+}
+setInterval(sync,3000);setTimeout(sync,1000);
+document.addEventListener("click",function(){setTimeout(sync,800)},true);
+})();
+</script>
