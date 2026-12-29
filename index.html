@@ -3079,3 +3079,67 @@ document.getElementById("jaMusicGo").onclick=go;
 document.getElementById("jaMusicInput").onkeydown=function(e){if(e.key==="Enter")go()};
 };
 </script>
+<script>
+/* MUSIC SIRF UPLOAD SCREEN PAR + BUTTON SE VOLUME */
+function jaIsUploadScreen(){
+let t=document.body.innerText||"";
+return t.indexOf("Effects")>-1&&t.indexOf("Stickers")>-1&&t.indexOf("Next")>-1;
+}
+setInterval(function(){
+let audios=document.querySelectorAll("audio");
+if(!jaIsUploadScreen()){
+audios.forEach(function(a){a.pause()});
+if(window.jaMix&&window.jaMix.audio)window.jaMix.audio.pause();
+return;
+}
+let v=jaUploadVideo();
+let a=document.getElementById("jaMusicAudio");
+if(a&&v){
+if(!v.paused&&!v.ended){if(a.paused)a.play().catch(function(){})}
+else if(!a.paused)a.pause();
+}
+},300);
+document.addEventListener("visibilitychange",function(){
+if(document.hidden){
+document.querySelectorAll("audio").forEach(function(a){a.pause()});
+if(window.jaMix&&window.jaMix.audio)window.jaMix.audio.pause();
+}
+});
+function jaVolButtons(id){
+let opts=[[0,"Mute"],[0.25,"Low"],[0.5,"Half"],[1,"Full"]];
+let h='<div style="display:flex;gap:8px;padding:10px 0 2px 40px">';
+opts.forEach(function(o){
+h+='<button data-ja-vol="'+id+':'+o[0]+'" style="flex:1;border:0;background:#e4e6eb;color:#111;padding:11px 2px;border-radius:9px;font-weight:800;font-size:14px;cursor:pointer">'+o[1]+'</button>';
+});
+return h+'</div>';
+}
+jaMixSheet=function(){
+let m=window.jaMix;
+jaSheet('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:21px">Mix your audio</b>'+
+'<span id="jaMixClose3" style="font-size:24px;cursor:pointer;padding:4px 10px">✕</span></div>'+
+'<div style="margin-top:18px;font-weight:700">🔊 Video sound: <span id="jaVideoPct">'+Math.round(m.videoVol*100)+'%</span></div>'+
+jaVolButtons("video")+
+'<div style="margin-top:18px;font-weight:700">🎵 Music sound: <span id="jaMusicPct">'+Math.round(m.musicVol*100)+'%</span></div>'+
+'<div style="color:#888;font-size:14px">'+(m.music?m.music.title:"Pehle Add music se gana select karo")+'</div>'+
+jaVolButtons("music")+
+'<button id="jaAddMusicBtn3" style="width:100%;margin-top:22px;border:0;background:#1877f2;color:#fff;padding:16px;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer">🎵 Add music</button>'+
+'<button id="jaMixDone3" style="width:100%;margin-top:12px;border:0;background:#e4e6eb;color:#111;padding:16px;border-radius:12px;font-size:18px;font-weight:800;cursor:pointer">Done</button>');
+document.querySelectorAll("[data-ja-vol]").forEach(function(btn){
+btn.onclick=function(){
+let parts=btn.getAttribute("data-ja-vol").split(":");
+let val=Number(parts[1]);
+if(parts[0]==="video"){
+window.jaMix.videoVol=val;
+document.getElementById("jaVideoPct").innerText=Math.round(val*100)+"%";
+}else{
+window.jaMix.musicVol=val;
+document.getElementById("jaMusicPct").innerText=Math.round(val*100)+"%";
+}
+jaSetVolumes();
+};
+});
+document.getElementById("jaMixClose3").onclick=function(){document.getElementById("jaSheet").remove()};
+document.getElementById("jaMixDone3").onclick=function(){document.getElementById("jaSheet").remove();jaSetVolumes()};
+document.getElementById("jaAddMusicBtn3").onclick=jaMusicSearch;
+};
+</script>
