@@ -1725,3 +1725,17 @@ location.reload();
 window.addEventListener("touchstart",jaCreateToLogin,{capture:true,passive:false});
 window.addEventListener("click",jaCreateToLogin,true);
 </script>
+<script>
+/* NEECHE PROFILE ICON = SEEDHA PROFILE */
+bottomTap=function(x,y){
+if(document.getElementById("uBox")||document.getElementById("cBox"))return false;
+if(y<window.innerHeight-95)return false;
+let ratio=x/window.innerWidth;
+if(ratio<0.20)homeScreen();
+else if(ratio<0.40)goVideo();
+else if(ratio<0.60)uploadMenu();
+else if(ratio<0.80)notificationsScreen();
+else profileScreen();
+return true;
+};
+</script>
