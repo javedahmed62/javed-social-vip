@@ -2894,3 +2894,65 @@ el=el.parentElement;
 }
 },true);
 </script>
+<script>
+/* VOLUME ASAL MEIN KAM ZYADA + MUSIC LOGO GAYAB */
+jaApplyVolumes=function(){
+document.querySelectorAll("video").forEach(function(v){
+v.volume=window.jaMix.videoVol;
+v.muted=window.jaMix.videoVol===0;
+});
+if(window.jaMix.audio){
+window.jaMix.audio.volume=window.jaMix.musicVol;
+window.jaMix.audio.muted=window.jaMix.musicVol===0;
+}
+};
+setInterval(jaApplyVolumes,250);
+function jaBindSliders(){
+let vv=document.getElementById("jaVideoVol");
+let mv=document.getElementById("jaMusicVol");
+if(vv&&!vv.dataset.jaBound){
+vv.dataset.jaBound="1";
+["input","change","touchmove","touchend"].forEach(function(ev){
+vv.addEventListener(ev,function(){
+window.jaMix.videoVol=Number(vv.value)/100;
+jaApplyVolumes();
+});
+});
+}
+if(mv&&!mv.dataset.jaBound){
+mv.dataset.jaBound="1";
+["input","change","touchmove","touchend"].forEach(function(ev){
+mv.addEventListener(ev,function(){
+window.jaMix.musicVol=Number(mv.value)/100;
+jaApplyVolumes();
+});
+});
+}
+}
+setInterval(jaBindSliders,300);
+function jaHideMusicLogo(){
+if(!window.jaMix.music)return;
+document.querySelectorAll("body *").forEach(function(el){
+if(el.children.length>0)return;
+let t=(el.innerText||"").trim();
+if(!t)return;
+if(t==="Music add ho gaya"||t.indexOf(window.jaMix.music.title)>-1){
+let node=el;
+for(let i=0;i<4&&node.parentElement;i++){
+if(node.id==="jaSheet"||node.closest("#jaSheet"))break;
+node=node.parentElement;
+if((node.innerText||"").length<120)node.style.display="none";
+}
+el.style.display="none";
+}
+});
+let toast=document.getElementById("jaToast");
+if(toast)toast.style.display="none";
+}
+setInterval(jaHideMusicLogo,300);
+let jaOldToast=jaToast;
+jaToast=function(msg){
+if(msg==="Music add ho gaya")return;
+jaOldToast(msg);
+};
+</script>
