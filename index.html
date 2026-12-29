@@ -2523,3 +2523,57 @@ seen[src]=1;
 }
 setInterval(jaDedupeProfileVideos,600);
 </script>
+<script>
+/* DOT EK + DELETE PRIVATE PUBLIC TEENO OPTION */
+function jaOneDotOnly(){
+document.querySelectorAll("video").forEach(function(v){
+let node=v;
+for(let i=0;i<8&&node.parentElement;i++){
+node=node.parentElement;
+if(node.querySelectorAll("video").length>1)break;
+if((node.innerText||"").indexOf("👍")>-1)break;
+}
+if(!node||node===document.body)return;
+let dots=[];
+node.querySelectorAll("*").forEach(function(el){
+if(el.children.length===0&&(el.innerText||"").trim()==="⋯")dots.push(el);
+});
+dots.forEach(function(d,i){
+if(i>0)d.style.display="none";
+});
+});
+}
+setInterval(jaOneDotOnly,500);
+jaDotMenu=function(idx,node){
+let post=posts()[idx];
+let isPrivate=post&&post.audience==="Private";
+jaSheet('<b style="font-size:20px">Options</b>'+
+'<div id="jaOptDelete" style="padding:17px 4px;font-size:18px;font-weight:600;color:#e41e3f;cursor:pointer;border-bottom:1px solid #8883">Delete post</div>'+
+'<div id="jaOptPrivate" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer;border-bottom:1px solid #8883">🔒 Private'+(isPrivate?" ✓":"")+'</div>'+
+'<div id="jaOptPublic" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer">🌍 Public'+(!isPrivate?" ✓":"")+'</div>');
+document.getElementById("jaOptDelete").onclick=function(){
+let list=posts();
+list.splice(idx,1);
+savePosts(list);
+document.getElementById("jaSheet").remove();
+jaToast("Deleted");
+if(jaIsProfilePage())profileScreen();else homeScreen();
+};
+document.getElementById("jaOptPrivate").onclick=function(){
+let list=posts();
+if(list[idx])list[idx].audience="Private";
+savePosts(list);
+document.getElementById("jaSheet").remove();
+jaToast("Private ho gayi");
+if(node&&!jaIsProfilePage())node.style.display="none";
+};
+document.getElementById("jaOptPublic").onclick=function(){
+let list=posts();
+if(list[idx])list[idx].audience="Public";
+savePosts(list);
+document.getElementById("jaSheet").remove();
+jaToast("Public ho gayi");
+if(node)node.style.display="";
+};
+};
+</script>
