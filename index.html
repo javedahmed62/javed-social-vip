@@ -2429,3 +2429,97 @@ jaOldSendComment(idx);
 setTimeout(jaProcessPosts,150);
 };
 </script>
+<script>
+/* COMMENT LIKE REPLY + PROFILE DUPLICATE KHATAM + DELETE HAR POST + PRIVATE PUBLIC */
+jaPostIndexFrom=function(el){
+let node=el;
+for(let i=0;i<10&&node;i++){
+let v=node.querySelector?node.querySelector("video"):null;
+if(v){
+let videos=Array.prototype.slice.call(document.querySelectorAll("video"));
+let n=videos.indexOf(v);
+let idxs=jaVideoPostIndexes();
+if(n>-1&&n<idxs.length)return idxs[n];
+}
+node=node.parentElement;
+}
+return 0;
+};
+jaOpenComments=function(idx){
+let list=posts();
+let post=list[idx];
+if(!post)return;
+let rows="";
+(post.comments||[]).forEach(function(c,ci){
+rows+='<div style="display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #8883">'+avatar(38)+
+'<div style="flex:1"><b>'+(c.name||myName())+'</b><br>'+(c.text||c)+
+'<div style="display:flex;gap:20px;padding-top:7px;font-size:14px;font-weight:700;color:#888">'+
+'<span data-ja-clike="'+idx+':'+ci+'" style="cursor:pointer">👍 Like'+(c.likes?" "+c.likes:"")+'</span>'+
+'<span data-ja-creply="'+idx+':'+(c.name||myName())+'" style="cursor:pointer">Reply</span>'+
+'</div></div></div>';
+});
+if(!rows)rows='<div style="text-align:center;color:#888;padding:22px">No comments yet</div>';
+jaSheet('<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Comments</b>'+
+'<span onclick="document.getElementById(\'jaSheet\').remove()" style="font-size:24px;cursor:pointer;padding:4px 10px">✕</span></div>'+
+'<div style="margin-top:10px">'+rows+'</div>'+
+'<div style="display:flex;gap:10px;margin-top:16px;align-items:center">'+avatar(40)+
+'<input id="jaCommentInput" placeholder="Write a comment..." style="flex:1;padding:14px;border:1px solid #ccd0d5;border-radius:24px;font-size:16px;background:transparent;color:inherit">'+
+'<button id="jaSendBtn" data-idx="'+idx+'" style="border:0;background:#1877f2;color:#fff;padding:13px 18px;border-radius:24px;font-weight:800;cursor:pointer">Post</button></div>');
+};
+jaDotMenu=function(idx,node){
+let post=posts()[idx];
+let isPrivate=post&&post.audience==="Private";
+jaSheet('<b style="font-size:20px">Options</b>'+
+(isPrivate?
+'<div id="jaDotPublic" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer;border-bottom:1px solid #8883">🌍 Public</div>':
+'<div id="jaDotPrivate" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer;border-bottom:1px solid #8883">🔒 Private</div>')+
+'<div id="jaDotRemove" style="padding:17px 4px;font-size:18px;font-weight:600;color:#e41e3f;cursor:pointer;border-bottom:1px solid #8883">🗑️ Remove post</div>'+
+'<div onclick="document.getElementById(\'jaSheet\').remove()" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer">Cancel</div>');
+let priv=document.getElementById("jaDotPrivate");
+if(priv)priv.onclick=function(){
+let list=posts();
+list[idx].audience="Private";
+savePosts(list);
+document.getElementById("jaSheet").remove();
+jaToast("Private ho gayi");
+if(node&&!jaIsProfilePage())node.style.display="none";
+};
+let pub=document.getElementById("jaDotPublic");
+if(pub)pub.onclick=function(){
+let list=posts();
+list[idx].audience="Public";
+savePosts(list);
+document.getElementById("jaSheet").remove();
+jaToast("Public ho gayi");
+if(node)node.style.display="";
+};
+document.getElementById("jaDotRemove").onclick=function(){
+let list=posts();
+list.splice(idx,1);
+savePosts(list);
+document.getElementById("jaSheet").remove();
+if(node)node.remove();
+jaToast("Deleted");
+};
+};
+function jaDedupeProfileVideos(){
+if(!jaIsProfilePage())return;
+let seen={};
+document.querySelectorAll("video").forEach(function(v){
+let src=(v.getAttribute("src")||"").slice(0,120);
+if(!src||src.indexOf("idb:")===0)return;
+let node=v;
+for(let i=0;i<6&&node.parentElement;i++){
+node=node.parentElement;
+if(node.querySelectorAll("video").length>1)break;
+if((node.innerText||"").length>0)break;
+}
+if(seen[src]){
+if(node&&node!==document.body)node.style.display="none";
+}else{
+seen[src]=1;
+}
+});
+}
+setInterval(jaDedupeProfileVideos,600);
+</script>
