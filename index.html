@@ -3552,3 +3552,45 @@ function attach(inp){
 setInterval(function(){document.querySelectorAll('input[placeholder*="earch"]').forEach(attach)},1000);
 })();
                            </script>
+<script>
+(function(){
+if(window.__jaPost130)return;window.__jaPost130=1;
+var DB="https://abbasi-social-default-rtdb.firebaseio.com";
+var users=null;
+function loadUsers(cb){
+ if(users)return cb(users);
+ fetch(DB+"/users.json").then(function(r){return r.json()}).then(function(d){users=d||{};cb(users)}).catch(function(){cb({})});
+}
+function myId(){
+ var s="";for(var i=0;i<localStorage.length;i++)s+=" "+localStorage.getItem(localStorage.key(i));
+ s=s.toLowerCase();var f="";
+ Object.keys(users||{}).forEach(function(id){if(s.indexOf(id.toLowerCase())>-1)f=id});
+ return f;
+}
+function hash(t){var h=0;for(var i=0;i<t.length;i++){h=((h<<5)-h+t.charCodeAt(i))|0}return Math.abs(h)}
+function scan(v,me,seen){
+ if(!v||typeof v!=="object")return;
+ if(Array.isArray(v)){v.forEach(function(x){scan(x,me,seen)});return}
+ var text=v.text||v.caption||v.postText||v.content||"";
+ if(typeof text==="string"&&text.trim()&&text.length<500){
+  var key="ja_"+me+"_"+hash(me+"|"+text.trim()+"|"+(v.time||v.date||v.createdAt||""));
+  if(!seen[key]){
+   seen[key]=1;
+   fetch(DB+"/posts/"+key+".json",{method:"PUT",body:JSON.stringify({author:me,name:(users[me]&&(users[me].name||users[me].username))||me,text:text.trim(),time:v.time||v.createdAt||Date.now()})});
+  }
+ }
+ Object.keys(v).forEach(function(k){if(k!=="image"&&k!=="photo"&&k!=="video")scan(v[k],me,seen)});
+}
+function sync(){
+ loadUsers(function(){
+  var me=myId();if(!me)return;
+  var seen={};
+  for(var i=0;i<localStorage.length;i++){
+   try{scan(JSON.parse(localStorage.getItem(localStorage.key(i))),me,seen)}catch(e){}
+  }
+ });
+}
+setInterval(sync,5000);setTimeout(sync,2000);
+document.addEventListener("click",function(){setTimeout(sync,1500)},true);
+})();
+</script>
