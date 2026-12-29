@@ -1969,3 +1969,226 @@ node=node.parentElement;
 }
 },true);
 </script>
+<script>
+/* VIDEO SECTION LIKE COMMENT SHARE + REAL MUSIC SEARCH + TEXT STICKER FIX */
+let uMusicUrl="",jaMusicAudio=null;
+function jaToast(msg){
+let d=document.createElement("div");
+d.innerText=msg;
+d.style.cssText="position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#242526;color:#fff;padding:13px 20px;border-radius:24px;z-index:9999999;font-weight:700";
+document.body.appendChild(d);
+setTimeout(function(){d.remove()},2200);
+}
+function jaSheet(html){
+let old=document.getElementById("jaSheet");
+if(old)old.remove();
+let wrap=document.createElement("div");
+wrap.id="jaSheet";
+wrap.style.cssText="position:fixed;inset:0;z-index:9999998;background:rgba(0,0,0,.45)";
+wrap.innerHTML='<div style="position:absolute;left:0;right:0;bottom:0;background:'+(typeof dark!=="undefined"&&dark?"#242526":"#fff")+';color:'+(typeof dark!=="undefined"&&dark?"#fff":"#111")+';border-radius:22px 22px 0 0;padding:18px;max-height:72dvh;overflow:auto;box-sizing:border-box">'+html+'</div>';
+wrap.addEventListener("click",function(e){if(e.target===wrap)wrap.remove()});
+document.body.appendChild(wrap);
+return wrap;
+}
+function jaPostIndexFrom(el){
+let node=el;
+for(let i=0;i<8&&node;i++){
+if(node.dataset&&node.dataset.postIndex!==undefined)return parseInt(node.dataset.postIndex);
+node=node.parentElement;
+}
+return 0;
+}
+function jaOpenComments(idx){
+let list=posts();
+let post=list[idx];
+if(!post)return;
+let rows="";
+(post.comments||[]).forEach(function(c){
+rows+='<div style="display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #8883">'+avatar(38)+'<div><b>'+(c.name||myName())+'</b><br>'+(c.text||c)+'</div></div>';
+});
+if(!rows)rows='<div style="text-align:center;color:#888;padding:22px">No comments yet</div>';
+jaSheet('<b style="font-size:20px">Comments</b><div id="jaCommentList" style="margin-top:10px">'+rows+'</div>'+
+'<div style="display:flex;gap:10px;margin-top:16px;align-items:center">'+avatar(40)+
+'<input id="jaCommentInput" placeholder="Write a comment..." style="flex:1;padding:14px;border:1px solid #ccd0d5;border-radius:24px;font-size:16px;background:transparent;color:inherit">'+
+'<button onclick="jaSendComment('+idx+')" style="border:0;background:#1877f2;color:#fff;padding:13px 18px;border-radius:24px;font-weight:800;cursor:pointer">Post</button></div>');
+setTimeout(function(){document.getElementById("jaCommentInput").focus()},100);
+}
+function jaSendComment(idx){
+let inp=document.getElementById("jaCommentInput");
+let text=(inp.value||"").trim();
+if(!text)return;
+let list=posts();
+if(!list[idx].comments)list[idx].comments=[];
+list[idx].comments.push({name:myName(),text:text});
+savePosts(list);
+jaOpenComments(idx);
+jaToast("Comment posted");
+}
+function jaOpenShare(idx){
+jaSheet('<b style="font-size:20px">Share</b>'+
+'<div onclick="jaDoShare('+idx+')" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer;border-bottom:1px solid #8883">↗️ Share now</div>'+
+'<div onclick="jaCopyShare('+idx+')" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer;border-bottom:1px solid #8883">🔗 Copy caption</div>'+
+'<div onclick="document.getElementById(\'jaSheet\').remove()" style="padding:17px 4px;font-size:18px;font-weight:600;cursor:pointer">Cancel</div>');
+}
+function jaDoShare(idx){
+let list=posts();
+let post=list[idx];
+if(!post)return;
+post.shares=(post.shares||0)+1;
+let copy=JSON.parse(JSON.stringify(post));
+copy.id="p"+Date.now();
+copy.time="Just now";
+copy.likes=0;copy.shares=0;copy.comments=[];
+list.unshift(copy);
+savePosts(list);
+document.getElementById("jaSheet").remove();
+jaToast("Shared");
+homeScreen();
+}
+function jaCopyShare(idx){
+let post=posts()[idx];
+let text=post?(post.text||""):"";
+if(navigator.clipboard)navigator.clipboard.writeText(text);
+document.getElementById("jaSheet").remove();
+jaToast("Copied");
+}
+videoTabScreen=function(){
+let list=posts();
+let h="";
+list.forEach(function(x,idx){
+if(x.type!=="video")return;
+h+='<div data-post-index="'+idx+'" style="margin-bottom:22px;border-bottom:1px solid #8883;padding-bottom:12px">'+
+'<div style="display:flex;gap:10px;align-items:center;padding-bottom:10px">'+avatar(42)+
+'<div><b>'+x.name+'</b><br><span style="color:#888;font-size:14px">'+x.time+' · 🌍 '+(x.audience||"Public")+'</span></div></div>'+
+(x.text?'<div style="padding-bottom:10px;font-size:17px">'+x.text+'</div>':"")+
+'<video src="'+x.media+'" controls playsinline preload="auto" style="width:100%;max-height:560px;background:#000;display:block;border-radius:12px"></video>'+
+(x.musicUrl?'<audio class="jaPostMusic" src="'+x.musicUrl+'" loop preload="auto"></audio>':"")+
+'<div style="display:flex;justify-content:space-around;padding-top:13px;font-weight:700;font-size:17px">'+
+'<span data-ja-action="like" data-idx="'+idx+'" style="cursor:pointer;padding:8px">👍 '+(x.likes||0)+'</span>'+
+'<span data-ja-action="comment" data-idx="'+idx+'" style="cursor:pointer;padding:8px">💬 '+((x.comments||[]).length)+'</span>'+
+'<span data-ja-action="share" data-idx="'+idx+'" style="cursor:pointer;padding:8px">↗️ '+(x.shares||0)+'</span>'+
+'</div></div>';
+});
+if(!h)h='<div style="text-align:center;color:#888;padding:40px">No videos yet</div>';
+shell('<div style="padding:18px;padding-bottom:100px"><b style="font-size:24px">Video</b><div style="height:18px"></div>'+h+'</div>');
+setTimeout(jaHydrateVideos,80);
+};
+window.addEventListener("click",function(e){
+if(document.getElementById("uBox"))return;
+let actionEl=e.target.closest?e.target.closest("[data-ja-action]"):null;
+if(actionEl){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+let idx=parseInt(actionEl.dataset.idx);
+let act=actionEl.dataset.jaAction;
+if(act==="comment")return jaOpenComments(idx);
+if(act==="share")return jaOpenShare(idx);
+if(act==="like"){
+let list=posts();
+let liked=actionEl.dataset.liked==="1";
+actionEl.dataset.liked=liked?"0":"1";
+list[idx].likes=Math.max(0,(list[idx].likes||0)+(liked?-1:1));
+savePosts(list);
+actionEl.innerText="👍 "+list[idx].likes;
+actionEl.style.color=liked?"":"#1877f2";
+return;
+}
+}
+let el=e.target,label="";
+for(let i=0;i<4&&el;i++){
+label=(el.innerText||"").trim();
+if(label.length>0&&label.length<40)break;
+el=el.parentElement;
+}
+if(!el)return;
+let low=label.toLowerCase();
+if(low.indexOf("comment")>-1&&low.indexOf("like")===-1){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+jaOpenComments(jaPostIndexFrom(el));
+}else if(low.indexOf("share")>-1&&low.indexOf("like")===-1){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+jaOpenShare(jaPostIndexFrom(el));
+}
+},true);
+let jaMusicTimer=null;
+uFilterMusic=function(q){
+q=q.trim();
+clearTimeout(jaMusicTimer);
+let box=document.getElementById("uMusicList");
+if(!box)return;
+if(!q){uAudioScreen();return;}
+box.innerHTML='<div style="text-align:center;color:#888;padding:26px">Searching song...</div>';
+jaMusicTimer=setTimeout(function(){
+fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&limit=20")
+.then(function(r){return r.json()})
+.then(function(data){
+let rows="";
+(data.results||[]).forEach(function(s){
+let name=(s.trackName||"Song")+" - "+(s.artistName||"");
+rows+='<div style="display:flex;gap:14px;align-items:center;padding:13px 4px;border-bottom:1px solid #8883">'+
+'<img src="'+(s.artworkUrl100||"")+'" style="width:52px;height:52px;border-radius:12px;object-fit:cover;background:#e7f3ff">'+
+'<div style="flex:1"><b>'+s.trackName+'</b><br><span style="color:#888">'+s.artistName+'</span></div>'+
+'<button onclick="jaPreviewSong(\''+s.previewUrl+'\')" style="border:0;background:#e7f3ff;color:#1877f2;width:44px;height:44px;border-radius:50%;font-size:19px;cursor:pointer">▶</button>'+
+'<button onclick="jaUseSong(\''+name.replace(/'/g,"")+'\',\''+s.previewUrl+'\')" style="border:0;background:#1877f2;color:#fff;padding:11px 15px;border-radius:22px;font-weight:800;cursor:pointer">Use</button></div>';
+});
+box.innerHTML=rows||'<div style="text-align:center;color:#888;padding:26px">No song found</div>';
+})
+.catch(function(){
+box.innerHTML='<div style="text-align:center;color:#888;padding:26px">Song search nahi hua, internet check karo</div>';
+});
+},450);
+};
+function jaPreviewSong(url){
+if(jaMusicAudio){jaMusicAudio.pause()}
+jaMusicAudio=new Audio(url);
+jaMusicAudio.volume=(typeof uMusicVol!=="undefined"?uMusicVol:50)/100;
+jaMusicAudio.play();
+}
+function jaUseSong(name,url){
+uMusic=name;
+uMusicUrl=url;
+uEditScreen();
+setTimeout(function(){
+let v=document.getElementById("uVideo");
+if(jaMusicAudio)jaMusicAudio.pause();
+jaMusicAudio=new Audio(url);
+jaMusicAudio.loop=true;
+jaMusicAudio.volume=uMusicVol/100;
+if(v){
+v.volume=uVideoVol/100;
+jaMusicAudio.play().catch(function(){});
+}
+},120);
+}
+let jaSavePostsMusic=savePosts;
+savePosts=function(list){
+if(uMusicUrl&&list.length&&!list[0].musicUrl&&list[0].type==="video"){
+list[0].musicUrl=uMusicUrl;
+list[0].musicVol=uMusicVol;
+list[0].videoVol=uVideoVol;
+uMusicUrl="";
+}
+jaSavePostsMusic(list);
+};
+setInterval(function(){
+document.querySelectorAll("video").forEach(function(v){
+let wrap=v.parentElement;
+let audio=wrap?wrap.querySelector(".jaPostMusic"):null;
+if(!audio)return;
+if(!v.paused&&audio.paused)audio.play().catch(function(){});
+if(v.paused&&!audio.paused)audio.pause();
+});
+},600);
+uAddText=function(){
+uTool('<b style="font-size:18px">Text</b>'+
+'<input id="uTextInput" value="'+uText+'" placeholder="Text likho" style="width:100%;box-sizing:border-box;margin-top:13px;padding:14px;border:1px solid #555;border-radius:12px;background:#111;color:#fff;font-size:18px">'+
+'<button onclick="uText=document.getElementById(\'uTextInput\').value;uEditScreen()" style="width:100%;margin-top:13px;padding:14px;border:0;border-radius:12px;background:#1877f2;color:#fff;font-weight:800;font-size:17px;cursor:pointer">Done</button>');
+setTimeout(function(){document.getElementById("uTextInput").focus()},80);
+};
+window.addEventListener("click",function(e){
+let box=document.getElementById("uBox");
+if(!box)return;
+if(e.target.tagName==="VIDEO"||e.target.tagName==="IMG"){
+e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+}
+},true);
+</script>
