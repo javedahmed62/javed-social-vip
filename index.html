@@ -3436,3 +3436,127 @@ function jaShowMsgs(){
   document.getElementById("jaMsgs").innerHTML=m.map(x=>`<p style="background:#f0f2f5;padding:8px 12px;border-radius:16px;display:inline-block">${x}</p><br>`).join("");
 }
 </script>
+<script>
+(function(){
+const DB="https://abbasi-social-default-rtdb.firebaseio.com";
+let me=JSON.parse(localStorage.getItem("js_me")||"null");
+let chatWith=null,curPost=null;
+const $=id=>document.getElementById(id);
+async function db(p,m="GET",d){let r=await fetch(DB+"/"+p+".json",{method:m,body:d?JSON.stringify(d):undefined});if(!r.ok)throw await r.text();return r.json()}
+function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+let bar=document.createElement("div");
+bar.innerHTML=`<button id="jsS" style="width:38px;height:38px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:18px">🔍</button>
+<button id="jsC" style="width:38px;height:38px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:18px">💬</button>`;
+bar.style.cssText="position:fixed;top:8px;right:8px;z-index:99998;display:flex;gap:6px";
+document.body.appendChild(bar);
+let box=document.createElement("div");
+box.style.cssText="position:fixed;inset:0;background:#f0f2f5;z-index:99999;display:none;overflow:auto;font-family:sans-serif";
+box.innerHTML=`<div style="background:#fff;padding:12px;position:sticky;top:0;display:flex;gap:8px;align-items:center">
+<button id="jsBack" style="border:0;background:#e4e6eb;border-radius:50%;width:36px;height:36px">←</button>
+<b id="jsTitle" style="font-size:19px">Search</b></div><div id="jsBody" style="padding:12px;max-width:600px;margin:auto"></div>`;
+document.body.appendChild(box);
+function open(t){box.style.display="block";$("jsTitle").textContent=t;if(!me)setup(); }
+$("jsBack").onclick=()=>box.style.display="none";
+$("jsS").onclick=()=>{open("Search");if(me)home()};
+$("jsC").onclick=()=>{open("Chats");if(me)chats()};
+function setup(){
+ $("jsBody").innerHTML=`<div style="background:#fff;padding:16px;border-radius:12px">
+ <b>Apni ID banao</b><p style="color:#555">Jis naam aur number se ID banegi, har koi isi se search karega.</p>
+ <input id="jsName" placeholder="Name" style="width:100%;padding:12px;margin:6px 0;box-sizing:border-box">
+ <input id="jsPhone" placeholder="Mobile number" style="width:100%;padding:12px;margin:6px 0;box-sizing:border-box">
+ <button id="jsSave" style="width:100%;padding:12px;background:#1877f2;color:#fff;border:0;border-radius:8px;font-weight:bold">ID Banao</button></div>`;
+ $("jsSave").onclick=async()=>{
+  let name=$("jsName").value.trim(),phone=$("jsPhone").value.replace(/\D/g,"");
+  if(!name||phone.length<10)return alert("Name aur sahi number likho");
+  me={name,phone};localStorage.setItem("js_me",JSON.stringify(me));
+  try{await db("users/"+phone,"PUT",me);home()}catch(e){alert("Save nahi hua: "+e)}
+ };
+}
+async function home(){
+ $("jsBody").innerHTML=`<input id="jsQ" placeholder="Name ya number likh kar dost dhoondo" style="width:100%;padding:13px;border-radius:24px;border:1px solid #ccc;box-sizing:border-box">
+ <div id="jsRes"></div><div id="jsReq"></div>
+ <div style="background:#fff;padding:12px;border-radius:12px;margin-top:12px">
+ <b>${esc(me.name)}</b><textarea id="jsPost" placeholder="What's on your mind?" style="width:100%;padding:10px;margin:8px 0;box-sizing:border-box"></textarea>
+ <button id="jsPub" style="background:#1877f2;color:#fff;border:0;padding:10px 18px;border-radius:8px;font-weight:bold">Post</button></div>
+ <div id="jsFeed">Loading...</div>`;
+ $("jsQ").oninput=async e=>{
+  let q=e.target.value.trim().toLowerCase();if(!q)return $("jsRes").innerHTML="";
+  let users=await db("users")||{};
+  $("jsRes").innerHTML=Object.values(users).filter(u=>u.phone!=me.phone&&(u.name.toLowerCase().includes(q)||u.phone.includes(q)))
+  .map(u=>userCard(u)).join("")||"<p>Koi ID nahi mili</p>";bindUsers();
+ };
+ $("jsPub").onclick=async()=>{
+  let t=$("jsPost").value.trim();if(!t)return;
+  await db("posts","POST",{name:me.name,phone:me.phone,text:t,time:Date.now(),likes:{},comments:{},shares:0});home();
+ };
+ requests();feed();
+}
+function userCard(u){
+ return `<div style="background:#fff;padding:12px;border-radius:12px;margin-top:10px;display:flex;align-items:center;gap:10px">
+ <div style="width:48px;height:48px;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold">${esc(u.name[0]||"?")}</div>
+ <div style="flex:1"><b>${esc(u.name)}</b><br><small>${esc(u.phone)}</small></div>
+ <button data-view="${u.phone}" data-name="${esc(u.name)}" style="padding:8px;border:0;border-radius:8px;background:#e4e6eb">View ID</button>
+ <button data-req="${u.phone}" style="padding:8px;border:0;border-radius:8px;background:#1877f2;color:#fff">Add Friend</button></div>`;
+}
+function bindUsers(){
+ document.querySelectorAll("[data-req]").forEach(b=>b.onclick=async()=>{
+  await db("requests/"+b.dataset.req+"/"+me.phone,"PUT",me);b.textContent="Request Sent";b.disabled=true;});
+ document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>profile(b.dataset.view,b.dataset.name));
+}
+async function requests(){
+ let r=await db("requests/"+me.phone)||{};
+ $("jsReq").innerHTML=Object.values(r).map(u=>`<div style="background:#fff;padding:12px;border-radius:12px;margin-top:10px">
+ <b>${esc(u.name)}</b> ne friend request bheji
+ <button data-acc="${u.phone}" data-name="${esc(u.name)}" style="background:#1877f2;color:#fff;border:0;padding:8px;border-radius:8px">Accept</button></div>`).join("");
+ document.querySelectorAll("[data-acc]").forEach(b=>b.onclick=async()=>{
+  await db("friends/"+me.phone+"/"+b.dataset.acc,"PUT",{name:b.dataset.name,phone:b.dataset.acc});
+  await db("friends/"+b.dataset.acc+"/"+me.phone,"PUT",me);
+  await db("requests/"+me.phone+"/"+b.dataset.acc,"DELETE");home();});
+}
+async function profile(phone,name){
+ $("jsTitle").textContent=name;
+ $("jsBody").innerHTML=`<div style="background:#fff;padding:18px;border-radius:12px;text-align:center">
+ <div style="width:90px;height:90px;margin:auto;border-radius:50%;background:#1877f2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:bold">${esc(name[0])}</div>
+ <h2>${esc(name)}</h2><p>${esc(phone)}</p>
+ <button id="jsMsg" style="background:#1877f2;color:#fff;border:0;padding:11px 22px;border-radius:8px;font-weight:bold">Message</button></div><div id="jsFeed"></div>`;
+ $("jsMsg").onclick=()=>chat(phone,name);feed(phone);
+}
+async function feed(only){
+ let posts=await db("posts")||{};
+ let list=Object.entries(posts).map(([id,p])=>({id,...p})).filter(p=>!only||p.phone==only).sort((a,b)=>b.time-a.time);
+ $("jsFeed").innerHTML=list.map(p=>`<div style="background:#fff;padding:14px;border-radius:12px;margin-top:12px">
+ <b>${esc(p.name)}</b><br><small>${new Date(p.time).toLocaleString()}</small><p>${esc(p.text)}</p>
+ <small>👍 ${Object.keys(p.likes||{}).length} &nbsp; 💬 ${Object.keys(p.comments||{}).length} &nbsp; Shares ${p.shares||0}</small><hr>
+ <button data-like="${p.id}" style="border:0;background:none;font-weight:bold">👍 Like</button>
+ <button data-com="${p.id}" style="border:0;background:none;font-weight:bold">💬 Comment</button>
+ <button data-share="${p.id}" style="border:0;background:none;font-weight:bold">↗ Share</button>
+ <div>${Object.values(p.comments||{}).map(c=>`<p><b>${esc(c.name)}:</b> ${esc(c.text)}</p>`).join("")}</div></div>`).join("")||"<p>Abhi koi post nahi</p>";
+ document.querySelectorAll("[data-like]").forEach(b=>b.onclick=async()=>{await db("posts/"+b.dataset.like+"/likes/"+me.phone,"PUT",1);feed(only)});
+ document.querySelectorAll("[data-com]").forEach(b=>b.onclick=async()=>{let t=prompt("Comment likho");if(t){await db("posts/"+b.dataset.com+"/comments","POST",{name:me.name,text:t});feed(only)}});
+ document.querySelectorAll("[data-share]").forEach(b=>b.onclick=async()=>{let p=posts[b.dataset.share];await db("posts/"+b.dataset.share+"/shares","PUT",(p.shares||0)+1);await db("posts","POST",{name:me.name,phone:me.phone,text:"Shared: "+p.text,time:Date.now(),likes:{},comments:{},shares:0});alert("Share ho gaya");feed(only)});
+}
+async function chats(){
+ let f=await db("friends/"+me.phone)||{};
+ $("jsBody").innerHTML=Object.values(f).map(u=>userCard(u)).join("")||"<p>Abhi koi friend nahi. Pehle Search se friend banao.</p>";
+ bindUsers();
+ document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>chat(b.dataset.view,b.dataset.name));
+}
+function pair(a,b){return [a,b].sort().join("_")}
+async function chat(phone,name){
+ chatWith={phone,name};$("jsTitle").textContent=name;
+ $("jsBody").innerHTML=`<div id="jsMsgs" style="padding-bottom:70px"></div>
+ <div style="position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px;display:flex;gap:8px">
+ <input id="jsText" placeholder="Message likho" style="flex:1;padding:12px;border-radius:24px;border:1px solid #ccc">
+ <button id="jsSend" style="background:#1877f2;color:#fff;border:0;border-radius:50%;width:46px">➤</button></div>`;
+ async function load(){
+  let m=await db("chats/"+pair(me.phone,phone))||{};
+  $("jsMsgs").innerHTML=Object.values(m).sort((a,b)=>a.time-b.time).map(x=>
+  `<div style="text-align:${x.from==me.phone?"right":"left"};margin:8px"><span style="display:inline-block;padding:10px 14px;border-radius:18px;background:${x.from==me.phone?"#1877f2":"#fff"};color:${x.from==me.phone?"#fff":"#000"}">${esc(x.text)}</span></div>`).join("");
+ }
+ load();let iv=setInterval(()=>{if(box.style.display=="none")clearInterval(iv);else if(chatWith&&chatWith.phone==phone)load()},3000);
+ $("jsSend").onclick=async()=>{let t=$("jsText").value.trim();if(!t)return;$("jsText").value="";
+  await db("chats/"+pair(me.phone,phone),"POST",{from:me.phone,name:me.name,text:t,time:Date.now()});load()};
+}
+if(me)db("users/"+me.phone,"PUT",me).catch(()=>{});
+})();
+</script>
