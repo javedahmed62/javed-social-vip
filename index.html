@@ -3590,3 +3590,38 @@ setInterval(syncPosts,8000);setTimeout(syncPosts,3000);
 </script>
 </body>
 </html>
+<script>
+(function(){
+if(window.__jaUpload138)return;window.__jaUpload138=1;
+var music=null,audio=new Audio(),fileData='',fileType='';
+var btn=document.createElement('button');btn.textContent='+';
+btn.style.cssText='position:fixed;right:18px;bottom:86px;width:56px;height:56px;border-radius:50%;border:0;background:#f5c518;color:#000;font-size:34px;font-weight:bold;z-index:99998;box-shadow:0 4px 18px rgba(0,0,0,.5)';
+document.body.appendChild(btn);
+var box=document.createElement('div');
+box.style.cssText='position:fixed;inset:0;background:#111;color:#fff;z-index:99999;display:none;overflow:auto;padding:16px;font-family:sans-serif';
+box.innerHTML='<button id="jaBack" style="font-size:22px;background:none;border:0;color:#fff">← Back</button><h2>Upload</h2>'
++'<input type="file" id="jaFile" accept="image/*,video/*" style="width:100%;padding:12px;background:#222;color:#fff;border-radius:10px">'
++'<div id="jaPrev" style="margin:12px 0"></div>'
++'<textarea id="jaCap" placeholder="Caption likho" style="width:100%;height:70px;background:#222;color:#fff;border:0;border-radius:10px;padding:10px"></textarea>'
++'<h3>Music Add Karo</h3><input id="jaSearch" placeholder="Music search karo" style="width:72%;padding:12px;background:#222;color:#fff;border:0;border-radius:10px"> <button id="jaGo" style="padding:12px;border:0;border-radius:10px;background:#f5c518;font-weight:bold">Search</button>'
++'<div id="jaSongs"></div>'
++'<div id="jaAdjust" style="display:none;background:#1c1c1c;padding:12px;border-radius:12px;margin-top:12px"><b id="jaSongName"></b><br><br>Music kahan se start ho <span id="jaStartTxt">0</span> sec<br><input type="range" id="jaStart" min="0" max="20" value="0" style="width:100%"><br>Awaz kitni ho <span id="jaVolTxt">100</span>%<br><input type="range" id="jaVol" min="0" max="100" value="100" style="width:100%"><br><button id="jaPlay" style="padding:10px 18px;border:0;border-radius:10px;background:#fff;font-weight:bold">▶ Play</button> <button id="jaStop" style="padding:10px 18px;border:0;border-radius:10px;background:#e33;color:#fff;font-weight:bold">■ Stop</button></div>'
++'<br><button id="jaPub" style="width:100%;padding:16px;border:0;border-radius:12px;background:#f5c518;font-size:18px;font-weight:bold">Publish</button>';
+document.body.appendChild(box);
+function stopMusic(){audio.pause();audio.currentTime=0}
+btn.onclick=function(){box.style.display='block'};
+document.getElementById('jaBack').onclick=function(){stopMusic();box.style.display='none'};
+document.getElementById('jaFile').onchange=function(e){var f=e.target.files[0];if(!f)return;fileType=f.type;var r=new FileReader();r.onload=function(){fileData=r.result;document.getElementById('jaPrev').innerHTML=fileType.indexOf('video')==0?'<video src="'+fileData+'" controls style="width:100%;border-radius:12px"></video>':'<img src="'+fileData+'" style="width:100%;border-radius:12px">'};r.readAsDataURL(f)};
+document.getElementById('jaGo').onclick=function(){var q=document.getElementById('jaSearch').value.trim();if(!q)return;document.getElementById('jaSongs').innerHTML='Search ho raha hai...';
+fetch('https://itunes.apple.com/search?term='+encodeURIComponent(q)+'&media=music&limit=15').then(function(r){return r.json()}).then(function(d){var h='';d.results.forEach(function(s,i){h+='<div style="display:flex;gap:10px;align-items:center;background:#1c1c1c;margin:8px 0;padding:8px;border-radius:12px"><img src="'+s.artworkUrl100+'" style="width:50px;height:50px;border-radius:8px"><div style="flex:1"><b>'+s.trackName+'</b><br><small>'+s.artistName+'</small></div><button data-i="'+i+'" class="jaSong" style="padding:9px;border:0;border-radius:9px;background:#f5c518;font-weight:bold">Add</button></div>'});document.getElementById('jaSongs').innerHTML=h||'Music nahi mila';
+window.__jaSongs=d.results;document.querySelectorAll('.jaSong').forEach(function(b){b.onclick=function(){music=window.__jaSongs[b.dataset.i];document.getElementById('jaAdjust').style.display='block';document.getElementById('jaSongName').textContent=music.trackName+' - '+music.artistName;audio.src=music.previewUrl;audio.currentTime=0;audio.play()}})})};
+document.getElementById('jaStart').oninput=function(e){document.getElementById('jaStartTxt').textContent=e.target.value;audio.currentTime=+e.target.value};
+document.getElementById('jaVol').oninput=function(e){document.getElementById('jaVolTxt').textContent=e.target.value;audio.volume=e.target.value/100};
+document.getElementById('jaPlay').onclick=function(){audio.currentTime=+document.getElementById('jaStart').value;audio.play()};
+document.getElementById('jaStop').onclick=stopMusic;
+document.addEventListener('visibilitychange',function(){if(document.hidden)stopMusic()});
+document.getElementById('jaPub').onclick=function(){stopMusic();var post={caption:document.getElementById('jaCap').value,file:fileData,type:fileType,music:music?music.trackName:'',musicUrl:music?music.previewUrl:'',musicStart:document.getElementById('jaStart').value,musicVol:document.getElementById('jaVol').value,time:Date.now()};
+var posts=JSON.parse(localStorage.getItem('jaPosts')||'[]');posts.unshift(post);localStorage.setItem('jaPosts',JSON.stringify(posts));
+box.style.display='none';alert('Post ho gaya');location.reload()};
+})();
+</script>
