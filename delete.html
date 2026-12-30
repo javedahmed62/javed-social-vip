@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="background:#111;color:#fff;font-family:sans-serif;text-align:center;padding:40px">
+<h2>Puranay Account Delete</h2>
+<p>Button dabane se saaray puranay account delete ho jayenge.</p>
+<button onclick="del()" style="padding:16px 30px;background:#e33;color:#fff;border:0;border-radius:12px;font-size:18px;font-weight:bold">Saaray Delete Karo</button>
+<p id="msg"></p>
+<script>
+function del(){
+ document.getElementById('msg').textContent='Delete ho raha hai...';
+ fetch('https://abbasi-social-default-rtdb.firebaseio.com/users.json',{method:'DELETE'})
+ .then(function(){document.getElementById('msg').textContent='Ho gaya, saaray puranay account delete ho gaye'})
+ .catch(function(){document.getElementById('msg').textContent='Nahi hua, internet check karo'});
+}
+</script>
+</body></html>
