@@ -3641,3 +3641,45 @@ function check(){
 setInterval(check,500);check();
 })();
 </script>
+<script>
+(function(){
+if(window.__jaLogin140)return;window.__jaLogin140=1;
+var DB='https://abbasi-social-default-rtdb.firebaseio.com';
+if(localStorage.getItem('jaUser'))return;
+var box=document.createElement('div');
+box.style.cssText='position:fixed;inset:0;background:#0d0d12;color:#fff;z-index:99997;display:flex;align-items:center;justify-content:center;font-family:sans-serif;padding:18px';
+box.innerHTML='<div style="width:100%;max-width:380px;background:#17171f;padding:24px;border-radius:20px;border:1px solid #f5c518">'
++'<div style="text-align:center;color:#f5c518">welcome to</div><h1 style="text-align:center;margin:4px 0 18px">Javed Social <span style="color:#f5c518">J.A</span></h1>'
++'<input id="jaName" placeholder="Name" style="width:100%;padding:13px;margin:6px 0;background:#222;color:#fff;border:0;border-radius:10px;box-sizing:border-box">'
++'<input id="jaNum" placeholder="Mobile Number" style="width:100%;padding:13px;margin:6px 0;background:#222;color:#fff;border:0;border-radius:10px;box-sizing:border-box">'
++'<input id="jaEmail" placeholder="Email" style="width:100%;padding:13px;margin:6px 0;background:#222;color:#fff;border:0;border-radius:10px;box-sizing:border-box">'
++'<input id="jaPass" type="password" placeholder="Password" style="width:100%;padding:13px;margin:6px 0;background:#222;color:#fff;border:0;border-radius:10px;box-sizing:border-box">'
++'<div id="jaMsg" style="color:#ffcc00;min-height:22px;text-align:center"></div>'
++'<button id="jaCreate" style="width:100%;padding:14px;border:0;border-radius:12px;background:#f5c518;font-weight:bold;font-size:16px;margin:6px 0">Create Account</button>'
++'<button id="jaLogin" style="width:100%;padding:14px;border:1px solid #f5c518;border-radius:12px;background:none;color:#f5c518;font-weight:bold;font-size:16px">Log In</button></div>';
+document.body.appendChild(box);
+function msg(t){document.getElementById('jaMsg').textContent=t}
+function val(id){return document.getElementById(id).value.trim()}
+function done(u){localStorage.setItem('jaUser',JSON.stringify(u));box.remove();location.reload()}
+document.getElementById('jaCreate').onclick=function(){
+ var n=val('jaName'),num=val('jaNum'),e=val('jaEmail'),p=val('jaPass');
+ if(!n||!num||!p){msg('Name, Number aur Password lazmi hai');return}
+ msg('Account ban raha hai...');
+ fetch(DB+'/users/'+num+'.json').then(function(r){return r.json()}).then(function(old){
+  if(old){msg('Ye number pehle se hai, Log In karo');return}
+  var u={name:n,number:num,email:e,password:p,time:Date.now()};
+  return fetch(DB+'/users/'+num+'.json',{method:'PUT',body:JSON.stringify(u)}).then(function(){done(u)});
+ }).catch(function(){msg('Internet masla hai, dobara try karo')});
+};
+document.getElementById('jaLogin').onclick=function(){
+ var num=val('jaNum'),p=val('jaPass');
+ if(!num||!p){msg('Number aur Password likho');return}
+ msg('Login ho raha hai...');
+ fetch(DB+'/users/'+num+'.json').then(function(r){return r.json()}).then(function(u){
+  if(!u){msg('Account nahi mila, pehle Create Account karo');return}
+  if(u.password!==p){msg('Wrong password or number');return}
+  done(u);
+ }).catch(function(){msg('Internet masla hai, dobara try karo')});
+};
+})();
+</script>
