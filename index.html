@@ -3683,3 +3683,21 @@ document.getElementById('jaLogin').onclick=function(){
 };
 })();
 </script>
+<script>
+(function(){
+if(window.__jaFix141)return;window.__jaFix141=1;
+function hideOld(){
+  if(!localStorage.getItem('jaUser'))return;
+  document.querySelectorAll('input[type="password"]').forEach(function(p){
+    var el=p;
+    for(var i=0;i<6 && el;i++){el=el.parentElement}
+    if(el && el!==document.body) el.style.display='none';
+  });
+  document.querySelectorAll('button,a,div').forEach(function(el){
+    var t=(el.textContent||'').trim().toLowerCase();
+    if(t==='forgot password' || t==='forgot password?') el.style.display='none';
+  });
+}
+setInterval(hideOld,500);hideOld();
+})();
+</script>
