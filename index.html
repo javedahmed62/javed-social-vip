@@ -3625,3 +3625,19 @@ var posts=JSON.parse(localStorage.getItem('jaPosts')||'[]');posts.unshift(post);
 box.style.display='none';alert('Post ho gaya');location.reload()};
 })();
 </script>
+<script>
+(function(){
+if(window.__jaFix139)return;window.__jaFix139=1;
+function check(){
+  var plus=null;
+  document.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.trim()==='+' && b.style.position==='fixed') plus=b;
+  });
+  if(!plus)return;
+  var pass=document.querySelector('input[type="password"]');
+  var loginVisible=pass && pass.offsetParent!==null;
+  plus.style.display=loginVisible?'none':'block';
+}
+setInterval(check,500);check();
+})();
+</script>
