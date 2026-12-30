@@ -1,216 +1,305 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
+<html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Javed Social J.A</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0d0d12;color:#fff;font-family:sans-serif;padding-bottom:74px}
-header{position:sticky;top:0;background:#17171f;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f5c518;z-index:9}
-.logo{font-size:21px;font-weight:bold}.logo span{color:#f5c518}
-.icon{width:40px;height:40px;border-radius:50%;border:0;background:#26262f;color:#fff;font-size:20px;margin-left:8px}
-.plus{background:#f5c518;color:#000;font-weight:bold}
-.wrap{max-width:540px;margin:auto;padding:12px}
-#searchBox{display:none;background:#17171f;border-radius:14px;padding:12px;margin-bottom:12px}
-input,textarea{width:100%;background:#222;color:#fff;border:0;border-radius:10px;padding:12px;font-size:16px}
-.stories{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 14px}
+:root{--bg:#0d0d12;--card:#17171f;--soft:#26262f;--text:#fff;--muted:#aaa;--gold:#f5c518}
+body.light{--bg:#f0f2f5;--card:#fff;--soft:#e4e6eb;--text:#111;--muted:#666}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:sans-serif;padding-bottom:70px}
+header{position:sticky;top:0;background:var(--card);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:20;border-bottom:1px solid var(--gold)}
+.logo{font-size:23px;font-weight:bold}.logo span{color:var(--gold)}
+.icon{width:40px;height:40px;border-radius:50%;border:0;background:var(--soft);color:var(--text);font-size:19px;margin-left:7px;position:relative}
+.badge{position:absolute;top:-4px;right:-4px;background:red;color:#fff;border-radius:50%;font-size:11px;padding:2px 6px}
+.wrap{max-width:540px;margin:auto}
+.card,.post{background:var(--card);padding:13px;margin-bottom:10px}
+.mind{display:flex;gap:10px;align-items:center}
+.mind input{flex:1;border-radius:30px}
+input,textarea{width:100%;background:var(--soft);color:var(--text);border:0;border-radius:12px;padding:12px;font-size:16px}
+.dp{width:44px;height:44px;border-radius:50%;background:var(--gold);color:#000;display:flex;align-items:center;justify-content:center;font-weight:bold;overflow:hidden;flex:none}
+.dp img{width:100%;height:100%;object-fit:cover}
+.stories{display:flex;gap:13px;overflow-x:auto;padding:12px;background:var(--card);margin-bottom:10px}
 .story{text-align:center;min-width:68px;font-size:12px}
-.circle{width:64px;height:64px;border-radius:50%;border:3px solid #f5c518;background:#26262f;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;overflow:hidden;margin:auto}
+.circle{width:64px;height:64px;border-radius:50%;border:3px solid var(--gold);background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:24px;overflow:hidden;margin:auto}
 .circle img{width:100%;height:100%;object-fit:cover}
-.box,.post{background:#17171f;border-radius:16px;padding:14px;margin-bottom:14px}
-textarea{height:64px}
-.gold{background:#f5c518;color:#000;border:0;border-radius:10px;padding:12px 20px;font-weight:bold;font-size:16px}
-.head{display:flex;align-items:center;gap:10px}
-.dp{width:46px;height:46px;border-radius:50%;background:#f5c518;color:#000;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px}
-.name{font-weight:bold}.time{color:#aaa;font-size:13px}
+.head{display:flex;gap:10px;align-items:center}.name{font-weight:bold}.time{color:var(--muted);font-size:13px}
 .post img.main{width:100%;border-radius:12px;margin-top:10px}
-.actions{display:flex;gap:8px;border-top:1px solid #333;margin-top:12px;padding-top:10px}
-.actions button{flex:1;background:none;border:0;color:#fff;font-size:15px;padding:8px}
-.actions button.on{color:#f5c518;font-weight:bold}
-.comments{display:none;margin-top:10px}
-.comment{background:#222;border-radius:10px;padding:8px 10px;margin:6px 0}
-.row{display:flex;gap:8px}.row input{flex:1}
-nav{position:fixed;left:0;right:0;bottom:0;background:#17171f;border-top:1px solid #333;display:flex;z-index:9}
-nav button{flex:1;background:none;border:0;color:#fff;padding:10px 2px;font-size:13px}
-nav button span{display:block;font-size:22px}
-nav button.on{color:#f5c518}
-#msg{color:#ffcc00;text-align:center;min-height:22px}
-#prev{width:100%;border-radius:12px;display:none;margin-top:10px}
+.actions{display:flex;border-top:1px solid var(--soft);margin-top:10px;padding-top:6px}
+.actions button{flex:1;background:none;border:0;color:var(--text);padding:9px;font-size:15px}
+.gold{background:var(--gold);color:#000;border:0;border-radius:10px;padding:11px 18px;font-weight:bold}
+.softbtn{background:var(--soft);color:var(--text);border:0;border-radius:10px;padding:11px 18px;font-weight:bold}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);display:flex;border-top:1px solid var(--soft);z-index:20}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-size:24px;padding:11px 2px;position:relative}
+nav button.on{color:var(--gold);border-top:3px solid var(--gold)}
+nav .up{width:46px;height:46px;border-radius:50%;background:var(--gold);color:#000;margin:auto;font-size:28px}
 .section{display:none}.section.on{display:block}
-.result{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #333}
-</style>
-</head>
+.cover{height:190px;background:linear-gradient(135deg,#f5c518,#7a5c00);position:relative}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cam{position:absolute;right:12px;bottom:12px;width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--text);font-size:18px}
+.bigdp{width:128px;height:128px;border-radius:50%;border:5px solid var(--card);background:var(--gold);color:#000;font-size:52px;font-weight:bold;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:-64px auto 0;position:relative}
+.bigdp img{width:100%;height:100%;object-fit:cover}
+.stats{display:flex;text-align:center;margin:14px 0}.stats div{flex:1}.stats b{display:block;font-size:19px}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{flex:1;background:var(--soft);color:var(--text);border:0;border-radius:9px;padding:10px 6px;font-weight:bold;white-space:nowrap}
+.tabs button.on{background:var(--gold);color:#000}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;overflow:auto}
+.overlay .top{background:var(--card);padding:13px;display:flex;gap:12px;align-items:center;font-weight:bold;font-size:18px;position:sticky;top:0}
+.back{background:none;border:0;color:var(--text);font-size:24px}
+.row{display:flex;gap:9px;align-items:center}.row input{flex:1}
+.person{display:flex;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--soft)}
+.person .grow{flex:1}
+.msg{max-width:78%;padding:10px 13px;border-radius:18px;margin:7px 0;background:var(--soft);clear:both}
+.msg.me{background:var(--gold);color:#000;float:right}
+#chatBody{padding:13px;padding-bottom:84px;overflow:hidden}
+.chatbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);padding:10px;display:flex;gap:8px}
+.chatbar input{flex:1;border-radius:25px}
+.menu{position:fixed;top:58px;right:12px;background:var(--card);border:1px solid var(--soft);border-radius:14px;z-index:60;display:none;min-width:210px;overflow:hidden}
+.menu button{display:block;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:14px;font-size:16px}
+.comments{display:none;margin-top:10px}.comment{background:var(--soft);border-radius:11px;padding:8px 11px;margin:6px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--gold);color:#000;padding:11px 18px;border-radius:25px;font-weight:bold;display:none;z-index:99}
+label.photoBtn{display:inline-block;background:var(--soft);padding:11px 16px;border-radius:10px;font-weight:bold;cursor:pointer}
+</style></head>
 <body>
 <header>
 <div class="logo">Javed Social <span>J.A</span></div>
-<div><button class="icon" onclick="toggleSearch()">⌕</button><button class="icon plus" onclick="goPost()">+</button></div>
+<div>
+<button class="icon" onclick="openOverlay('searchOverlay')">⌕</button>
+<button class="icon" onclick="openChatList()">💬</button>
+<button class="icon" onclick="toggleMenu()">⋮</button>
+</div>
 </header>
+<div class="menu" id="topMenu">
+<button onclick="toggleDark()">🌙 Dark / Light Mode</button>
+<button onclick="showSection('profileSection');toggleMenu()">👤 My Profile</button>
+<button onclick="cleanOld()">🧹 Purani Khali Post Delete</button>
+<button onclick="logout()">🚪 Log Out</button>
+</div>
 
 <div class="wrap">
-<div id="searchBox">
-<div class="row"><input id="searchInput" placeholder="Naam likh kar search karo"><button class="gold" onclick="searchUser()">Search</button></div>
-<div id="searchResult"></div>
-</div>
-
 <div class="section on" id="homeSection">
-<div class="stories" id="stories"></div>
-<input type="file" id="storyFile" accept="image/*" style="display:none">
-<div class="box" id="postBox">
-<div class="head"><div class="dp" id="myDp"></div><div class="name" id="myName"></div></div>
-<textarea id="caption" placeholder="What's on your mind?" style="margin-top:12px"></textarea>
-<input type="file" id="photo" accept="image/*" style="margin:10px 0">
-<img id="prev">
-<div id="msg"></div>
-<button class="gold" onclick="publish()">Post Karo</button>
+<div class="card mind">
+<div class="dp" id="mindDp"></div>
+<input id="mindInput" placeholder="What's on your mind?" readonly onclick="openComposer()">
+<button class="icon" onclick="openComposer()">🖼</button>
 </div>
+<div class="stories" id="stories"></div>
 <div id="feed">Post load ho rahi hain...</div>
 </div>
 
 <div class="section" id="videoSection">
-<div class="box"><h3>Video</h3><p>Video Firebase par nahi rakhenge, limit aa jayegi. Video wala hissa bahir se jorenge, phir yahan video chalegi.</p></div>
+<div class="card"><h3>🎬 Video</h3><p>Video Firebase par nahi rakhenge, limit aa jayegi. Video bahir se jorenge, phir yahan chalegi.</p></div>
+<div id="videoFeed"></div>
+</div>
+
+<div class="section" id="friendsSection">
+<div class="card"><h3>👥 Friends</h3><div id="friendRequests"></div><h4>Log jinhe tum jante ho</h4><div id="peopleList">Load ho raha hai...</div></div>
+</div>
+
+<div class="section" id="notifySection">
+<div class="card"><h3>🔔 Notifications</h3><div id="notifyList">Load ho raha hai...</div></div>
 </div>
 
 <div class="section" id="profileSection">
-<div class="box" style="text-align:center"><div class="dp" id="profileDp" style="width:84px;height:84px;font-size:36px;margin:auto"></div><h2 id="profileName"></h2><p id="profileNumber" style="color:#aaa"></p></div>
+<div class="cover" id="coverBox"><button class="cam" onclick="document.getElementById('coverFile').click()">📷</button></div>
+<div class="card" style="text-align:center">
+<div class="bigdp" id="bigDp" onclick="document.getElementById('dpFile').click()"></div>
+<h2 id="profileName" style="margin:8px 0 2px"></h2>
+<div id="profileBio" style="color:var(--muted)"></div>
+<div class="stats">
+<div><b id="statPosts">0</b>Posts</div>
+<div><b id="statFriends">0</b>Friends</div>
+<div><b id="statFollowers">0</b>Followers</div>
+<div><b id="statLikes">0</b>Likes</div>
+</div>
+<div class="row"><button class="gold" style="flex:1" onclick="openOverlay('editOverlay')">✏️ Edit Profile</button>
+<button class="softbtn" style="flex:1" onclick="showDashboard()">📊 Dashboard</button></div>
+<div id="dashboard" style="display:none;text-align:left;margin-top:14px"></div>
+<div class="tabs" style="margin-top:16px">
+<button class="on" onclick="profileTab(this)">Posts</button>
+<button onclick="profileTab(this);toast('Photos neeche post me hain')">Photos</button>
+<button onclick="profileTab(this);showSection('friendsSection')">Friends</button>
+<button onclick="profileTab(this);showDashboard()">Dashboard</button>
+<button onclick="profileTab(this);toast(document.getElementById('profileBio').textContent||'About khali hai, Edit Profile se likho')">About</button>
+</div>
+</div>
 <div id="myPosts"></div>
-</div>
-
-<div class="section" id="menuSection">
-<div class="box">
-<button class="gold" style="width:100%;margin:6px 0" onclick="cleanOld()">Purani Khali Post Delete Karo</button>
-<button class="gold" style="width:100%;margin:6px 0" onclick="loadAll()">Refresh Karo</button>
-<button class="gold" style="width:100%;margin:6px 0;background:#e33;color:#fff" onclick="logout()">Log Out</button>
-<div id="menuMsg" style="color:#ffcc00;text-align:center"></div>
-</div>
 </div>
 </div>
 
 <nav>
-<button class="on" onclick="showSection('homeSection',this)"><span>⌂</span>Home</button>
-<button onclick="showSection('videoSection',this)"><span>▶</span>Video</button>
-<button onclick="goPost()"><span>＋</span>Post</button>
-<button onclick="showSection('profileSection',this)"><span>◉</span>Profile</button>
-<button onclick="showSection('menuSection',this)"><span>☰</span>Menu</button>
+<button class="on" onclick="showSection('homeSection',this)">⌂</button>
+<button onclick="showSection('videoSection',this)">▣</button>
+<button onclick="openComposer()"><div class="up">+</div></button>
+<button onclick="showSection('friendsSection',this)">👥</button>
+<button onclick="showSection('notifySection',this)">🔔<span class="badge" id="notifyBadge" style="display:none"></span></button>
+<button onclick="showSection('profileSection',this)"><span id="navDp">◉</span></button>
 </nav>
+
+<div class="overlay" id="searchOverlay">
+<div class="top"><button class="back" onclick="closeOverlay('searchOverlay')">←</button>Search</div>
+<div class="card"><div class="row"><input id="searchInput" placeholder="Naam likho" oninput="searchUser()"><button class="gold" onclick="searchUser()">Search</button></div><div id="searchResult"></div></div>
+</div>
+
+<div class="overlay" id="composerOverlay">
+<div class="top"><button class="back" onclick="closeOverlay('composerOverlay')">←</button>Create Post</div>
+<div class="card">
+<div class="head"><div class="dp" id="composerDp"></div><div class="name" id="composerName"></div></div>
+<textarea id="caption" placeholder="What's on your mind?" style="height:110px;margin-top:13px"></textarea>
+<img id="prev" style="width:100%;border-radius:12px;display:none;margin-top:10px">
+<div style="margin:13px 0"><label class="photoBtn">🖼 Photo Lagao<input type="file" id="photo" accept="image/*" hidden></label></div>
+<button class="gold" style="width:100%" onclick="publish()">Post Karo</button>
+</div>
+</div>
+
+<div class="overlay" id="editOverlay">
+<div class="top"><button class="back" onclick="closeOverlay('editOverlay')">←</button>Edit Profile</div>
+<div class="card">
+<p>Name</p><input id="editName">
+<p>Bio</p><input id="editBio" placeholder="Apne bare me likho">
+<br><button class="gold" style="width:100%" onclick="saveProfile()">Save Karo</button>
+</div>
+</div>
+
+<div class="overlay" id="chatListOverlay">
+<div class="top"><button class="back" onclick="closeOverlay('chatListOverlay')">←</button>Messenger</div>
+<div class="card" id="chatPeople">Load ho raha hai...</div>
+</div>
+
+<div class="overlay" id="chatOverlay">
+<div class="top"><button class="back" onclick="closeOverlay('chatOverlay')">←</button><span id="chatName"></span></div>
+<div id="chatBody"></div>
+<div class="chatbar"><input id="chatInput" placeholder="Message likho"><button class="gold" onclick="sendChat()">Bhejo</button></div>
+</div>
+
+<input type="file" id="storyFile" accept="image/*" hidden>
+<input type="file" id="dpFile" accept="image/*" hidden>
+<input type="file" id="coverFile" accept="image/*" hidden>
+<div id="toast"></div>
 
 <script>
 var DB='https://abbasi-social-default-rtdb.firebaseio.com';
 var me=JSON.parse(localStorage.getItem('jaUser')||'null');
 if(!me)location.href='login.html';
-var photoData='',allPosts=[];
-document.getElementById('myName').textContent=me.name;
-document.getElementById('myDp').textContent=me.name.charAt(0).toUpperCase();
-document.getElementById('profileName').textContent=me.name;
-document.getElementById('profileNumber').textContent=me.number;
-document.getElementById('profileDp').textContent=me.name.charAt(0).toUpperCase();
+var photoData='',allPosts=[],allUsers={},chatWith=null;
+if(localStorage.getItem('jaLight'))document.body.classList.add('light');
 
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
+function dpHtml(u,size){return u&&u.profilePic?'<img src="'+u.profilePic+'">':(u&&u.name?u.name.charAt(0).toUpperCase():'?')}
 function showSection(id,btn){
  document.querySelectorAll('.section').forEach(s=>s.classList.remove('on'));
  document.getElementById(id).classList.add('on');
  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));
- if(btn)btn.classList.add('on');
- window.scrollTo(0,0);
+ if(btn)btn.classList.add('on');window.scrollTo(0,0);
 }
-function goPost(){showSection('homeSection',document.querySelectorAll('nav button')[0]);document.getElementById('caption').focus();window.scrollTo(0,0)}
-function toggleSearch(){var b=document.getElementById('searchBox');b.style.display=b.style.display==='block'?'none':'block'}
-function searchUser(){
- var q=document.getElementById('searchInput').value.trim().toLowerCase();
- var box=document.getElementById('searchResult');box.innerHTML='Search ho raha hai...';
- fetch(DB+'/users.json').then(r=>r.json()).then(function(users){
-  if(!users){box.innerHTML='Koi nahi mila';return}
-  var found=Object.values(users).filter(u=>u.name&&u.name.toLowerCase().includes(q));
-  box.innerHTML=found.length?found.map(u=>'<div class="result"><div class="dp">'+u.name.charAt(0).toUpperCase()+'</div><div><div class="name">'+u.name+'</div><div class="time">'+u.number+'</div></div></div>').join(''):'Koi nahi mila';
- });
-}
-function shrink(file,cb){
+function openOverlay(id){document.getElementById(id).style.display='block'}
+function closeOverlay(id){document.getElementById(id).style.display='none'}
+function toggleMenu(){var m=document.getElementById('topMenu');m.style.display=m.style.display==='block'?'none':'block'}
+function toggleDark(){document.body.classList.toggle('light');localStorage.setItem('jaLight',document.body.classList.contains('light')?'1':'');toggleMenu()}
+function logout(){localStorage.removeItem('jaUser');location.href='login.html'}
+function openComposer(){openOverlay('composerOverlay');document.getElementById('caption').focus()}
+
+function shrink(file,cb,max){
  var img=new Image();img.onload=function(){
-  var c=document.createElement('canvas'),w=img.width,h=img.height;
-  if(w>800){h=h*800/w;w=800}c.width=w;c.height=h;
-  c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.7));
+  var c=document.createElement('canvas'),w=img.width,h=img.height,m=max||800;
+  if(w>m){h=h*m/w;w=m}c.width=w;c.height=h;
+  c.getContext('2d').drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',0.72));
  };img.src=URL.createObjectURL(file);
 }
-document.getElementById('photo').onchange=function(e){var f=e.target.files[0];if(f)shrink(f,function(d){photoData=d;var p=document.getElementById('prev');p.src=d;p.style.display='block'})};
+document.getElementById('photo').onchange=function(e){var f=e.target.files[0];if(f)shrink(f,d=>{photoData=d;var p=document.getElementById('prev');p.src=d;p.style.display='block'})};
+document.getElementById('dpFile').onchange=function(e){var f=e.target.files[0];if(f)shrink(f,d=>saveUserField('profilePic',d),400)};
+document.getElementById('coverFile').onchange=function(e){var f=e.target.files[0];if(f)shrink(f,d=>saveUserField('coverPic',d),1000)};
+document.getElementById('storyFile').onchange=function(e){var f=e.target.files[0];if(f)shrink(f,d=>{
+ fetch(DB+'/stories.json',{method:'POST',body:JSON.stringify({name:me.name,number:me.number,photo:d,time:Date.now()})}).then(()=>{toast('Story lag gayi');loadStories()});
+})};
+function saveUserField(k,v){
+ me[k]=v;localStorage.setItem('jaUser',JSON.stringify(me));
+ fetch(DB+'/users/'+me.number+'/'+k+'.json',{method:'PUT',body:JSON.stringify(v)}).then(()=>{toast('Save ho gaya');renderMe();loadAll()});
+}
+function saveProfile(){
+ me.name=document.getElementById('editName').value.trim()||me.name;
+ me.bio=document.getElementById('editBio').value.trim();
+ localStorage.setItem('jaUser',JSON.stringify(me));
+ fetch(DB+'/users/'+me.number+'.json',{method:'PATCH',body:JSON.stringify({name:me.name,bio:me.bio})})
+ .then(()=>{closeOverlay('editOverlay');toast('Profile save ho gaya');renderMe()});
+}
+function renderMe(){
+ document.getElementById('mindDp').innerHTML=dpHtml(me);
+ document.getElementById('composerDp').innerHTML=dpHtml(me);
+ document.getElementById('composerName').textContent=me.name;
+ document.getElementById('bigDp').innerHTML=dpHtml(me);
+ document.getElementById('navDp').innerHTML=me.profilePic?'<img src="'+me.profilePic+'" style="width:30px;height:30px;border-radius:50%;object-fit:cover">':'◉';
+ document.getElementById('profileName').textContent=me.name;
+ document.getElementById('profileBio').textContent=me.bio||'';
+ document.getElementById('editName').value=me.name;
+ document.getElementById('editBio').value=me.bio||'';
+ if(me.coverPic)document.getElementById('coverBox').innerHTML='<img src="'+me.coverPic+'"><button class="cam" onclick="document.getElementById(\'coverFile\').click()">📷</button>';
+}
+function notify(to,text){
+ if(!to||to===me.number)return;
+ fetch(DB+'/notifications/'+to+'.json',{method:'POST',body:JSON.stringify({from:me.name,text:text,time:Date.now(),read:false})});
+}
 function publish(){
  var cap=document.getElementById('caption').value.trim();
- if(!cap&&!photoData){document.getElementById('msg').textContent='Photo ya kuch likho pehle';return}
- document.getElementById('msg').textContent='Post ho raha hai...';
+ if(!cap&&!photoData){toast('Photo ya kuch likho pehle');return}
  fetch(DB+'/posts.json',{method:'POST',body:JSON.stringify({name:me.name,number:me.number,caption:cap,photo:photoData,likes:0,time:Date.now()})})
- .then(function(){document.getElementById('msg').textContent='Post ho gaya';document.getElementById('caption').value='';photoData='';document.getElementById('prev').style.display='none';loadAll()});
+ .then(()=>{closeOverlay('composerOverlay');document.getElementById('caption').value='';photoData='';document.getElementById('prev').style.display='none';toast('Post ho gaya');loadAll()});
 }
 function postHtml(p){
- return '<div class="post"><div class="head"><div class="dp">'+(p.name?p.name.charAt(0).toUpperCase():'?')+'</div><div><div class="name">'+(p.name||'')+'</div><div class="time">'+(p.time?new Date(p.time).toLocaleString():'')+'</div></div></div>'
+ var u=allUsers[p.number]||{name:p.name};
+ return '<div class="post"><div class="head"><div class="dp">'+dpHtml(u)+'</div><div><div class="name">'+(p.name||'')+'</div><div class="time">'+(p.time?new Date(p.time).toLocaleString():'')+' · 🌐</div></div></div>'
  +'<p>'+(p.caption||'')+'</p>'+(p.photo?'<img class="main" src="'+p.photo+'">':'')
- +'<div class="actions"><button onclick="likePost(\''+p.id+'\','+(p.likes||0)+')">❤ Like '+(p.likes||0)+'</button>'
+ +'<div class="actions"><button onclick="likePost(\''+p.id+'\','+(p.likes||0)+',\''+p.number+'\')">👍 Like '+(p.likes||0)+'</button>'
  +'<button onclick="toggleComments(\''+p.id+'\')">💬 Comment</button>'
- +'<button onclick="sharePost(\''+(p.caption||'Javed Social J.A post').replace(/'/g,'')+'\')">↗ Share</button></div>'
- +'<div class="comments" id="c-'+p.id+'"><div id="list-'+p.id+'"></div><div class="row"><input id="input-'+p.id+'" placeholder="Comment likho"><button class="gold" onclick="addComment(\''+p.id+'\')">Bhejo</button></div></div></div>';
+ +'<button onclick="sharePost()">↗ Share</button></div>'
+ +'<div class="comments" id="c-'+p.id+'"><div id="list-'+p.id+'"></div><div class="row"><input id="input-'+p.id+'" placeholder="Comment likho"><button class="gold" onclick="addComment(\''+p.id+'\',\''+p.number+'\')">Bhejo</button></div></div></div>';
 }
 function loadAll(){
- fetch(DB+'/posts.json').then(r=>r.json()).then(function(data){
+ fetch(DB+'/users.json').then(r=>r.json()).then(function(users){
+  allUsers=users||{};
+  if(allUsers[me.number]){me=Object.assign(me,allUsers[me.number]);localStorage.setItem('jaUser',JSON.stringify(me));renderMe()}
+  renderPeople();renderChatPeople();
+  return fetch(DB+'/posts.json').then(r=>r.json());
+ }).then(function(data){
   allPosts=data?Object.keys(data).map(k=>{data[k].id=k;return data[k]}):[];
-  allPosts=allPosts.filter(p=>p.caption||p.photo);
-  allPosts.sort((a,b)=>(b.time||0)-(a.time||0));
-  document.getElementById('feed').innerHTML=allPosts.length?allPosts.map(postHtml).join(''):'Abhi koi post nahi hai';
+  allPosts=allPosts.filter(p=>p.caption||p.photo).sort((a,b)=>(b.time||0)-(a.time||0));
+  document.getElementById('feed').innerHTML=allPosts.length?allPosts.map(postHtml).join(''):'<div class="card">Abhi koi post nahi hai</div>';
   var mine=allPosts.filter(p=>p.number===me.number);
-  document.getElementById('myPosts').innerHTML=mine.length?mine.map(postHtml).join(''):'<div class="box">Tumhari abhi koi post nahi hai</div>';
+  document.getElementById('myPosts').innerHTML=mine.length?mine.map(postHtml).join(''):'<div class="card">Tumhari abhi koi post nahi hai</div>';
+  document.getElementById('statPosts').textContent=mine.length;
+  document.getElementById('statLikes').textContent=mine.reduce((s,p)=>s+(p.likes||0),0);
  });
- loadStories();
+ loadStories();loadFriends();loadNotify();
 }
-function likePost(id,n){fetch(DB+'/posts/'+id+'/likes.json',{method:'PUT',body:JSON.stringify(n+1)}).then(loadAll)}
-function toggleComments(id){
- var box=document.getElementById('c-'+id);
- box.style.display=box.style.display==='block'?'none':'block';
- if(box.style.display==='block')loadComments(id);
-}
+function likePost(id,n,to){fetch(DB+'/posts/'+id+'/likes.json',{method:'PUT',body:JSON.stringify(n+1)}).then(()=>{notify(to,me.name+' ne tumhari post like ki');loadAll()})}
+function toggleComments(id){var b=document.getElementById('c-'+id);b.style.display=b.style.display==='block'?'none':'block';if(b.style.display==='block')loadComments(id)}
 function loadComments(id){
  fetch(DB+'/posts/'+id+'/comments.json').then(r=>r.json()).then(function(data){
-  var list=document.getElementById('list-'+id);
-  if(!data){list.innerHTML='<p style="color:#aaa">Abhi koi comment nahi</p>';return}
-  list.innerHTML=Object.values(data).map(c=>'<div class="comment"><b>'+c.name+'</b><br>'+c.text+'</div>').join('');
+  document.getElementById('list-'+id).innerHTML=data?Object.values(data).map(c=>'<div class="comment"><b>'+c.name+'</b><br>'+c.text+'</div>').join(''):'<p style="color:var(--muted)">Abhi koi comment nahi</p>';
  });
 }
-function addComment(id){
- var input=document.getElementById('input-'+id),text=input.value.trim();
- if(!text)return;
+function addComment(id,to){
+ var input=document.getElementById('input-'+id),text=input.value.trim();if(!text)return;
  fetch(DB+'/posts/'+id+'/comments.json',{method:'POST',body:JSON.stringify({name:me.name,text:text,time:Date.now()})})
- .then(function(){input.value='';loadComments(id)});
+ .then(()=>{input.value='';notify(to,me.name+' ne tumhari post par comment kiya');loadComments(id)});
 }
-function sharePost(text){
- if(navigator.share)navigator.share({title:'Javed Social J.A',text:text,url:location.href});
- else{navigator.clipboard.writeText(text+' '+location.href);alert('Link copy ho gaya')}
+function sharePost(){
+ if(navigator.share)navigator.share({title:'Javed Social J.A',url:location.href});
+ else{navigator.clipboard.writeText(location.href);toast('Link copy ho gaya')}
 }
 function loadStories(){
  fetch(DB+'/stories.json').then(r=>r.json()).then(function(data){
   var html='<div class="story" onclick="document.getElementById(\'storyFile\').click()"><div class="circle">+</div>Apni Story</div>';
-  if(data)Object.values(data).slice(-15).reverse().forEach(function(s){
-   html+='<div class="story" onclick="viewStory(\''+s.photo+'\')"><div class="circle"><img src="'+s.photo+'"></div>'+s.name+'</div>';
+  if(data)Object.values(data).filter(s=>s.photo&&s.photo.indexOf('data:')===0).slice(-15).reverse().forEach(function(s){
+   html+='<div class="story" onclick="viewStory(\''+s.id+'\')"><div class="circle"><img src="'+s.photo+'"></div>'+s.name+'</div>';
+   s.id='';window.__stories=data;
   });
   document.getElementById('stories').innerHTML=html;
+  document.querySelectorAll('.story img').forEach(function(img){img.parentElement.parentElement.onclick=function(){viewPhoto(img.src)}});
  });
 }
-document.getElementById('storyFile').onchange=function(e){
- var f=e.target.files[0];if(!f)return;
- shrink(f,function(d){
-  fetch(DB+'/stories.json',{method:'POST',body:JSON.stringify({name:me.name,number:me.number,photo:d,time:Date.now()})}).then(loadStories);
- });
-};
-function viewStory(photo){
+function viewPhoto(src){
  var d=document.createElement('div');
  d.style.cssText='position:fixed;inset:0;background:#000;z-index:99;display:flex;align-items:center;justify-content:center';
- d.innerHTML='<img src="'+photo+'" style="max-width:100%;max-height:100%">';
- d.onclick=function(){d.remove()};document.body.appendChild(d);
+ d.innerHTML='<img src="'+src+'" style="max-width:100%;max-height:100%">';
+ d.onclick=()=>d.remove();document.body.appendChild(d);
 }
-function cleanOld(){
- document.getElementById('menuMsg').textContent='Delete ho raha hai...';
- fetch(DB+'/posts.json').then(r=>r.json()).then(function(data){
-  if(!data){document.getElementById('menuMsg').textContent='Koi purani post nahi';return}
-  var jobs=Object.keys(data).filter(k=>!data[k].caption&&!data[k].photo)
-   .map(k=>fetch(DB+'/posts/'+k+'.json',{method:'DELETE'}));
-  Promise.all(jobs).then(function(){document.getElementById('menuMsg').textContent='Purani khali post delete ho gayi';loadAll()});
- });
-}
-function logout(){localStorage.removeItem('jaUser');location.href='login.html'}
-loadAll();
-</script>
-</body>
-</html>
+function personHtml(u,btn){
+ return '<div class="person"><div class="dp">'+dpHtml(u)+'</div>
