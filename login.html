@@ -12,69 +12,71 @@ h1{text-align:center;margin:4px 0 18px}
 h1 span{color:#f5c518}
 input{width:100%;padding:13px;margin:6px 0;background:#222;color:#fff;border:0;border-radius:10px;box-sizing:border-box;font-size:16px}
 button{width:100%;padding:14px;border-radius:12px;font-weight:bold;font-size:16px;margin:6px 0;cursor:pointer}
-.create{border:0;background:#f5c518;color:#000}
-.login{border:1px solid #f5c518;background:none;color:#f5c518}
+.gold{border:0;background:#f5c518;color:#000}
+.line{border:1px solid #f5c518;background:none;color:#f5c518}
 .show{background:none;border:0;color:#f5c518;width:auto;padding:4px;font-size:14px}
-#msg{color:#ffcc00;min-height:24px;text-align:center}
-.forgot{text-align:center;color:#aaa;font-size:14px}
+.msg{color:#ffcc00;min-height:24px;text-align:center}
+.small{text-align:center;color:#aaa;font-size:14px;margin-top:10px}
 </style>
 </head>
 <body>
-<div class="box" id="loginBox">
+
+<div class="box" id="loginScreen">
+<div class="welcome">welcome to</div>
+<h1>Javed Social <span>J.A</span></h1>
+<input id="loginNumber" placeholder="Mobile Number" inputmode="tel">
+<input id="loginPass" type="password" placeholder="Password">
+<button class="show" onclick="togglePass('loginPass')">Show Password</button>
+<div class="msg" id="loginMsg"></div>
+<button class="gold" onclick="login()">Log In</button>
+<div class="small">Forgot Password?</div>
+<hr style="border-color:#333;margin:18px 0">
+<button class="line" onclick="showCreate()">Create Account</button>
+</div>
+
+<div class="box" id="createScreen" style="display:none">
 <div class="welcome">welcome to</div>
 <h1>Javed Social <span>J.A</span></h1>
 <input id="name" placeholder="Name">
 <input id="number" placeholder="Mobile Number" inputmode="tel">
 <input id="email" placeholder="Email">
 <input id="pass" type="password" placeholder="Password">
-<button class="show" onclick="togglePass()">Show Password</button>
-<div id="msg"></div>
-<button class="create" onclick="createAccount()">Create Account</button>
-<button class="login" onclick="login()">Log In</button>
-<div class="forgot" onclick="msg('Password bhool gaye to wahi number likh kar mujhe batao')">Forgot Password?</div>
-</div>
-
-<div class="box" id="homeBox" style="display:none;text-align:center">
-<h1>Javed Social <span>J.A</span></h1>
-<p id="welcomeName"></p>
-<p>Login ho gaya, account Firebase par save hai.</p>
-<button class="login" onclick="logout()">Log Out</button>
+<button class="show" onclick="togglePass('pass')">Show Password</button>
+<div class="msg" id="createMsg"></div>
+<button class="gold" onclick="createAccount()">Create Account</button>
+<button class="line" onclick="showLogin()">Back to Log In</button>
 </div>
 
 <script>
 var DB='https://abbasi-social-default-rtdb.firebaseio.com';
-function msg(t){document.getElementById('msg').textContent=t}
 function val(id){return document.getElementById(id).value.trim()}
-function togglePass(){var p=document.getElementById('pass');p.type=p.type==='password'?'text':'password'}
-function showHome(u){
- document.getElementById('loginBox').style.display='none';
- document.getElementById('homeBox').style.display='block';
- document.getElementById('welcomeName').textContent='Welcome, '+u.name;
-}
-function done(u){localStorage.setItem('jaUser',JSON.stringify(u));showHome(u)}
+function togglePass(id){var p=document.getElementById(id);p.type=p.type==='password'?'text':'password'}
+function showCreate(){document.getElementById('loginScreen').style.display='none';document.getElementById('createScreen').style.display='block'}
+function showLogin(){document.getElementById('createScreen').style.display='none';document.getElementById('loginScreen').style.display='block'}
+function done(u){localStorage.setItem('jaUser',JSON.stringify(u));location.href='home.html'}
 function createAccount(){
  var n=val('name'),num=val('number'),e=val('email'),p=val('pass');
- if(!n||!num||!p){msg('Name, Number aur Password lazmi hai');return}
- msg('Account ban raha hai...');
+ var m=document.getElementById('createMsg');
+ if(!n||!num||!p){m.textContent='Name, Number aur Password lazmi hai';return}
+ m.textContent='Account ban raha hai...';
  fetch(DB+'/users/'+num+'.json').then(r=>r.json()).then(old=>{
-  if(old){msg('Ye number pehle se hai, Log In karo');return}
+  if(old){m.textContent='Ye number pehle se hai, Back kar ke Log In karo';return}
   var u={name:n,number:num,email:e,password:p,time:Date.now()};
   return fetch(DB+'/users/'+num+'.json',{method:'PUT',body:JSON.stringify(u)}).then(()=>done(u));
- }).catch(()=>msg('Internet masla hai, dobara try karo'));
+ }).catch(()=>m.textContent='Internet masla hai, dobara try karo');
 }
 function login(){
- var num=val('number'),p=val('pass');
- if(!num||!p){msg('Number aur Password likho');return}
- msg('Login ho raha hai...');
+ var num=val('loginNumber'),p=val('loginPass');
+ var m=document.getElementById('loginMsg');
+ if(!num||!p){m.textContent='Number aur Password likho';return}
+ m.textContent='Login ho raha hai...';
  fetch(DB+'/users/'+num+'.json').then(r=>r.json()).then(u=>{
-  if(!u){msg('Account nahi mila, pehle Create Account karo');return}
-  if(u.password!==p){msg('Wrong password or number');return}
+  if(!u){m.textContent='Account nahi mila, Create Account karo';return}
+  if(u.password!==p){m.textContent='Wrong password or number';return}
   done(u);
- }).catch(()=>msg('Internet masla hai, dobara try karo'));
+ }).catch(()=>m.textContent='Internet masla hai, dobara try karo');
 }
-function logout(){localStorage.removeItem('jaUser');location.reload()}
-var saved=localStorage.getItem('jaUser');
-if(saved)showHome(JSON.parse(saved));
+if(localStorage.getItem('jaUser'))location.href='home.html';
 </script>
 </body>
 </html>
