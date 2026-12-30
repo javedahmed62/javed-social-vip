@@ -1,156 +1,121 @@
-var DB="https://abbasi-social-default-rtdb.firebaseio.com",me=null,mode="login",posts=[],stories=[],comments=[],users={};
-function e(id){return document.getElementById(id)}
-function key(n){return n.toLowerCase().replace(/[^a-z0-9]/g,"_")}
-function get(p,cb){fetch(DB+p).then(r=>r.json()).then(d=>cb(d||{})).catch(()=>cb({}))}
-function put(p,d,cb){fetch(DB+p,{method:"PUT",body:JSON.stringify(d)}).then(()=>cb&&cb())}
-function post(p,d,cb){fetch(DB+p,{method:"POST",body:JSON.stringify(d)}).then(()=>cb&&cb())}
-function notify(to,t){post("/notifications/"+key(to)+".json",{text:t})}
-try{me=JSON.parse(localStorage.getItem("me6"))}catch(x){}
-if(localStorage.getItem("dark")=="1")document.body.className="dark";
-function saveMe(){localStorage.setItem("me6",JSON.stringify(me))}
-function go(id){if(!me)return;["homeBox","friendsBox","videosBox","chatBox","bellBox","profileBox","menuBox","settingsBox"].forEach(x=>e(x).className=x==id?"":"hide");scrollTo(0,0)}
-function toggleDark(){document.body.className=document.body.className=="dark"?"":"dark";localStorage.setItem("dark",document.body.className=="dark"?"1":"0")}
-function doLogout(){localStorage.removeItem("me6");me=null;e("appBox").className="hide";e("loginBox").className="card";setMode("login");e("msg").innerText="Logout ho gaya"}
-function setMode(m){mode=m;e("msg").innerText="";e("gmailI").className=m=="login"?"hide":"";e("passI").className=m=="forgot"?"hide":"";e("newPassI").className=m=="forgot"?"":"hide";
-e("lt").innerText=m=="login"?"Login":m=="signup"?"Naya Account":"Password Reset";
-e("startBtn").innerText=m=="login"?"Login Karo":m=="signup"?"Account Banao":"Naya Password Lagao";
-e("modeBtn").innerText=m=="signup"?"Login karo":"Naya account banao"}
-function toggleMode(){setMode(mode=="signup"?"login":"signup")}
-function start(){
- var n=e("nameI").value.trim(),g=e("gmailI").value.trim().toLowerCase(),p=e("passI").value.trim(),np=e("newPassI").value.trim();
- if(!n)return e("msg").innerText="Name likho";
- if(mode!="login"&&g.indexOf("@")<1)return e("msg").innerText="Sahi Gmail likho";
- if(mode!="forgot"&&p.length<4)return e("msg").innerText="Password 4 harf se bara likho";
- if(mode=="forgot"&&np.length<4)return e("msg").innerText="Naya password 4 harf se bara likho";
- e("startBtn").innerText="Ruko...";
- get("/users/"+key(n)+".json",function(u){
-  if(mode=="signup"){
-   if(u.pass){setMode("login");return e("msg").innerText="Ye naam pehle se hai, Login karo"}
-   me={name:n,gmail:g,pass:p,avatar:"",profilePrivacy:"🌍 Public",postPrivacy:"🌍 Public",requestPrivacy:"🌍 Everyone"};
-   put("/users/"+key(n)+".json",me,function(){saveMe();startApp()});return;
-  }
-  if(!u.pass){e("startBtn").innerText="Login Karo";return e("msg").innerText="Account nahi hai, Naya account banao"}
-  if(mode=="forgot"){
-   if(u.gmail!=g){e("startBtn").innerText="Naya Password Lagao";return e("msg").innerText="Gmail ghalat hai"}
-   put("/users/"+key(n)+"/pass.json",np,function(){setMode("login");e("msg").innerText="Password badal gaya, Login karo"});return;
-  }
-  if(u.pass!=p){e("startBtn").innerText="Login Karo";return e("msg").innerText="Password ghalat hai"}
-  me=u;saveMe();startApp();
- });
-}
-function startApp(){if(!me)return;e("loginBox").className="hide";e("appBox").className="";
- if(me.postPrivacy){e("privI").value=me.postPrivacy;e("postPriv").value=me.postPrivacy}
- if(me.profilePrivacy)e("profPriv").value=me.profilePrivacy;
- if(me.requestPrivacy)e("reqPriv").value=me.requestPrivacy;
- loadAll()}
-if(me)startApp();
-function upd(f,v,cb){put("/users/"+key(me.name)+"/"+f+".json",v,cb)}
-function savePrivacy(){me.profilePrivacy=e("profPriv").value;me.postPrivacy=e("postPriv").value;me.requestPrivacy=e("reqPriv").value;e("privI").value=me.postPrivacy;saveMe();
- upd("profilePrivacy",me.profilePrivacy);upd("postPrivacy",me.postPrivacy);upd("requestPrivacy",me.requestPrivacy,()=>e("smsg").innerText="Privacy save ho gayi")}
-function changePass(){if(e("oldPassI").value.trim()!=me.pass)return e("smsg").innerText="Purana password ghalat hai";
- var np=e("chgPassI").value.trim();if(np.length<4)return e("smsg").innerText="Naya password chota hai";
- me.pass=np;saveMe();upd("pass",np,()=>e("smsg").innerText="Password badal gaya")}
-function changeName(){var nn=e("newNameI").value.trim();if(!nn)return;
- get("/users/"+key(nn)+".json",function(u){if(u.pass)return e("smsg").innerText="Ye name pehle se hai";
- var old=me.name;me.name=nn;put("/users/"+key(nn)+".json",me,function(){
- fetch(DB+"/users/"+key(old)+".json",{method:"DELETE"});saveMe();e("smsg").innerText="Name badal gaya"})})}
-function deleteAcc(){if(e("delPassI").value.trim()!=me.pass)return e("smsg").innerText="Password ghalat hai";
- if(!confirm("Pakka delete karna hai?"))return;
- fetch(DB+"/users/"+key(me.name)+".json",{method:"DELETE"}).then(()=>{doLogout();e("msg").innerText="Account delete ho gaya"})}
-function img(file,cb){if(!file)return cb("");var r=new FileReader();r.onload=function(ev){var i=new Image();
- i.onload=function(){var c=document.createElement("canvas"),s=Math.min(1,700/i.width);c.width=i.width*s;c.height=i.height*s;
- c.getContext("2d").drawImage(i,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.65))};i.src=ev.target.result};r.readAsDataURL(file)}
-function changePhoto(inp){img(inp.files[0],function(a){if(a){me.avatar=a;saveMe();e("pava").src=a;upd("avatar",a)}})}
-function makeStory(inp){img(inp.files[0],function(a){if(a)post("/stories.json",{name:me.name,img:a},loadAll)})}
-function makePost(){img(e("postImgI").files[0],function(im){
- var t=e("titleI").value.trim(),x=e("textI").value.trim();if(!t&&!x&&!im)return;
- post("/posts.json",{name:me.name,avatar:me.avatar||"",title:t,text:x,img:im,location:e("locI").value.trim(),
- feeling:e("feelI").value,tag:e("tagI").value.trim(),privacy:e("privI").value,likes:0},loadAll);
- e("titleI").value="";e("textI").value="";e("locI").value="";e("tagI").value=""})}
-function loadAll(){loadStories();loadPosts()}
-function loadStories(){get("/stories.json",function(d){stories=Object.values(d).reverse();
- e("storiesBox").innerHTML='<div class="story" onclick="e(\'storyI\').click()"><div class="plus">+</div><b>Create Story</b></div>'+
- stories.map((s,i)=>'<div class="story" onclick="viewStory('+i+')"><img src="'+s.img+'"><b>'+s.name+'</b></div>').join("")})}
-function viewStory(i){e("vname").innerText=stories[i].name;e("vimg").src=stories[i].img;e("viewer").style.display="block"}
-function postHTML(p){var ex=(p.feeling?" is feeling "+p.feeling:"")+(p.tag?" with <b>"+p.tag+"</b>":"")+(p.location?" at 📍 <b>"+p.location+"</b>":"");
- var cm=comments.filter(c=>c.postId==p.id).map(c=>"<p class='small'><b>"+c.name+":</b> "+c.text+"</p>").join("");
- return '<div class="card"><img class="ava" src="'+(p.avatar||"")+'"> <b>'+p.name+'</b>'+ex+
- '<div class="small">'+(p.privacy||"🌍 Public")+'</div>'+(p.title?"<h3>"+p.title+"</h3>":"")+(p.text?"<p>"+p.text+"</p>":"")+
- (p.img?'<img class="main" src="'+p.img+'">':"")+
- '<div><button class="grey" onclick="likePost(\''+p.id+'\','+(p.likes||0)+',\''+p.name+'\')">❤️ Like '+(p.likes||0)+'</button>'+
- '<button class="grey" onclick="savePost(\''+p.id+'\')">🔖 Save</button>'+
- '<button class="grey" onclick="sharePost()">↗️ Share</button></div>'+cm+
- '<input id="c_'+p.id+'" placeholder="Comment likho"><button onclick="addComment(\''+p.id+'\',\''+p.name+'\')">Comment</button></div>'}
-function loadPosts(){get("/comments.json",function(cd){comments=Object.values(cd);
- get("/posts.json",function(d){posts=Object.entries(d).map(en=>{var p=en[1];p.id=en[0];return p}).reverse()
- .filter(p=>p.privacy!="🔒 Only Me"||p.name==me.name);
- e("postsBox").innerHTML=posts.map(postHTML).join("")||'<div class="card">Abhi post nahi hai</div>'})})}
-function likePost(id,n,owner){fetch(DB+"/posts/"+id+".json",{method:"PATCH",body:JSON.stringify({likes:n+1})}).then(loadPosts);
- if(owner!=me.name)notify(owner,me.name+" ne tumhari post like ki")}
-function addComment(id,owner){var t=e("c_"+id).value.trim();if(!t)return;
- post("/comments.json",{postId:id,name:me.name,text:t},loadPosts);
- if(owner!=me.name)notify(owner,me.name+" ne comment kiya")}
-function savePost(id){var s=JSON.parse(localStorage.getItem("saved")||"[]");if(s.indexOf(id)<0)s.push(id);
- localStorage.setItem("saved",JSON.stringify(s));alert("Save ho gayi, Menu mein milegi")}
-function loadSaved(){var s=JSON.parse(localStorage.getItem("saved")||"[]");
- e("savedBox").innerHTML=posts.filter(p=>s.indexOf(p.id)>=0).map(postHTML).join("")||'<div class="card">Saved post nahi hai</div>'}
-function sharePost(){if(navigator.share)navigator.share({title:"Javed Social VIP",url:location.href});else alert(location.href)}
-function person(u,btn){return '<div class="row"><img class="ava" src="'+(u.avatar||"")+'"><div><b>'+u.name+'</b></div>'+btn+'</div>'}
-function loadFriends(){get("/users.json",function(us){users=us;
- get("/friends/"+key(me.name)+".json",function(myF){get("/requests/"+key(me.name)+".json",function(reqs){
- var q=e("searchI").value.trim().toLowerCase(),fn=Object.values(myF).map(f=>f.name);
- e("reqBox").innerHTML=Object.entries(reqs).map(en=>person(us[key(en[1].from)]||{name:en[1].from},
- '<button onclick="acceptF(\''+en[0]+'\',\''+en[1].from+'\')">Accept</button><button class="grey" onclick="rejectF(\''+en[0]+'\')">Reject</button>')).join("")||'<p class="small">Request nahi hai</p>';
- e("myFBox").innerHTML=fn.map(n=>person(us[key(n)]||{name:n},'<button class="grey" onclick="go(\'chatBox\');loadChat()">Message</button>')).join("")||'<p class="small">Friend nahi hai</p>';
- e("peopleBox").innerHTML=Object.values(us).filter(u=>u.name&&u.name!=me.name&&fn.indexOf(u.name)<0&&(!q||u.name.toLowerCase().indexOf(q)>=0))
- .map(u=>person(u,'<button onclick="addF(\''+u.name+'\')">Add Friend</button>')).join("")||'<p class="small">Koi nahi mila</p>';
- })})})}
-function addF(name){var u=users[key(name)];if(u&&u.requestPrivacy=="🔒 No One")return alert("Request band hai");
- post("/requests/"+key(name)+".json",{from:me.name},()=>{notify(name,me.name+" ne friend request bheji");alert("Request bhej di")})}
-function acceptF(id,name){post("/friends/"+key(me.name)+".json",{name:name});
- post("/friends/"+key(name)+".json",{name:me.name});
- fetch(DB+"/requests/"+key(me.name)+"/"+id+".json",{method:"DELETE"}).then(()=>{notify(name,me.name+" ne request accept ki");loadFriends()})}
-function rejectF(id){fetch(DB+"/requests/"+key(me.name)+"/"+id+".json",{method:"DELETE"}).then(loadFriends)}
-function uploadVideo(){var f=e("vidI").files[0];if(!f)return e("vidMsg").innerText="Video select karo";
- if(f.size>2500000)return e("vidMsg").innerText="Video bari hai, choti lagao";
- e("vidMsg").innerText="Upload ho rahi hai...";var r=new FileReader();
- r.onload=function(ev){post("/videos.json",{name:me.name,avatar:me.avatar||"",title:e("vidTitle").value.trim(),src:ev.target.result,likes:0},
- function(){e("vidMsg").innerText="Video lag gayi";loadVideos()})};r.readAsDataURL(f)}
-function loadVideos(){get("/videos.json",function(d){
- var vs=Object.entries(d).map(en=>{var v=en[1];v.id=en[0];return v}).reverse();
- e("videoList").innerHTML=vs.map(v=>'<div class="card"><img class="ava" src="'+(v.avatar||"")+'"> <b>'+v.name+'</b>'+
- (v.title?"<h3>"+v.title+"</h3>":"")+'<video class="main" controls playsinline src="'+v.src+'"></video>'+
- '<button class="grey" onclick="likeVideo(\''+v.id+'\','+(v.likes||0)+',\''+v.name+'\')">❤️ Like '+(v.likes||0)+'</button></div>').join("")
- ||'<div class="card">Abhi video nahi hai</div>'})}
-function likeVideo(id,n,owner){fetch(DB+"/videos/"+id+".json",{method:"PATCH",body:JSON.stringify({likes:n+1})}).then(loadVideos);
- if(owner!=me.name)notify(owner,me.name+" ne video like ki")}
-function loadChat(){get("/chat.json",function(d){e("msgsBox").innerHTML=Object.values(d).map(m=>"<p><b>"+m.name+":</b> "+m.text+"</p>").join("")})}
-function sendMsg(){var t=e("msgI").value.trim();if(!t)return;post("/chat.json",{name:me.name,text:t},()=>{e("msgI").value="";loadChat()})}
-function loadNoti(){get("/notifications/"+key(me.name)+".json",function(d){
- e("notiBox").innerHTML=Object.values(d).reverse().map(n=>'<div class="menu">🔔 '+n.text+'</div>').join("")||"<p>Notification nahi hai</p>"})}
-function loadProfile(){e("pava").src=me.avatar||"";e("pname").innerText=me.name;e("pgmail").innerText=me.gmail||"";
- get("/friends/"+key(me.name)+".json",function(f){e("pfriends").innerText=Object.keys(f).length+" Friends"});
- e("myPosts").innerHTML=posts.filter(p=>p.name==me.name).map(postHTML).join("")||'<div class="card">Tumhari post nahi hai</div>'}
-function loadMenu(){e("mava").src=me.avatar||"";e("mname").innerText=me.name}
-function savePrivacy(){me.profilePrivacy=e("profPriv").value;me.postPrivacy=e("postPriv").value;me.requestPrivacy=e("reqPriv").value;e("privI").value=me.postPrivacy;saveMe();upd("profilePrivacy",me.profilePrivacy);upd("postPrivacy",me.postPrivacy);upd("requestPrivacy",me.requestPrivacy,()=>e("smsg").innerText="Privacy save ho gayi")}
-function changePass(){if(e("oldPassI").value.trim()!=me.pass)return e("smsg").innerText="Purana password ghalat hai";var np=e("chgPassI").value.trim();if(np.length<4)return e("smsg").innerText="Naya password chota hai";me.pass=np;saveMe();upd("pass",np,()=>e("smsg").innerText="Password badal gaya")}
-function changeName(){var nn=e("newNameI").value.trim();if(!nn)return;get("/users/"+key(nn)+".json",function(u){if(u.pass)return e("smsg").innerText="Ye name pehle se hai";var old=me.name;me.name=nn;put("/users/"+key(nn)+".json",me,function(){fetch(DB+"/users/"+key(old)+".json",{method:"DELETE"});saveMe();e("smsg").innerText="Name badal gaya"})})}
-function deleteAcc(){if(e("delPassI").value.trim()!=me.pass)return e("smsg").innerText="Password ghalat hai";if(!confirm("Pakka delete karna hai?"))return;fetch(DB+"/users/"+key(me.name)+".json",{method:"DELETE"}).then(()=>{doLogout();e("msg").innerText="Account delete ho gaya"})}
-function loadSaved(){var s=JSON.parse(localStorage.getItem("saved")||"[]");e("savedBox").innerHTML=posts.filter(p=>s.indexOf(p.id)>=0).map(postHTML).join("")||'<div class="card">Saved post nahi hai</div>'}
-function person(u,btn){return '<div class="row"><img class="ava" src="'+(u.avatar||"")+'"><div><b>'+u.name+'</b></div>'+btn+'</div>'}
-function loadFriends(){get("/users.json",function(us){users=us;get("/friends/"+key(me.name)+".json",function(myF){get("/requests/"+key(me.name)+".json",function(reqs){var q=e("searchI").value.trim().toLowerCase(),fn=Object.values(myF).map(f=>f.name);
-e("reqBox").innerHTML=Object.entries(reqs).map(en=>person(us[key(en[1].from)]||{name:en[1].from},'<button onclick="acceptF(\''+en[0]+'\',\''+en[1].from+'\')">Accept</button><button class="grey" onclick="rejectF(\''+en[0]+'\')">Reject</button>')).join("")||'<p class="small">Request nahi hai</p>';
-e("myFBox").innerHTML=fn.map(n=>person(us[key(n)]||{name:n},'<button class="grey" onclick="go(\'chatBox\');loadChat()">Message</button>')).join("")||'<p class="small">Friend nahi hai</p>';
-e("peopleBox").innerHTML=Object.values(us).filter(u=>u.name&&u.name!=me.name&&fn.indexOf(u.name)<0&&(!q||u.name.toLowerCase().indexOf(q)>=0)).map(u=>person(u,'<button onclick="addF(\''+u.name+'\')">Add Friend</button>')).join("")||'<p class="small">Koi nahi mila</p>'})})})}
-function addF(name){var u=users[key(name)];if(u&&u.requestPrivacy=="🔒 No One")return alert("Request band hai");post("/requests/"+key(name)+".json",{from:me.name},()=>{notify(name,me.name+" ne friend request bheji");alert("Request bhej di")})}
-function acceptF(id,name){post("/friends/"+key(me.name)+".json",{name:name});post("/friends/"+key(name)+".json",{name:me.name});fetch(DB+"/requests/"+key(me.name)+"/"+id+".json",{method:"DELETE"}).then(()=>{notify(name,me.name+" ne request accept ki");loadFriends()})}
-function rejectF(id){fetch(DB+"/requests/"+key(me.name)+"/"+id+".json",{method:"DELETE"}).then(loadFriends)}
-function uploadVideo(){var f=e("vidI").files[0];if(!f)return e("vidMsg").innerText="Video select karo";if(f.size>2500000)return e("vidMsg").innerText="Video bari hai, choti lagao";e("vidMsg").innerText="Upload ho rahi hai...";var r=new FileReader();r.onload=function(ev){post("/videos.json",{name:me.name,avatar:me.avatar||"",title:e("vidTitle").value.trim(),src:ev.target.result,likes:0},function(){e("vidMsg").innerText="Video lag gayi";loadVideos()})};r.readAsDataURL(f)}
-function loadVideos(){get("/videos.json",function(d){var vs=Object.entries(d).map(en=>{var v=en[1];v.id=en[0];return v}).reverse();
-e("videoList").innerHTML=vs.map(v=>'<div class="card"><img class="ava" src="'+(v.avatar||"")+'"> <b>'+v.name+'</b>'+(v.title?"<h3>"+v.title+"</h3>":"")+'<video class="main" controls playsinline src="'+v.src+'"></video><button class="grey" onclick="likeVideo(\''+v.id+'\','+(v.likes||0)+',\''+v.name+'\')">❤️ Like '+(v.likes||0)+'</button></div>').join("")||'<div class="card">Abhi video nahi hai</div>'})}
-function likeVideo(id,n,owner){fetch(DB+"/videos/"+id+".json",{method:"PATCH",body:JSON.stringify({likes:n+1})}).then(loadVideos);if(owner!=me.name)notify(owner,me.name+" ne video like ki")}
-function loadChat(){get("/chat.json",function(d){e("msgsBox").innerHTML=Object.values(d).map(m=>"<p><b>"+m.name+":</b> "+m.text+"</p>").join("")})}
-function sendMsg(){var t=e("msgI").value.trim();if(!t)return;post("/chat.json",{name:me.name,text:t},()=>{e("msgI").value="";loadChat()})}
-function loadNoti(){get("/notifications/"+key(me.name)+".json",function(d){e("notiBox").innerHTML=Object.values(d).reverse().map(n=>'<div class="menu">🔔 '+n.text+'</div>').join("")||"<p>Notification nahi hai</p>"})}
-function loadProfile(){e("pava").src=me.avatar||"";e("pname").innerText=me.name;e("pgmail").innerText=me.gmail||"";get("/friends/"+key(me.name)+".json",function(f){e("pfriends").innerText=Object.keys(f).length+" Friends"});e("myPosts").innerHTML=posts.filter(p=>p.name==me.name).map(postHTML).join("")||'<div class="card">Tumhari post nahi hai</div>'}
-function loadMenu(){e("mava").src=me.avatar||"";e("mname").innerText=me.name}
+const DB="https://abbasi-social-default-rtdb.firebaseio.com",$=id=>document.getElementById(id);
+let me=null;try{me=JSON.parse(localStorage.getItem("jaUser"))}catch(e){}
+if(!me||!me.number)location.href="login.html";if(!me.name)me.name="Javed Social User";
+let users={},posts=[],photo="",chatWith=null;
+const toast=t=>{$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2200)};
+const get=p=>fetch(DB+p+".json").then(r=>r.json());
+const put=(p,v)=>fetch(DB+p+".json",{method:"PUT",body:JSON.stringify(v)});
+const post=(p,v)=>fetch(DB+p+".json",{method:"POST",body:JSON.stringify(v)});
+const dp=u=>u&&u.profilePic?`<img src="${u.profilePic}">`:(u&&u.name?u.name[0].toUpperCase():"?");
+function show(id){document.querySelectorAll(".sec").forEach(s=>s.classList.remove("on"));$(id).classList.add("on");
+document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.s===id));scrollTo(0,0)}
+$("tabs").onclick=e=>{if(e.target.dataset.s)show(e.target.dataset.s)};
+document.addEventListener("click",e=>{if(e.target.dataset.c)$(e.target.dataset.c).style.display="none"});
+$("searchBtn").onclick=()=>$("searchOv").style.display="block";
+$("chatBtn").onclick=()=>{$("chatListOv").style.display="block";chatPeople()};
+$("menuBtn").onclick=()=>$("menu").style.display=$("menu").style.display==="block"?"none":"block";
+if(localStorage.getItem("jaLight"))document.body.classList.add("light");
+$("darkBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("jaLight",document.body.classList.contains("light")?"1":"");$("menu").style.display="none"};
+$("outBtn").onclick=()=>{localStorage.removeItem("jaUser");location.href="login.html"};
+$("profBtn").onclick=()=>{$("menu").style.display="none";show("profileSec")};
+const openPost=()=>$("postOv").style.display="block";
+$("mind").onclick=openPost;$("mindPhoto").onclick=openPost;$("plusBtn").onclick=openPost;
+$("editBtn").onclick=()=>$("editOv").style.display="block";
+$("coverBtn").onclick=()=>$("coverFile").click();$("bigDp").onclick=()=>$("dpFile").click();
+function shrink(f,cb,m=800){let i=new Image;i.onload=()=>{let w=i.width,h=i.height;if(w>m){h=h*m/w;w=m}
+let c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(i,0,0,w,h);cb(c.toDataURL("image/jpeg",.72))};i.src=URL.createObjectURL(f)}
+$("photoFile").onchange=e=>{if(e.target.files[0])shrink(e.target.files[0],d=>{photo=d;$("prev").src=d;$("prev").style.display="block"})};
+$("dpFile").onchange=e=>{if(e.target.files[0])shrink(e.target.files[0],d=>saveF("profilePic",d),400)};
+$("coverFile").onchange=e=>{if(e.target.files[0])shrink(e.target.files[0],d=>saveF("coverPic",d),1000)};
+$("storyFile").onchange=e=>{if(e.target.files[0])shrink(e.target.files[0],d=>post("/stories",{name:me.name,number:me.number,photo:d,time:Date.now()}).then(()=>{toast("Story lag gayi");stories()}))};
+function saveF(k,v){me[k]=v;localStorage.setItem("jaUser",JSON.stringify(me));put("/users/"+me.number+"/"+k,v).then(()=>{toast("Save ho gaya");renderMe();load()})}
+$("saveProf").onclick=()=>{me.name=$("eName").value.trim()||me.name;me.bio=$("eBio").value.trim();
+localStorage.setItem("jaUser",JSON.stringify(me));
+fetch(DB+"/users/"+me.number+".json",{method:"PATCH",body:JSON.stringify({name:me.name,bio:me.bio})})
+.then(()=>{$("editOv").style.display="none";toast("Profile save ho gaya");renderMe()})};
+function renderMe(){$("mindDp").innerHTML=dp(me);$("postDp").innerHTML=dp(me);$("bigDp").innerHTML=dp(me);
+$("postName").textContent=me.name;$("pName").textContent=me.name;$("pBio").textContent=me.bio||"";
+$("eName").value=me.name;$("eBio").value=me.bio||"";
+if(me.coverPic){$("coverBox").innerHTML=`<img src="${me.coverPic}"><button class="cam" id="cb2">📷</button>`;$("cb2").onclick=()=>$("coverFile").click()}}
+const notify=(to,t)=>{if(to&&to!==me.number)post("/notifications/"+to,{text:t,time:Date.now()})};
+$("publish").onclick=()=>{let c=$("cap").value.trim();if(!c&&!photo)return toast("Photo ya kuch likho pehle");
+post("/posts",{name:me.name,number:me.number,caption:c,photo:photo,likes:0,time:Date.now()})
+.then(()=>{$("postOv").style.display="none";$("cap").value="";photo="";$("prev").style.display="none";toast("Post ho gaya");load()})};
+function postHtml(p){let u=users[p.number]||{name:p.name};
+return `<div class="post"><div class="head"><div class="dp">${dp(u)}</div><div><div class="name">${p.name||""}</div><div class="time">${p.time?new Date(p.time).toLocaleString():""} · 🌐</div></div></div>
+<p>${p.caption||""}</p>${p.photo?`<img class="main" src="${p.photo}">`:""}
+<div class="actions"><button data-like="${p.id}">👍 Like ${p.likes||0}</button><button data-com="${p.id}">💬 Comment</button><button data-share="1">↗ Share</button></div>
+<div class="comments" id="c-${p.id}"><div id="list-${p.id}"></div><div class="row"><input id="in-${p.id}" placeholder="Comment likho"><button class="gold" data-send="${p.id}" style="flex:none">Bhejo</button></div></div></div>`}
+document.addEventListener("click",e=>{let t=e.target,d=t.dataset;
+if(d.like){let p=posts.find(x=>x.id===d.like);put("/posts/"+p.id+"/likes",(p.likes||0)+1).then(()=>{notify(p.number,me.name+" ne tumhari post like ki");load()})}
+if(d.com){let b=$("c-"+d.com);b.style.display=b.style.display==="block"?"none":"block";if(b.style.display==="block")comments(d.com)}
+if(d.send){let inp=$("in-"+d.send),tx=inp.value.trim();if(!tx)return;let p=posts.find(x=>x.id===d.send);
+post("/posts/"+d.send+"/comments",{name:me.name,text:tx,time:Date.now()}).then(()=>{inp.value="";notify(p.number,me.name+" ne comment kiya");comments(d.send)})}
+if(d.share){if(navigator.share)navigator.share({title:"Javed Social J.A",url:location.href});
+else if(navigator.clipboard){navigator.clipboard.writeText(location.href);toast("Link copy ho gaya")}}
+if(d.add)addFriend(d.add,t);if(d.accept)accept(d.accept);if(d.chat)openChat(d.chat,d.chatname)});
+function comments(id){get("/posts/"+id+"/comments").then(x=>{
+$("list-"+id).innerHTML=x?Object.values(x).map(c=>`<div class="comment"><b>${c.name}</b><br>${c.text}</div>`).join(""):"<p>Abhi koi comment nahi</p>"})}
+function load(){get("/users").then(u=>{users=u||{};
+if(users[me.number]){Object.assign(me,users[me.number]);localStorage.setItem("jaUser",JSON.stringify(me));renderMe()}
+people();chatPeople();return get("/posts")}).then(x=>{
+posts=x?Object.keys(x).map(k=>({...x[k],id:k})):[];
+posts=posts.filter(p=>p.caption||p.photo).sort((a,b)=>(b.time||0)-(a.time||0));
+$("feed").innerHTML=posts.length?posts.map(postHtml).join(""):"<div class='card'>Abhi koi post nahi</div>";
+let mine=posts.filter(p=>p.number===me.number);
+$("myPosts").innerHTML=mine.length?mine.map(postHtml).join(""):"<div class='card'>Tumhari koi post nahi</div>";
+$("stP").textContent=mine.length;$("stL").textContent=mine.reduce((s,p)=>s+(p.likes||0),0);
+}).catch(()=>$("feed").innerHTML="<div class='card'>Internet slow hai, dobara kholo</div>");
+stories();friends();notifs()}
+function stories(){get("/stories").then(x=>{
+let h=`<div class="story" id="myStory">${me.profilePic?`<img src="${me.profilePic}">`:""}<div class="plus">+</div><b>Create story</b></div>`;
+if(x)Object.values(x).filter(s=>s.photo&&s.photo.startsWith("data:")).slice(-12).reverse()
+.forEach(s=>h+=`<div class="story"><img src="${s.photo}"><b>${s.name}</b></div>`);
+$("stories").innerHTML=h;$("myStory").onclick=()=>$("storyFile").click();
+document.querySelectorAll(".story img").forEach(i=>i.onclick=()=>view(i.src))})}
+function view(src){let d=document.createElement("div");
+d.style.cssText="position:fixed;inset:0;background:#000;z-index:99;display:flex;align-items:center;justify-content:center";
+d.innerHTML=`<img src="${src}" style="max-width:100%;max-height:100%">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+const person=(u,b)=>`<div class="person"><div class="dp">${dp(u)}</div><div class="grow"><div class="name">${u.name}</div><div class="time">${u.bio||""}</div></div>${b}</div>`;
+const others=()=>Object.values(users).filter(u=>u.number&&u.number!==me.number);
+function people(){let l=others();$("people").innerHTML=l.length?l.map(u=>person(u,`<button class="gold" data-add="${u.number}">Add Friend</button>`)).join(""):"Abhi koi aur banda nahi"}
+function addFriend(to,btn){put("/friendRequests/"+to+"/"+me.number,{name:me.name,number:me.number,time:Date.now()})
+.then(()=>{btn.textContent="Request Bhej Di";btn.disabled=true;notify(to,me.name+" ne friend request bheji")})}
+function friends(){get("/friendRequests/"+me.number).then(r=>{
+$("reqs").innerHTML=r?"<h4>Friend Requests</h4>"+Object.values(r).map(u=>person(u,`<button class="gold" data-accept="${u.number}">Accept</button>`)).join(""):""});
+get("/friends/"+me.number).then(f=>{let n=f?Object.keys(f).length:0;$("stF").textContent=n;$("stFo").textContent=n})}
+function accept(n){let u=users[n]||{name:n};
+put("/friends/"+me.number+"/"+n,{name:u.name,number:n})
+.then(()=>put("/friends/"+n+"/"+me.number,{name:me.name,number:me.number}))
+.then(()=>fetch(DB+"/friendRequests/"+me.number+"/"+n+".json",{method:"DELETE"}))
+.then(()=>{notify(n,me.name+" ne request accept ki");toast("Dost ban gaya");friends()})}
+function notifs(){get("/notifications/"+me.number).then(x=>{
+let l=x?Object.values(x).sort((a,b)=>b.time-a.time):[];
+$("notifs").innerHTML=l.length?l.map(n=>`<div class="person"><div class="dp">🔔</div><div class="grow">${n.text}<div class="time">${new Date(n.time).toLocaleString()}</div></div></div>`).join(""):"Abhi koi notification nahi"})}
+$("doSearch").onclick=()=>{let q=$("sIn").value.trim().toLowerCase();
+let f=Object.values(users).filter(u=>u.name&&u.name.toLowerCase().includes(q));
+$("sRes").innerHTML=f.length?f.map(u=>person(u,u.number===me.number?"":`<button class="gold" data-add="${u.number}">Add Friend</button>`)).join(""):"Koi nahi mila"};
+function chatPeople(){let l=others();
+$("chatPeople").innerHTML=l.length?l.map(u=>`<div class="person" data-chat="${u.number}" data-chatname="${u.name}"><div class="dp">${dp(u)}</div><div class="grow"><div class="name">${u.name}</div><div class="time">Chat karne ke liye dabao</div></div>💬</div>`).join(""):"Abhi koi aur banda nahi"}
+const chatId=()=>[me.number,chatWith].sort().join("_");
+function openChat(n,name){chatWith=n;$("chatName").textContent=name;$("chatListOv").style.display="none";$("chatOv").style.display="block";loadChat()}
+function loadChat(){get("/chats/"+chatId()).then(x=>{
+let l=x?Object.values(x).sort((a,b)=>a.time-b.time):[];
+$("chatBody").innerHTML=l.length?l.map(m=>`<div class="msg ${m.from===me.number?"me":""}">${m.text}</div>`).join(""):"<p style='text-align:center'>Pehla message bhejo</p>"})}
+$("sendChat").onclick=()=>{let t=$("chatIn").value.trim();if(!t||!chatWith)return;
+post("/chats/"+chatId(),{from:me.number,text:t,time:Date.now()})
+.then(()=>{$("chatIn").value="";notify(chatWith,me.name+" ne message bheja");loadChat()})};
+function dash(){let mine=posts.filter(p=>p.number===me.number),d=$("dash");d.style.display="block";
+d.innerHTML=`<h3>📊 Dashboard</h3><p>Posts: <b>${mine.length}</b></p><p>Likes: <b>${$("stL").textContent}</b></p><p>Friends: <b>${$("stF").textContent}</b></p><p>Followers: <b>${$("stFo").textContent}</b></p>`}
+$("dashBtn").onclick=dash;
+$("ptabs").onclick=e=>{if(e.target.tagName!=="BUTTON")return;
+document.querySelectorAll("#ptabs button").forEach(b=>b.classList.remove("on"));e.target.classList.add("on");
+let t=e.target.textContent;if(t==="Friends")show("friendsSec");if(t==="Dashboard")dash();
+if(t==="About")toast(me.bio||"About khali hai, Edit Profile se likho");
+if(t==="Photos")toast("Photos neeche tumhari post me hain")};
+$("cleanBtn").onclick=()=>{$("menu").style.display="none";toast("Delete ho raha hai...");
+get("/posts").then(x=>{if(!x)return;
+Promise.all(Object.keys(x).filter(k=>!x[k].caption&&!x[k].photo)
+.map(k=>fetch(DB+"/posts/"+k+".json",{method:"DELETE"})))
+.then(()=>{toast("Purani khali post delete ho gayi");load()})})};
+renderMe();load();
