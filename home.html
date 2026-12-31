@@ -97,3 +97,45 @@ nav button{width:58px;height:58px;border-radius:50%;border:0;background:var(--go
 <script src="app.js?v=2"></script>
 <script src="fix2.js/pro.js?v=1"></script>
 </body></html>
+<script>
+(function(){
+  // Peela purana + hatana
+  document.querySelectorAll('button,div,a').forEach(function(el){
+    if(el.textContent.trim()==='+' && el.getBoundingClientRect().left > window.innerWidth*0.7){
+      el.style.display='none';
+    }
+  });
+
+  // Login fix: number ke aagy 0 ho ya +92, dono chalenge
+  function saaf(v){return (v||'').toString().trim().toLowerCase().replace(/[\s-]/g,'').replace(/^\+92/,'0');}
+  document.addEventListener('click',function(e){
+    var t=(e.target.textContent||'').trim().toLowerCase();
+    if(t!=='log in' && t!=='login') return;
+    var inputs=document.querySelectorAll('input');
+    var id='',pass='';
+    inputs.forEach(function(i){
+      if(i.type==='password') pass=i.value;
+      else if(i.offsetParent!==null && i.value) id=i.value;
+    });
+    if(!id||!pass) return;
+    for(var k in localStorage){
+      try{
+        var data=JSON.parse(localStorage.getItem(k));
+        var list=Array.isArray(data)?data:[STRIPPED]
+        if(!list) continue;
+        for(var j=0;j<list.length;j++){
+          var u=list[j];
+          var uid=saaf(u.number||u.phone||u.mobile||u.email||'');
+          var uemail=saaf(u.email||'');
+          if((uid===saaf(id)||uemail===saaf(id)) && (u.password||u.pass)===pass){
+            localStorage.setItem('currentUser',JSON.stringify(u));
+            localStorage.setItem('ja_current_user',JSON.stringify(u));
+            location.reload();
+            return;
+          }
+        }
+      }catch(err){}
+    }
+  },true);
+})();
+</script>
