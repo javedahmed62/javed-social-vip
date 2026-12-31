@@ -139,3 +139,17 @@ nav button{width:58px;height:58px;border-radius:50%;border:0;background:var(--go
   },true);
 })();
 </script>
+<script>
+document.addEventListener('click',function(e){
+  var t=(e.target.textContent||'').trim().toLowerCase();
+  if(t.indexOf('create')>-1 || t.indexOf('sign up')>-1){
+    Object.keys(localStorage).forEach(function(k){
+      var kk=k.toLowerCase();
+      if(kk.indexOf('pic')>-1 || kk.indexOf('photo')>-1 || kk.indexOf('avatar')>-1 || kk.indexOf('image')>-1){
+        localStorage.removeItem(k);
+      }
+    });
+    sessionStorage.clear();
+  }
+},true);
+</script>
