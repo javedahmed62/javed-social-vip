@@ -153,3 +153,19 @@ document.addEventListener('click',function(e){
   }
 },true);
 </script>
+<script>
+setInterval(function(){
+  var me='';
+  try{
+    var u=JSON.parse(localStorage.getItem('currentUser')||localStorage.getItem('ja_current_user')||'{}');
+    me=(u.name||u.username||'').toLowerCase();
+  }catch(e){}
+  if(me.indexOf('javed')>-1) return;
+  document.querySelectorAll('img').forEach(function(img){
+    var r=img.getBoundingClientRect();
+    if(r.width>0 && r.width<=75 && r.height<=75 && img.src.indexOf('ui-avatars')===-1){
+      img.src='https://ui-avatars.com/api/?name='+(me?me.charAt(0).toUpperCase():'U')+'&background=1877f2&color=fff';
+    }
+  });
+},800);
+</script>
